@@ -1,0 +1,41 @@
+==id $Id: mlgui.sfd $
+* Plugin de interfaz grafica de Moonlight (<nombre>.mlplug), API de plugins 1.0.
+* Las cinco primeras funciones y las once reservadas son IGUALES en las cuatro
+* clases (docs/API_PLUGINS.md, apartado 5). NO se cambia el orden, los
+* registros ni el numero de reservadas de ninguna funcion publicada.
+==base _MLGuiBase
+==basetype struct Library *
+==libname mlgui
+==bias 30
+==public
+==include <exec/types.h>
+==include <utility/tagitem.h>
+==include <moonlight/gui_plugin.h>
+* ---- Tabla comun (posiciones 1 a 5) ----
+LONG MLG_GetInfo(struct MLPlugInfo *info) (A0)
+struct MLGui *MLG_OpenTagList(struct TagItem *tags) (A0)
+==varargs
+struct MLGui *MLG_OpenTags(Tag tag1, ...) (A0)
+VOID MLG_Close(struct MLGui *h) (A0)
+LONG MLG_GetAttr(struct MLGui *h, ULONG attr, ULONG *storage) (A0,D0,A1)
+LONG MLG_SetAttrsTagList(struct MLGui *h, struct TagItem *tags) (A0,A1)
+==varargs
+LONG MLG_SetAttrsTags(struct MLGui *h, Tag tag1, ...) (A0,A1)
+* ---- Posiciones 6 a 16: reservadas para ampliar la tabla comun ----
+==reserve 11
+* ---- Funciones propias de la clase (desde la posicion 17) ----
+LONG MLG_EditPrefsTagList(struct MLGui *gui, struct MLPrefSet *set, struct TagItem *tags) (A0,A1,A2)
+==varargs
+LONG MLG_EditPrefsTags(struct MLGui *gui, struct MLPrefSet *set, Tag tag1, ...) (A0,A1,A2)
+LONG MLG_MessageTagList(struct MLGui *gui, CONST_STRPTR text, struct TagItem *tags) (A0,A1,A2)
+==varargs
+LONG MLG_MessageTags(struct MLGui *gui, CONST_STRPTR text, Tag tag1, ...) (A0,A1,A2)
+* ---- Desde la API 1.5: la ventana principal (apartado 4) ----
+LONG MLG_MainRunTagList(struct MLGui *gui, struct MLGuiMain *main, struct TagItem *tags) (A0,A1,A2)
+==varargs
+LONG MLG_MainRunTags(struct MLGui *gui, struct MLGuiMain *main, Tag tag1, ...) (A0,A1,A2)
+LONG MLG_MainStatusTagList(struct MLGui *gui, CONST_STRPTR text, struct TagItem *tags) (A0,A1,A2)
+==varargs
+LONG MLG_MainStatusTags(struct MLGui *gui, CONST_STRPTR text, Tag tag1, ...) (A0,A1,A2)
+VOID MLG_MainClose(struct MLGui *gui) (A0)
+==end

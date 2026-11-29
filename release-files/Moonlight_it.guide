@@ -1,0 +1,705 @@
+@database Moonlight_it.guide
+@$VER: Moonlight_it.guide 0.3.38 (29.11.2026)
+@author "Direzione e collaudo: Anubis. Codice: Claude"
+@help Main
+@index Indice
+
+@node Main "Moonlight-Amiga - Guida per i collaudatori"
+@next Que
+
+Moonlight-Amiga 0.3.38 (beta)
+=============================
+
+Client Moonlight per Amiga, compatibile con Sunshine: permette di usare
+il desktop e di giocare ai giochi di un PC a distanza dall'Amiga, con
+immagine e audio a bassa latenza.
+
+Avvertenza: serve un Amiga con PiStorm32 e CM4 con Emu68 1.1 beta.
+
+I test sono stati fatti su un A1200 con PiStorm32 e CM4 con Emu68 1.1
+beta, via cavo, contro un PC con Sunshine. Con GeForce Experience dovrebbe
+funzionare anche, ma non l'ho provato.
+
+È una beta: ha dei difetti e nessuna garanzia. Prima di tutto, dai
+un'occhiata a @{"Limiti" link Limites} e a
+@{"Come segnalare un errore" link Informar}.
+
+Contenuto
+---------
+
+- @{"Cosa fa" link Que}
+- @{"Requisiti" link Requisitos}
+- @{"Installazione" link Instalacion}
+- @{"Abbinamento con il server" link Emparejar}
+- @{"Uso quotidiano" link Uso}
+- @{"Preferenze" link Preferencias}
+- @{"Video in finestra" link Ventana}
+- @{"Tastiera e mouse" link Entrada}
+- @{"Gamepad" link Mandos}
+- @{"Limiti" link Limites}
+- @{"Come segnalare un errore" link Informar}
+- @{"Porta ARexx" link Arexx}
+- @{"Plugin" link Plugins}
+- @{"Crediti e ringraziamenti" link Creditos}
+@endnode
+
+@node Indice "Indice analitico"
+@toc Main
+
+- @{"Cosa fa" link Que}
+- @{"Requisiti" link Requisitos}
+- @{"Installazione" link Instalacion}
+- @{"Abbinamento con il server" link Emparejar}
+- @{"Uso quotidiano" link Uso}
+- @{"Preferenze" link Preferencias}
+- @{"Video in finestra" link Ventana}
+- @{"Tastiera e mouse" link Entrada}
+- @{"Gamepad" link Mandos}
+- @{"Limiti" link Limites}
+- @{"Come segnalare un errore" link Informar}
+- @{"Porta ARexx" link Arexx}
+- @{"Plugin" link Plugins}
+- @{"Crediti e ringraziamenti" link Creditos}
+@endnode
+
+@node Que "Cosa fa"
+@toc Main
+@prev Main
+@next Requisitos
+
+Cosa fa
+=======
+
+- Si abbina al server e mostra le sue applicazioni.
+- Avvia la sessione a schermo intero o in una finestra del Workbench.
+- Audio con Paula o con AHI.
+- Tastiera e mouse.
+- Porta ARexx.
+- Interfaccia in MUI o ReAction, con supporto per i locale.
+
+Gamepad: vedi @{"Gamepad" link Mandos}.
+@endnode
+
+@node Requisitos "Requisiti"
+@toc Main
+@prev Que
+@next Instalacion
+
+Requisiti
+=========
+
+Sull'Amiga
+----------
+
+- PiStorm32 con CM4 con Emu68 1.1 beta.
+- AmigaOS 3.x, Picasso96 e Workbench a 32 bit.
+- Uno stack TCP/IP con bsdsocket.library. Provato con Roadshow e Miami.
+- Nel config.txt del Pi:
+
+      dtoverlay=videocore,mem=64
+      dtoverlay=cma,size=16
+
+  La prima è la memoria video di Picasso96: 1080p a 32 bit richiede 64 MB
+  per il triple buffer. La seconda è la memoria contigua del
+  decodificatore. Il resto del config.txt dipende dal tuo sistema.
+- Installato:
+    videocodec.library 0.5 o successiva, con videocore.codec e
+        vchiq.device (emu68-driver-stack)
+    Picasso96API.library
+    AmiSSL v6 (6.1)
+    opusfile.library 1.0
+    MUI 3.8 o ReAction (AmigaOS 3.2): l'interfaccia
+    Guigfx.mcc e png.datatype: le copertine
+    AHI: solo per l'audio con AHI
+    lowlevel.library: i gamepad delle porte dell'Amiga
+    Neptune: per le periferiche USB (gamepad, tastiera, mouse)
+
+Non ho provato le versioni minime: ho usato le più recenti di ogni cosa.
+
+Sul PC
+------
+
+- Sunshine (provato con la 7.1.431).
+- Amiga e PC sulla stessa rete. Provato via cavo e via Wi-Fi.
+- Porte aperte nel firewall: TCP 47984, 47989, 47990 e 48010; UDP 47998,
+  47999 e 48000. Controlla la documentazione della tua versione di
+  Sunshine nel caso cambino. Perché Moonlight trovi il server da solo
+  deve passare anche mDNS (UDP 5353); altrimenti scrivi l'indirizzo a
+  mano.
+
+Scorciatoie da tastiera
+-----------------------
+
+    Ctrl+Alt+Maiusc+Q    esce dallo stream
+    Ctrl+Alt+Maiusc+R    rilascia il mouse in modalità finestra
+    Ctrl+Alt+Maiusc+S    mostra o nasconde le statistiche
+
+Altro in @{"Tastiera e mouse" link Entrada}.
+@endnode
+
+@node Instalacion "Installazione"
+@toc Main
+@prev Requisitos
+@next Emparejar
+
+Installazione
+=============
+
+La via più semplice è l'installer: apri l'icona della tua lingua nel
+cassetto Install (Install-Es, Install-En, Install-De, Install-Fr, Install-It; fanno la
+stessa cosa, cambiano solo i testi). Copia il programma, i plugin e le
+guide in un cassetto Moonlight nel posto che scegli, e chiede quali
+cataloghi di lingua vuoi (puoi spuntarne più di uno), e li copia in
+LOCALE:Catalogs. Non tocca le tue preferenze. Anche copiare a mano va
+bene: copia l'intero cassetto e i cataloghi che vuoi in
+LOCALE:Catalogs/<lingua>/ (li trova anche in Catalogs/ accanto al
+programma).
+
+    Moonlight               il programma
+    Plugins/                i plugin (.mlplug): video, audio, tastiera e
+                            mouse, gamepad e interfaccia. Devono stare
+                            accanto al programma
+    libs/                   librerie proprie, se ci sono (cercate prima di
+                            LIBS:)
+    Catalogs/               traduzioni: english, deutsch, français e
+                            italiano (senza, tutto è in spagnolo)
+    Catalogs/Source/        l'esempio per tradurre in un'altra lingua
+    Install/                l'installer, uno per lingua
+    Docs/                   questa guida e i riassunti, in ogni lingua
+    VERSION                 la versione
+
+Quando cambi versione, copia il cassetto completo, plugin compresi: il
+programma e i plugin devono essere della stessa versione. Se sostituisci
+una libreria, esegui due volte "Avail FLUSH".
+
+Per avviarlo, fai clic sull'icona Moonlight: si apre la finestra
+principale. Le preferenze sono conservate in ENV:Moonlight/Moonlight.prefs
+(quelle della sessione) e in ENVARC:Moonlight/Moonlight.prefs (quelle che
+sopravvivono a un riavvio).
+
+Puoi avviarlo anche dalla Shell, con degli argomenti (vedi
+@{"Argomenti della riga di comando" link Preferencias}).
+@endnode
+
+@node Emparejar "Abbinamento con il server"
+@toc Main
+@prev Instalacion
+@next Uso
+
+Abbinamento con il server
+=========================
+
+Si fa una volta per server.
+
+1. Apri Moonlight. All'avvio cerca server tramite mDNS e li aggiunge
+   all'elenco. Se il tuo non compare, premi Aggiungi e scrivi il suo
+   indirizzo IP (la porta solita è 47989).
+
+2. Scegli il server e premi Abbina. Moonlight inventa un PIN di quattro
+   cifre e lo mostra nella riga di stato.
+
+3. Sul PC apri la pagina web di Sunshine (https://IP-DEL-PC:47990), vai
+   alla scheda PIN e scrivilo. Hai circa 120 secondi.
+
+4. Se va a buon fine, compaiono le applicazioni del server, con la loro
+   copertina se ce l'hanno.
+
+Le chiavi finiscono in ENVARC:Moonlight/keys (client.pem, client.key e un
+server-xxxx.pem per server). client.key è la tua identità: non darla a
+nessuno.
+
+Per annullare l'abbinamento, elimina il client nella pagina web di
+Sunshine. Sunshine 7.1.431 ignora il comando di annullamento che Moonlight
+invia.
+@endnode
+
+@node Uso "Uso quotidiano"
+@toc Main
+@prev Emparejar
+@next Preferencias
+
+Uso quotidiano
+==============
+
+La finestra principale ha a sinistra i server (nome, indirizzo e stato) e
+a destra le applicazioni.
+
+- Scegli un'applicazione e premi Avvia per cominciare (Riprendi, se è già
+  in esecuzione sul PC).
+- Aggiorna chiede di nuovo al server il suo stato e le sue applicazioni.
+  Trova lo cerca di nuovo tramite mDNS.
+- Disconnetti ferma lo stream ma lascia l'applicazione aperta sul PC. Per
+  chiuderla c'è Chiudi app.
+- Il menu Progetto ha Informazioni ed Esci.
+
+Moonlight appare nella lingua delle tue preferenze Locale se esiste un
+catalogo (inglese, tedesco, francese o italiano); altrimenti in spagnolo.
+
+Ci sono due interfacce, MUI (mui.mlplug) e ReAction (reaction.mlplug), e
+fanno la stessa cosa. La preferenza module.gui ne sceglie una; con auto si
+usa quella con la priorità più alta che si riesce ad aprire.
+
+Preferenze rapide
+-----------------
+
+In alto c'è una fascia con ciò che cambi più spesso: risoluzione (720 o
+1080), profondità (16 o 32 bit), fotogrammi al secondo (30 o 60), gamepad,
+audio (Paula o AHI), e i pulsanti Usa (solo questa sessione) e Salva (per
+sempre). Sono le stesse preferenze dell'editor normale. La prima volta hai
+1080, 32 bit, 60 fps e Paula. Se dà fastidio, nascondila nella pagina
+Varie delle preferenze.
+@endnode
+
+@node Preferencias "Preferenze"
+@toc Main
+@prev Uso
+@next Ventana
+
+Preferenze
+==========
+
+Modificale con il pulsante Preferenze della finestra principale o dalla
+Shell. Nell'editor sono distribuite in pagine (Server, Video, Audio,
+Input, Rete, Interfaccia e Varie). Qui ci sono tutte, con il loro valore
+predefinito.
+
+Server
+------
+
+    host.address      indirizzo del server (vuoto per impostazione)
+    host.port         porta, 47989 per impostazione
+    host.app          applicazione da richiedere, Desktop per impostazione
+
+Video
+-----
+
+    video.width       larghezza, 1920 per impostazione (da 640 a 1920,
+                      multiplo di 32)
+    video.height      altezza, 1080 per impostazione (da 360 a 1080, pari)
+    video.fps         fotogrammi al secondo, 60 per impostazione (da 10 a
+                      120)
+    video.depth       bit per pixel dello schermo, 16 o 32 (32)
+    video.bitrate     in kbit/s; 0 = automatico (0). Altrimenti da 500 a
+                      150000
+    video.codec       auto, h264 o h265 (auto). H.265 non è ancora
+                      utilizzabile
+    video.windowed    video in una finestra del Workbench (no)
+    video.keepaspect  mantieni le proporzioni dell'immagine (sì)
+    video.displayid   modalità dello schermo; -1 = la più adatta (-1)
+    video.pacing      distribuisce i fotogrammi a ritmo regolare, a costo
+                      di un'attesa fino a un ridisegno (sì)
+    video.lowlatency  decodifica a bassa latenza: senza B-frame e senza che
+                      il decodificatore possa trattenere fotogrammi (sì)
+
+Audio
+-----
+
+    audio.channels    2, 6 o 8 canali (2)
+    audio.volume      da 0 a 100 (100)
+    audio.outputrate  frequenza di uscita in Hz; 0 = la migliore che ha
+                      l'uscita (0). Altrimenti da 8000 a 48000
+    audio.ahiunit     unità AHI, da 0 a 3 (0); solo AHI
+    audio.highquality solo audio Paula: 14 bit invece di 8 (no)
+    audio.playonhost  anche il PC riproduce l'audio (no)
+
+Input
+-----
+
+    input.viewonly    solo guardare e ascoltare, non inviare nulla (no)
+    input.grabmouse   catturare il mouse (sì)
+    input.paddead     zona morta degli stick, da 0 a 50 per cento (8)
+    input.padstick    dove va la direzione di un pad senza stick analogico:
+                      dpad, left o both (dpad)
+
+Rete
+----
+
+    net.packetsize    dimensione dei pacchetti, da 512 a 1472 (1392)
+    net.remote        auto, no o yes: se il server è fuori dalla tua rete
+                      locale (auto)
+    net.discover      all'apertura della finestra principale, cercare
+                      server tramite mDNS e controllare lo stato di quelli
+                      dell'elenco (sì)
+
+Plugin (in ogni pagina)
+-----------------------
+
+    module.video      auto o il nome di un plugin video (auto)
+    module.audio      auto, off, ahi o paula (paula)
+    module.input      auto, off o un plugin di tastiera e mouse (auto)
+    module.pad        auto (tutti), off o gip, lowlevel (auto)
+    module.gui        auto, mui o reaction (auto)
+
+Varie
+-----
+
+    misc.quickprefs   mostra le preferenze rapide (sì)
+    misc.quitappafter chiudi l'applicazione sul PC quando lo stream
+                      finisce (no)
+    misc.optimizegame lascia che Sunshine regoli il gioco per lo stream (sì)
+    misc.verbose      messaggi informativi, da 0 a 2 (0)
+    misc.showstats    statistiche nella console durante lo stream (no)
+    misc.overlay      statistiche sopra il video fin dall'inizio; durante
+                      la sessione si attiva con Ctrl+Alt+Maiusc+S (no)
+    misc.keydir       dove stanno le chiavi (ENVARC:Moonlight/keys)
+    misc.artdir       dove vanno le copertine (ENVARC:Moonlight/Art)
+    stream.pri.audio  priorità dei task audio, da -5 a 10 (4)
+    stream.pri.video  priorità dei task video e rete (3)
+    stream.pri.main   priorità del task principale durante la sessione (3)
+
+Argomenti della riga di comando
+-------------------------------
+
+Dalla Shell, "Moonlight" accetta questi argomenti. Hanno la precedenza su
+ciò che è salvato, ma non lo cambiano a meno che usi USE o SAVE.
+
+    ACTION    cosa fare: SHOW (elenca le preferenze in uso), STREAM
+              (avvia lo stream senza finestra principale), PAIR, UNPAIR,
+              LIST (elenca le applicazioni), QUIT (chiude l'applicazione
+              sul PC), ART (scarica le copertine), PREFS (apre l'editor)
+              o MAIN (la finestra principale). È il primo argomento
+    HOST      indirizzo del server
+    APP       applicazione da richiedere
+    PIN       le quattro cifre per PAIR; senza PIN se ne inventa uno
+    WIDTH, HEIGHT, FPS, BITRATE, CODEC     come le video.*
+    AUDIO     plugin audio (ahi o paula)
+    INPUT     plugin di input; off = solo guardare e ascoltare
+    PAD       plugin dei gamepad; off = nessun gamepad
+    GUI       interfaccia (mui o reaction)
+    WINDOW    video in una finestra del Workbench
+    VERBOSE   messaggi informativi
+    QUIET     STREAM senza le righe di statistiche al secondo
+    SET       qualsiasi preferenza per nome: SET video.fps=60
+    USE       memorizza quanto indicato in ENV: (questa sessione)
+    SAVE      lo stesso e anche in ENVARC: (permanente)
+    FORCE     con ART, scarica le copertine anche se ci sono già
+    SECONDS   con STREAM, termina dopo N secondi
+    PORT      nome della porta ARexx, usato così com'è e senza numero
+              (senza, MOONLIGHT.1, MOONLIGHT.2...)
+
+Esempi:
+
+    Moonlight SHOW
+    Moonlight HOST=192.168.0.5 SAVE
+    Moonlight SET video.depth=16 USE
+    Moonlight STREAM HOST=192.168.0.5 APP=Desktop
+    Moonlight STREAM HOST=192.168.0.5 APP=Desktop WINDOW VERBOSE
+
+Tooltype dell'icona
+-------------------
+
+Se lo avvii dal Workbench, l'icona di Moonlight accetta i tooltype
+(Informazioni, Tooltype). Valgono le stesse parole della riga di comando,
+HOST, APP, WIDTH, HEIGHT, FPS, BITRATE, CODEC, AUDIO, INPUT, PAD, GUI,
+PORT, WINDOW e VERBOSE, e qualsiasi preferenza per nome:
+
+    HOST=192.168.0.5
+    WINDOW
+    video.fps=60
+    module.gui=reaction
+
+Scrivili senza spazi attorno al segno uguale. Hanno la precedenza su ciò
+che è salvato, ma non lo cambiano: se poi premi Salva nella finestra, ciò
+che viene salvato è ciò che è in uso, tooltype compresi. Un tooltype tra
+parentesi, come (WINDOW), è disattivato. Se uno viola una regola (per
+esempio una larghezza che non è multiplo di 32), vengono ignorati tutti.
+Con più copie dell'icona di Moonlight e valori HOST diversi puoi avere
+un'icona per server.
+
+Il programma restituisce 0 se tutto va bene, 5 per un avviso (valori
+ignorati o uno stream senza video), 10 se manca qualcosa (parametri errati,
+server non abbinato) e 20 in caso di errore.
+
+Schermo intero
+--------------
+
+È la modalità normale. Moonlight apre un proprio schermo Picasso96 alla
+risoluzione richiesta e l'immagine viene mostrata dall'hardware senza
+essere copiata. È la modalità a latenza più bassa.
+@endnode
+
+@node Ventana "Video in finestra"
+@toc Main
+@prev Preferencias
+@next Entrada
+
+Video in finestra
+=================
+
+Con video.windowed (o WINDOW sulla riga di comando) il video appare in una
+finestra del Workbench, senza uno schermo proprio. Per questo Moonlight
+usa solo il plugin videocodecwin.mlplug.
+
+- Il titolo della finestra mostra la risoluzione, la profondità e gli fps
+  richiesti.
+- Ha i gadget per spostarla e per cambiare l'ordine di profondità.
+- Se il Workbench è più piccolo dello stream, l'immagine viene ridotta e
+  ai bordi resta una banda nera.
+- Ogni fotogramma viene copiato nella finestra, quindi usa più CPU dello
+  schermo intero e a 1080p si può vedere tearing (vedi
+  @{"Limiti" link Limites}). A 720p e 60 fps funziona bene.
+- Il mouse si cattura facendo clic dentro la finestra (vedi
+  @{"Tastiera e mouse" link Entrada}).
+@endnode
+
+@node Entrada "Tastiera e mouse"
+@toc Main
+@prev Ventana
+@next Mandos
+
+Tastiera e mouse
+================
+
+Finché sono catturati, tutto ciò che scrivi e muovi va al PC.
+
+    Ctrl+Alt+Maiusc+Q    chiude lo stream (funziona sempre)
+    Ctrl+Alt+Maiusc+R    rilascia il mouse (solo in modalità finestra)
+    Ctrl+Alt+Maiusc+S    mostra o nasconde le statistiche
+
+A schermo intero vanno al PC dal momento in cui parte lo stream.
+
+In una finestra all'inizio non viene catturato nulla. Fai clic dentro
+l'immagine (non sulla barra del titolo né sui gadget): il puntatore si
+nasconde e resta al centro; ciò che muovi va al PC. Per tornare al
+Workbench premi Ctrl+Alt+Maiusc+R, con l'uno o l'altro Maiusc e l'uno o
+l'altro Alt. Il mouse viene rilasciato anche da solo se la finestra perde
+il fuoco. Senza cattura funzionano le combinazioni per chiudere e per le
+statistiche.
+
+Quando rilasci, Moonlight dice al PC che i tasti tenuti premuti sono stati
+lasciati.
+
+I tasti vengono inviati per posizione, non per carattere. Perciò i simboli
+possono non essere quelli stampati sul tasto dell'Amiga: ottieni quelli
+della disposizione della tastiera del PC. La tastiera Amiga non ha F11 né
+F12.
+
+Con input.viewonly si guarda e si ascolta soltanto, non si invia nulla.
+
+Statistiche
+-----------
+
+Durante lo stream, Ctrl+Alt+Maiusc+S mette sopra il video un riquadro con
+le statistiche: risoluzione e fps richiesti, fps ricevuti, decodificati e
+mostrati, bitrate, fotogrammi persi dalla rete, latenza (RTT) e il tempo
+che il server impiega a catturare e codificare. Quella combinazione non
+viene inviata al PC. Con misc.overlay il riquadro compare fin
+dall'inizio. Finché è spento non costa nulla: il programma non conta
+nemmeno. Per le statistiche nella console usa misc.showstats.
+@endnode
+
+@node Mandos "Gamepad"
+@toc Main
+@prev Entrada
+@next Limites
+
+Gamepad
+=======
+
+Ci sono due plugin e possono funzionare insieme:
+
+- gip.mlplug: il protocollo GIP, quello dei gamepad Xbox One e
+  compatibili, con lo stack USB Neptune. Provato solo con il modello 1537
+  e Neptune 6.3, con vibrazione.
+- lowlevel.mlplug: joystick e gamepad Amiga, con lowlevel.library. Non
+  provato.
+
+Il gamepad si può collegare o cambiare senza riavviare. module.pad sceglie
+quale si usa (con auto, tutti) e input.paddead è la zona morta delle leve
+(8 per cento di default).
+@endnode
+
+@node Limites "Limiti"
+@toc Main
+@prev Mandos
+@next Informar
+
+Limiti
+======
+
+- Solo H.264. H.265 è predisposto, ma non si può ancora usare.
+- In finestra a 1080p possono esserci tearing e più uso della CPU.
+- La tastiera viene inviata per posizione, con i simboli del PC.
+- Per annullare l'abbinamento bisogna eliminare il client nella pagina
+  web di Sunshine.
+- L'ho provato solo con Sunshine.
+
+Se qualcosa non va, vedi @{"Come segnalare un errore" link Informar}.
+@endnode
+
+@node Informar "Come segnalare un errore"
+@toc Main
+@prev Limites
+@next Arexx
+
+Come segnalare un errore
+========================
+
+Più dati ci sono, più è facile trovarlo. Invia:
+
+1. La versione (il file VERSION del cassetto) e quelle di Emu68, della
+   VideoCore.card, di AmigaOS e dello stack TCP/IP.
+2. Il config.txt del tuo Pi, o almeno le righe dtoverlay.
+3. Cosa stavi facendo: risoluzione, fps, profondità, schermo intero o
+   finestra, l'applicazione sul PC e dopo quanto tempo è andato in errore.
+4. Se c'è un guru: il codice, il task che nomina e, se puoi, una foto.
+5. Il log dello stream, MLStream.log, nel cassetto del programma (o in T:
+   se non si è potuto scrivere lì). Viene scritto riga per riga, quindi
+   sopravvive al guru. Svuotalo prima di ripetere la prova.
+6. Per gli errori video, il log dei plugin. Prima di avviare, scrivi
+   "SetEnv MLPLUGDEBUG 1" nella Shell e invia MLPlug.log, che compare
+   anch'esso nel cassetto. Poi "Delete ENV:MLPLUGDEBUG".
+
+Non inviare mai client.key né nulla di ENVARC:Moonlight/keys.
+@endnode
+
+@node Arexx "Porta ARexx"
+@toc Main
+@prev Informar
+@next Plugins
+
+Porta ARexx
+===========
+
+Moonlight apre una porta ARexx chiamata MOONLIGHT.1 (se è già aperto un
+altro Moonlight, MOONLIGHT.2 e così via). L'argomento o tooltype PORT le
+dà un altro nome, usato così com'è e senza numero. Serve un'interfaccia
+dell'API 1.25 o successiva (quella di questa versione lo è); la porta
+funziona con MUI e con ReAction.
+
+Viene servita con la finestra principale aperta e durante la sessione
+video. Non viene servita mentre il programma abbina, cerca server, avvia la
+connessione o ha aperto l'editor delle preferenze.
+
+    VERSION                  RESULT: il numero di versione
+    STATE [MODE|SERVER|APP]  RESULT: senza altro, IDLE o STREAMING; con
+                             MODE, WINDOW o FULLSCREEN; con SERVER o APP,
+                             il nome scelto
+    LIST SERVERS | APPS [n]  RESULT: senza n, quanti ce ne sono; con n (da 1),
+                             il nome numero n
+    STATS [dato]             RESULT: senza altro, i fotogrammi al secondo
+                             mostrati (solo con una sessione in corso); con
+                             un dato, quel valore
+    START [SERVER nome] [APP nome] [WIDTH n] [HEIGHT n]
+          [FPS n] [DEPTH n] [WINDOW | FULLSCREEN]
+                             connette; risponde appena lo accetta
+    STOP                     termina la sessione in corso
+    QUIT                     chiude Moonlight
+
+SERVER e APP accettano il nome (maiuscole o minuscole, non importa) o il
+numero nell'elenco, a partire da 1. Ciò che si dà a START (risoluzione,
+fps, profondità di colore, finestra o schermo intero) vale da lì in poi
+finché non lo si cambia, come ciò che si sceglie nella zona rapida della
+finestra.
+
+Ogni comando restituisce un solo valore in RESULT, uguale su AmigaOS 3.1
+e 3.2. Se uno script ne vuole di più, li chiede uno alla volta.
+
+    STATS WIDTH | HEIGHT | FPS      quelli richiesti
+    STATS RECV | DECODED | SHOWN    fps ricevuti, decodificati e mostrati
+    STATS KBPS                      kbit/s del video
+    STATS LOSS                      % di pacchetti persi
+    STATS HOST                      ms del server
+    STATS RTT                       ms di andata e ritorno
+    STATS CPU                       % di CPU libera
+
+STATS dà le medie dall'ultima volta che è stato richiesto (la prima volta,
+dall'apertura dello schermo). Una cifra senza dato vale -1.
+
+Codici di ritorno: 0 bene; 5 non è possibile ora (STOP senza sessione,
+START con una in corso, un nome che non esiste); 10 il comando non è
+compreso; 20 memoria esaurita.
+
+Esempio:
+
+    ADDRESS 'MOONLIGHT.1'
+    'START APP Desktop WIDTH 1280 HEIGHT 720 FPS 60 WINDOW'
+    'STATE'
+    SAY RESULT
+
+Il nome della porta è MOONLIGHT.1 se è l'unica copia aperta; con
+un'altra, MOONLIGHT.2, e così via fino a MOONLIGHT.99.
+@endnode
+
+@node Plugins "Plugin"
+@toc Main
+@prev Arexx
+@next Creditos
+
+Plugin
+======
+
+Moonlight-Amiga è diviso nel programma e in alcuni plugin, file .mlplug nel
+cassetto Plugins. Sono librerie condivise di AmigaOS e ce ne sono quattro
+classi:
+
+    video       videocodec.mlplug e videocodecwin.mlplug
+    audio       paula.mlplug e ahi.mlplug
+    ingresso    intuition.mlplug (tastiera e mouse), gip.mlplug e
+                lowlevel.mlplug (gamepad)
+    interfaccia mui.mlplug e reaction.mlplug
+
+Le preferenze module.* (vedi @{"Preferenze" link Preferencias}) dicono quale
+si usa per ogni classe; con auto, quello con la priorità più alta che si
+possa aprire.
+
+Il programma e i plugin devono essere della stessa versione: quando cambi
+versione, copia tutto il cassetto.
+
+L'API dei plugin è documentata nel codice. La documentazione per chi
+voglia scriverne uno uscirà con i sorgenti.
+@endnode
+
+@node Creditos "Crediti e ringraziamenti"
+@toc Main
+@prev Plugins
+@next Main
+
+Crediti e ringraziamenti
+========================
+
+Crediti
+-------
+
+Direzione e collaudo: Anubis. Codice: Claude.
+
+Ringraziamenti
+--------------
+
+Grazie a Claude Schwarz e a Michal Schulz, per aver creato PiStorm ed
+Emu68, e a tutti quelli che collaborano con loro.
+
+A 70lk13n e Ferrán García.
+
+A rondoval, per videocodec.library, i suoi driver e lo stack USB Neptune,
+basato su Poseidon, di Chris Hodges e dell'AROS Development Team.
+
+Al team di sviluppo di AmigaOS, per mantenere vivo il sistema.
+
+Sistema e grafica:
+
+- Alexander Kneer e Tobias Abt, per Picasso96.
+- Stefan Stuntz, per MUI, e Thore Böckelmann e Jens Maus, che lo
+  mantengono.
+- Matthias Bethke, per Guigfx.mcc, e TEK neoscientists, per
+  guigfx.library e render.library.
+
+Rete:
+
+- Olaf Barthel, per Roadshow.
+- Holger Kruse (Nordic Global), per Miami.
+- AmiTCP/IP Group, per AmiTCP.
+- AmiSSL Open Source Team, per AmiSSL.
+
+Audio:
+
+- Martin Blom, per AHI.
+- Xiph.Org, per libopus, libogg e opusfile, e Matthias Münch, per
+  opusfile.library.
+
+Moonlight:
+
+- moonlight-stream, per moonlight-common-c.
+- Lee Salzman, per ENet.
+- Joseph Calderon, per nanors.
+@endnode

@@ -1,0 +1,15 @@
+Moonlight-Amiga
+Copyright (C) 2026 Anubis (Enrique Ferrari Lorenzo)
+
+El codigo propio de este proyecto se distribuye bajo la Licencia Publica
+General de GNU, version 3 (texto completo en COPYING).
+
+Componentes de terceros que se compilan junto con el programa (se obtienen
+aparte, ver docs/COMPILACION.md):
+
+- moonlight-common-c (moonlight-stream): GNU GPL v3, con la excepcion de
+  distribucion en tiendas de aplicaciones que lleva su LICENSE.txt.
+- ENet (rama de cgutman): MIT, Copyright (c) 2002-2020 Lee Salzman.
+  src/plat/plat_enet.c y core/amiga/enet/unix.h derivan de unix.c y unix.h
+  de ENet y llevan su aviso MIT.
+- nanors (Reed-Solomon): MIT, Copyright (c) 2021 Joseph Calderon.

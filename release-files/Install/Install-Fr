@@ -1,0 +1,119 @@
+; Install/Install-Fr - instalador de Moonlight-Amiga (Francais)
+; Script para el Installer de Commodore (SYS:Utilities/Installer). SIN PROBAR en el Amiga.
+; Hay uno por idioma en este cajon; todos instalan lo mismo, solo cambian los textos.
+; Instala todo (programa, plugins, guias, readmes) y pregunta solo el destino y los catalogos de idioma.
+; Los ficheros a copiar estan en el cajon de arriba (el de Moonlight), de ahi el "/" delante de cada nombre.
+
+(set scriptver "0.2.6")
+
+(welcome "Moonlight-Amiga (bêta) va être installé.")
+
+(complete 0)
+
+; ---- destino ----
+(set instdir
+  (askdir
+    (prompt "Où voulez-vous installer Moonlight ? Un tiroir nommé Moonlight est créé dans celui que vous choisissez.")
+    (help "Choisissez le disque ou le tiroir où le tiroir Moonlight sera créé. Une version plus ancienne y sera écrasée, mais vos préférences (ENVARC:Moonlight) ne sont pas touchées.")
+    (default "SYS:")
+    (newpath)))
+
+(set instdir (tackon instdir "Moonlight"))
+
+(complete 10)
+
+(makedir instdir (infos))
+
+; ---- el programa y los plugins ----
+(copyfiles
+  (prompt "Copie du programme...")
+  (help "")
+  (source "/Moonlight")
+  (dest instdir)
+  (infos))
+
+(complete 30)
+
+(makedir (tackon instdir "Plugins"))
+(copyfiles
+  (prompt "Copie des plugins...")
+  (help "")
+  (source "/Plugins")
+  (dest (tackon instdir "Plugins"))
+  (all))
+
+(complete 60)
+
+(if (exists "/libs")
+  (
+    (makedir (tackon instdir "libs"))
+    (copyfiles
+      (prompt "Copie des bibliothèques fournies...")
+      (help "")
+      (source "/libs")
+      (dest (tackon instdir "libs"))
+      (all))
+  ))
+
+; ---- guias y readmes (cajon Docs, con sus iconos) ----
+(makedir (tackon instdir "Docs") (infos))
+(copyfiles (prompt "Copie des guides...") (help "") (source "/Docs") (dest (tackon instdir "Docs")) (all))
+
+(complete 80)
+
+; ---- catalogos de idioma (esto si se pregunta; se pueden marcar varios; el espanol va dentro del programa) ----
+(if (exists "/Catalogs")
+  (
+    (set langs
+      (askoptions
+        (prompt "Quels catalogues de langue voulez-vous installer ? Cochez-en autant que vous voulez. Sans catalogue, Moonlight s'affiche en espagnol.")
+        (help "Les catalogues traduisent les textes de Moonlight dans la langue choisie dans les préférences Locale. Ils sont copiés dans LOCALE:Catalogs, où le système les cherche ; s'il n'existe pas, dans le tiroir Catalogs de Moonlight.")
+        (choices "English" "Deutsch" "Français" "Italiano")
+        (default 4)))
+
+    (set catdest (tackon instdir "Catalogs"))
+    (if (exists "LOCALE:Catalogs") (set catdest "LOCALE:Catalogs"))
+    (makedir catdest)
+
+    (if (AND (BITAND langs 1) (exists "/Catalogs/english"))
+      (
+        (makedir (tackon catdest "english"))
+        (copyfiles (prompt "") (help "") (source "/Catalogs/english/Moonlight.catalog") (dest (tackon catdest "english")))
+      ))
+    (if (AND (BITAND langs 2) (exists "/Catalogs/deutsch"))
+      (
+        (makedir (tackon catdest "deutsch"))
+        (copyfiles (prompt "") (help "") (source "/Catalogs/deutsch/Moonlight.catalog") (dest (tackon catdest "deutsch")))
+      ))
+    (if (AND (BITAND langs 4) (exists "/Catalogs/français"))
+      (
+        (makedir (tackon catdest "français"))
+        (copyfiles (prompt "") (help "") (source "/Catalogs/français/Moonlight.catalog") (dest (tackon catdest "français")))
+      ))
+    (if (AND (BITAND langs 8) (exists "/Catalogs/italiano"))
+      (
+        (makedir (tackon catdest "italiano"))
+        (copyfiles (prompt "") (help "") (source "/Catalogs/italiano/Moonlight.catalog") (dest (tackon catdest "italiano")))
+      ))
+  ))
+
+(complete 90)
+
+; ---- avisos: lo que Moonlight necesita y no se instala aqui ----
+(set missing "")
+(if (AND (NOT (exists "LIBS:videocodec.library")) (NOT (exists (tackon instdir "libs/videocodec.library"))))
+  (set missing (cat missing "  videocodec.library\n")))
+(if (NOT (exists "LIBS:opusfile.library"))
+  (set missing (cat missing "  opusfile.library\n")))
+(if (NOT (exists "LIBS:amisslmaster.library"))
+  (set missing (cat missing "  amisslmaster.library (AmiSSL 6)\n")))
+(if (NOT (exists "LIBS:bsdsocket.library"))
+  (set missing (cat missing "  bsdsocket.library (TCP/IP)\n")))
+
+(complete 100)
+
+(if (<> missing "")
+  (message (cat "Moonlight est installé dans " instdir ".\n\nMais je n'ai pas trouvé dans LIBS: ce qui suit, et c'est nécessaire :\n\n" missing "\nVoir le guide (Prérequis).") (all))
+  (message (cat "Moonlight est installé dans " instdir ".\n\nOuvrez l'icône de Moonlight pour commencer.") (all)))
+
+(exit (quiet))

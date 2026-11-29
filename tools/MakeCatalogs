@@ -1,0 +1,18 @@
+; MakeCatalogs - compila los catalogos de idioma de Moonlight con CatComp.
+; Se ejecuta en el Amiga, desde la raiz del proyecto: Execute tools/MakeCatalogs
+; Necesita CatComp (NDK 3.2, Tools/Catcomp) en el path. Crea Catalogs/<idioma>/Moonlight.catalog,
+; que el instalador copia (cajon Catalogs/ junto al programa). El espanol va integrado: no hace falta catalogo.
+; SIN PROBAR en el Amiga.
+
+Makedir >NIL: Catalogs
+Makedir >NIL: Catalogs/english
+Makedir >NIL: Catalogs/deutsch
+Makedir >NIL: Catalogs/français
+Makedir >NIL: Catalogs/italiano
+
+CatComp catalogs/Moonlight.cd catalogs/english.ct CATALOG Catalogs/english/Moonlight.catalog
+CatComp catalogs/Moonlight.cd catalogs/deutsch.ct CATALOG Catalogs/deutsch/Moonlight.catalog
+CatComp catalogs/Moonlight.cd catalogs/francais.ct CATALOG Catalogs/français/Moonlight.catalog
+CatComp catalogs/Moonlight.cd catalogs/italiano.ct CATALOG Catalogs/italiano/Moonlight.catalog
+
+Echo "Catalogos listos en Catalogs/"

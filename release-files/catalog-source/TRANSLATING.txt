@@ -1,0 +1,32 @@
+Traducir Moonlight a otro idioma / Translating Moonlight into another language
+==========================================================================
+
+ES
+  1. Copia english.ct con otro nombre (por ejemplo sueco.ct) y abre la copia con un
+     editor de texto.
+  2. Cambia la linea "## language english" por el idioma (tal como lo llama
+     locale.library: svenska, nederlands...) y "## codeset" si hace falta (0 =
+     ISO 8859-1). No toques los nombres MSG_... ni las lineas que empiezan por ';'.
+  3. Traduce cada texto, la linea que viene justo despues de su nombre MSG_...
+     - Conserva los %d, %ld, %lu y %s, con el mismo tipo y orden.
+     - Conserva \n y los espacios del principio y del final.
+     - El guion bajo marca la tecla de atajo de un boton (_Pair = P): que no se
+       repita dentro de la misma ventana.
+  4. Compila: MakeCatalog sueco.ct svenska. Sale Catalogs/svenska/Moonlight.catalog.
+  5. Pon Catalogs/svenska/ al lado de "Moonlight" (cajon Catalogs) y arranca.
+  Moonlight.cd es la lista de textos. Si traduces, mandame el .ct: lo incluire.
+
+EN
+  1. Copy english.ct under another name (for example swedish.ct) and open it in a
+     text editor.
+  2. Change the line "## language english" to your language (the name locale.library
+     uses: svenska, nederlands...) and "## codeset" if needed (0 = ISO 8859-1). Do
+     not touch the MSG_... names or lines starting with ';'.
+  3. Translate each text, the line right after its MSG_... name.
+     - Keep %d, %ld, %lu and %s, with the same type and order.
+     - Keep \n and the spaces at the start and the end.
+     - The underscore marks a button's hotkey (_Pair = P): it must not repeat in
+       the same window.
+  4. Compile: MakeCatalog swedish.ct svenska. This writes Catalogs/svenska/Moonlight.catalog.
+  5. Put Catalogs/svenska/ next to "Moonlight" (the Catalogs drawer) and start it.
+  Moonlight.cd is the list of texts. If you translate, send me the .ct: I will include it.

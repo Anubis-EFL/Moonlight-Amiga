@@ -1,0 +1,10 @@
+.key ct/A,lang/A
+; MakeCatalog - compila una traduccion de Moonlight / compiles a Moonlight translation
+;
+;   MakeCatalog mi.ct sueco        (CatComp, de AmigaOS 3.2, tiene que estar en C:)
+;
+; Crea Catalogs/<lang>/Moonlight.catalog, un cajon por encima de este (Source).
+; "lang" es el nombre del idioma tal como lo llama locale.library: english,
+; deutsch, français, italiano, svenska, nederlands...
+Makedir /<lang>
+CatComp Moonlight.cd <ct> CATALOG /<lang>/Moonlight.catalog

@@ -1,0 +1,31 @@
+==id $Id: mlinput.sfd $
+* Plugin de entrada de Moonlight (<nombre>.mlplug), API de plugins 1.0.
+* Las cinco primeras funciones y las once reservadas son IGUALES en las cuatro
+* clases (docs/API_PLUGINS.md, apartado 5). NO se cambia el orden, los
+* registros ni el numero de reservadas de ninguna funcion publicada.
+==base _MLInputBase
+==basetype struct Library *
+==libname mlinput
+==bias 30
+==public
+==include <exec/types.h>
+==include <utility/tagitem.h>
+==include <moonlight/input_plugin.h>
+* ---- Tabla comun (posiciones 1 a 5) ----
+LONG MLI_GetInfo(struct MLPlugInfo *info) (A0)
+struct MLInput *MLI_OpenTagList(struct TagItem *tags) (A0)
+==varargs
+struct MLInput *MLI_OpenTags(Tag tag1, ...) (A0)
+VOID MLI_Close(struct MLInput *h) (A0)
+LONG MLI_GetAttr(struct MLInput *h, ULONG attr, ULONG *storage) (A0,D0,A1)
+LONG MLI_SetAttrsTagList(struct MLInput *h, struct TagItem *tags) (A0,A1)
+==varargs
+LONG MLI_SetAttrsTags(struct MLInput *h, Tag tag1, ...) (A0,A1)
+* ---- Posiciones 6 a 16: reservadas para ampliar la tabla comun ----
+==reserve 11
+* ---- Funciones propias de la clase (desde la posicion 17) ----
+LONG MLI_Poll(struct MLInput *input, struct MLInputEvent *event) (A0,A1)
+LONG MLI_Rumble(struct MLInput *input, ULONG pad, ULONG lowFrequency, ULONG highFrequency) (A0,D0,D1,D2)
+* ---- Desde la API 1.31 (posicion 19, OPCIONAL: el programa mira ApiMinor >= 31 y lib_NegSize antes de llamar) ----
+LONG MLI_RumbleTriggers(struct MLInput *input, ULONG pad, ULONG leftTrigger, ULONG rightTrigger) (A0,D0,D1,D2)
+==end

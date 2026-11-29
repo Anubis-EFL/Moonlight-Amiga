@@ -1,0 +1,14 @@
+# Copia este fichero como Makefile.mk.local y pon las rutas de tu equipo.
+# Makefile.mk.local no se versiona (esta en .gitignore).
+# Si todos los SDK cuelgan de una carpeta con los nombres de docs/en/BUILDING.md, basta con:
+#EXT = /d/mis/sdk
+# Si no, ruta a ruta:
+#NDK_INC    = /d/ruta/NDK3.2/Include_H
+#MUI_INC    = /d/ruta/MUI/Developer/C/Include
+#GG_INC     = /d/ruta/MCC_Guigfx/Developer/C/Include
+#VC_INC     = /d/ruta/emu68-vchiq-library-0.5/videocodec/include
+#P96_INC    = /d/ruta/Picasso96Develop/Include
+#AHI_INC    = /d/ruta/AHI/Developer/include/C
+#RS_INC     = /d/ruta/Roadshow-SDK-1.8/netinclude
+#AMISSL_INC = /d/ruta/AmiSSL/Developer/include
+#CORE_DIR   = /d/ruta/moonlight-common-c

@@ -1,0 +1,158 @@
+Short:        Moonlight game streaming client (beta)
+Uploader:     god@inpu.es (Anubis)
+Author:       Anubis (direction et tests), Claude (code)
+Type:         comm/net
+Version:      0.3.38
+Architecture: m68k-amigaos >= 3.0.0
+Requires:     PiStorm32+CM4 sous Emu68 1.1 beta, Picasso96,
+              MUI 3.8 ou ReAction, AmiSSL 6, videocodec.library,
+              opusfile.library, TCP/IP stack
+Distribution: Aminet
+
+Moonlight-Amiga 0.3.38 (29.11.2026)
+
+Client Moonlight pour Amiga, compatible avec Sunshine : il permet d'utiliser
+le bureau et de jouer aux jeux d'un PC à distance depuis l'Amiga, avec image
+et son à faible latence.
+
+AVERTISSEMENT : il faut un Amiga avec PiStorm32 et CM4 sous Emu68 1.1 bêta.
+
+Les tests ont été faits sur un A1200 avec PiStorm32 et CM4 sous Emu68 1.1
+bêta, par câble, contre un PC avec Sunshine. Avec GeForce Experience, cela
+devrait aussi fonctionner, mais je ne l'ai pas essayé.
+
+C'est une bêta : elle a des bogues et aucune garantie. Les détails sont dans
+le guide : Moonlight_fr.guide (s'ouvre avec MultiView). Aussi en espagnol,
+anglais, allemand et italien (Moonlight.guide, Moonlight_en.guide,
+Moonlight_de.guide, Moonlight_it.guide).
+
+Ce qu'il fait
+
+  - Il s'appaire avec le serveur et affiche ses applications.
+  - Il lance la session en plein écran ou dans une fenêtre du Workbench.
+  - Son par Paula ou par AHI.
+  - Clavier et souris.
+  - Port ARexx.
+  - Interface en MUI ou ReAction, avec prise en charge des locales.
+
+Prérequis
+
+  Sur l'Amiga :
+
+  - PiStorm32 avec CM4 sous Emu68 1.1 bêta.
+  - AmigaOS 3.x, Picasso96 et Workbench en 32 bits.
+  - Une pile TCP/IP avec bsdsocket.library. Testé avec Roadshow et Miami.
+  - Dans le config.txt du Pi (la première ligne est la mémoire vidéo de
+    Picasso96 : 1080p en 32 bits demande 64 Mo pour le triple buffer ; la
+    seconde est la mémoire contiguë du décodeur) :
+        dtoverlay=videocore,mem=64
+        dtoverlay=cma,size=16
+  - videocodec.library 0.5 ou plus récente, avec videocore.codec et
+    vchiq.device (emu68-driver-stack).
+  - Picasso96API.library.
+  - AmiSSL v6 (6.1).
+  - opusfile.library 1.0.
+  - MUI 3.8 ou ReAction (AmigaOS 3.2) : l'interface.
+  - Guigfx.mcc et png.datatype : les jaquettes.
+  - AHI : seulement pour le son par AHI.
+  - lowlevel.library : les manettes des ports de l'Amiga.
+  - Neptune : pour les périphériques USB (manette, clavier, souris).
+
+  Je n'ai pas testé de versions minimales : j'ai utilisé les plus récentes
+  de chaque chose.
+
+  Sur le PC :
+
+  - Sunshine (testé avec la 7.1.431).
+  - Même réseau que l'Amiga. Testé par câble et en Wi-Fi.
+  - Ports ouverts dans le pare-feu : TCP 47984, 47989, 47990 et 48010 ; UDP
+    47998, 47999 et 48000. Pour trouver le serveur tout seul, mDNS (UDP
+    5353).
+
+Manettes
+
+  - Plugin GIP, le protocole des manettes Xbox One et compatibles, avec la
+    pile USB Neptune. Testé seulement avec le modèle 1537 et Neptune 6.3,
+    avec vibration.
+  - Plugin de lowlevel.library (joysticks et manettes d'Amiga) : non testé.
+
+Limites
+
+  - H.264 seulement. H.265 est préparé, mais pas encore utilisable.
+  - En fenêtre à 1080p, il peut y avoir du tearing et plus d'usage du
+    processeur.
+  - Le clavier est envoyé par position, avec les symboles du PC.
+  - Pour désappairer, il faut supprimer le client dans la page web de
+    Sunshine.
+
+Installation
+
+  Ouvre l'icône de ta langue dans le tiroir Install (ou copie le tiroir
+  entier à la main, avec les plugins : le dossier Plugins/ doit se trouver
+  à côté de "Moonlight"). Puis clique sur l'icône de Moonlight et la
+  fenêtre principale s'ouvre. Pour appairer, saisis le PIN dans la page
+  web de Sunshine (https://IP-DU-PC:47990, onglet PIN).
+
+Depuis le Shell, le programme accepte des arguments (HOST, WINDOW, VERBOSE,
+SET, SAVE...) ; le guide les liste tous.
+
+Raccourcis (avec le clavier et la souris capturés)
+
+  Ctrl+Alt+Maj+Q      quitte le stream
+  Ctrl+Alt+Maj+R      relâche la souris en mode fenêtre
+  Ctrl+Alt+Maj+S      affiche ou masque les statistiques
+
+Si quelque chose ne va pas, le guide dit quels journaux envoyer :
+MLStream.log et, avec "SetEnv MLPLUGDEBUG 1", MLPlug.log. client.key ne
+s'envoie jamais.
+
+Contenu
+
+  Moonlight               le programme
+  Plugins/                les plugins .mlplug (obligatoires)
+  Catalogs/               traductions (anglais, allemand, français, italien)
+  Catalogs/Source/        l'exemple pour traduire dans une autre langue
+  Install/                l'installateur, un par langue
+  Docs/                   guides et lisezmoi, dans chaque langue
+
+Crédits
+
+Direction et tests : Anubis. Code : Claude.
+
+Licence : GNU GPL version 3 (le texte est dans Docs/COPYING). Code source :
+moonlight-amiga-src.lha.
+
+Remerciements
+
+Merci à Claude Schwarz et à Michal Schulz, pour avoir créé PiStorm et Emu68,
+et à tous ceux qui collaborent avec eux.
+
+À 70lk13n et Ferrán García.
+
+À rondoval, pour videocodec.library, ses pilotes et la pile USB Neptune,
+basée sur Poseidon, de Chris Hodges et de l'AROS Development Team.
+
+À l'équipe de développement d'AmigaOS, pour garder le système en vie.
+
+Système et graphismes:
+  - Alexander Kneer et Tobias Abt, pour Picasso96.
+  - Stefan Stuntz, pour MUI, et Thore Böckelmann et Jens Maus, qui le
+    maintiennent.
+  - Matthias Bethke, pour Guigfx.mcc, et TEK neoscientists, pour
+    guigfx.library et render.library.
+
+Réseau:
+  - Olaf Barthel, pour Roadshow.
+  - Holger Kruse (Nordic Global), pour Miami.
+  - AmiTCP/IP Group, pour AmiTCP.
+  - AmiSSL Open Source Team, pour AmiSSL.
+
+Son:
+  - Martin Blom, pour AHI.
+  - Xiph.Org, pour libopus, libogg et opusfile, et Matthias Münch, pour
+    opusfile.library.
+
+Moonlight:
+  - moonlight-stream, pour moonlight-common-c.
+  - Lee Salzman, pour ENet.
+  - Joseph Calderon, pour nanors.

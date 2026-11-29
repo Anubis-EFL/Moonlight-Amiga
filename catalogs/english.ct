@@ -1,0 +1,913 @@
+## version $VER: Moonlight.catalog 1.0 (22.11.2026)
+## codeset 0
+## language english
+;--------------------------------------------------------------------
+; Moonlight - English translation (.ct). Keep the %d, %lu and %s
+; in the same types AND ORDER as in the Spanish original.
+;--------------------------------------------------------------------
+MSG_STATUS_TITLE
+Connecting
+;
+MSG_STATUS_STAGE_FMT
+Stage %d of %d: %s
+;
+MSG_STAGE_1
+Starting the platform
+;
+MSG_STAGE_2
+Resolving the server
+;
+MSG_STAGE_3
+Preparing audio
+;
+MSG_STAGE_4
+Negotiating with the server (RTSP)
+;
+MSG_STAGE_5
+Preparing control
+;
+MSG_STAGE_6
+Preparing video
+;
+MSG_STAGE_7
+Preparing input
+;
+MSG_STAGE_8
+Opening the control stream
+;
+MSG_STAGE_9
+Opening the video stream
+;
+MSG_STAGE_10
+Opening the audio stream
+;
+MSG_STAGE_11
+Opening the input stream
+;
+MSG_STATUS_RESUMING
+Resuming the application on the server...
+;
+MSG_STATUS_LAUNCHING
+Launching the application on the server...
+;
+MSG_STATUS_WAIT_FRAME
+Waiting for the first frame...
+;
+MSG_STATUS_TIME
+%lu.%lu s
+;
+MSG_STATUS_TIME_FRAMES
+%lu.%lu s - frames received: %lu
+;
+MSG_STATUS_TIME_STEP
+%lu.%lu s - on this step: %lu s
+;
+MSG_Q_AUTO
+Auto
+;
+MSG_Q_NONE
+None
+;
+MSG_Q_RES
+Res
+;
+MSG_Q_BITS
+Bits
+;
+MSG_Q_FPS
+FPS
+;
+MSG_Q_PAD
+Pad
+;
+MSG_Q_AUDIO
+Audio
+;
+MSG_Q_MODE
+Mode
+;
+MSG_Q_RES_OTHER
+Other
+;
+MSG_Q_DEPTH16
+16 bit
+;
+MSG_Q_DEPTH32
+32 bit
+;
+MSG_Q_FPS_OTHER
+Other
+;
+MSG_Q_MODE_FULL
+Full
+;
+MSG_Q_MODE_WIN
+Win
+;
+MSG_GUI_PREFS_SAVED
+Preferences saved
+;
+MSG_GUI_PREFS_USED
+Preferences in use
+;
+MSG_GUI_PREFS_WRITE_FAIL
+Could not write the preferences
+;
+MSG_GUI_SERVERS_SAVE_FAIL
+Could not save the server list
+;
+MSG_GUI_SERVER_NOADDR
+The server address is missing
+;
+MSG_GUI_SERVER_BADADDR
+The server address or port is not valid
+;
+MSG_GUI_ART_NEEDLIST
+Press Refresh to list the applications before renewing the covers
+;
+MSG_GUI_ART_RENEWED
+Covers renewed: %ld, failed: %ld
+;
+MSG_GUI_PAIR_FIRST
+You must pair first
+;
+MSG_GUI_LIST_FAIL
+Could not get the list (code %ld): %.90s
+;
+MSG_GUI_APPS_COUNT
+%ld applications
+;
+MSG_GUI_APPS_COUNT_ART
+%ld applications, new covers: %ld, failed: %ld
+;
+MSG_GUI_PAIR_FAIL
+Could not pair (code %ld): %.90s
+;
+MSG_GUI_PAIRED_LISTING
+Paired. Getting the application list...
+;
+MSG_GUI_PAIRED
+Paired
+;
+MSG_GUI_APP_CLOSED
+Application closed on the server
+;
+MSG_GUI_CLOSE_FAIL
+Could not close the application (code %ld): %.90s
+;
+MSG_GUI_CONFIRM_CLOSE
+Are you sure you want to close the running application?\nAny unsaved data will be lost.
+;
+MSG_GUI_CANCELLED
+Cancelled: the running application is still open
+;
+MSG_GUI_CLOSING_APP
+Closing the running application...
+;
+MSG_GUI_APP_BADNAME
+The application name is not valid
+;
+MSG_GUI_SESSION_RUNNING
+Session in progress
+;
+MSG_GUI_SESSION_ENDED
+Session ended (code %ld)%s%.100s
+;
+MSG_GUI_FINDING
+Looking for servers... %ld
+;
+MSG_GUI_FIND_NONET
+Could not open bsdsocket.library (is a TCP/IP stack running?)
+;
+MSG_GUI_FIND_NOSOCK
+Could not open the search socket (error %ld)
+;
+MSG_GUI_FIND_NOSEND
+Could not send the search (error %ld)
+;
+MSG_GUI_FOUND
+Found: %ld (new: %ld)
+;
+MSG_GUI_FOUND_FULL
+, the list is full
+;
+MSG_GUI_FOUND_PORT
+. Another program is using port 5353: only direct replies are heard
+;
+MSG_GUI_PROBE_FAIL
+Could not check the state of the servers (network?)
+;
+MSG_GUI_SERVER_OFFLINE
+The server does not answer
+;
+MSG_GUI_SERVER_NEEDPAIR
+Pair this server to see its applications
+;
+MSG_GUI_FOUND_PICKED
+. Selected: %.30s
+;
+MSG_GUI_GUI_NOTFOUND
+The requested interface was not found: keeping the current one
+;
+MSG_GUI_GUI_BADAPI
+The interface %.20s is API 1.%lu and cannot be used for the window: keeping the current one
+;
+MSG_GUI_GUI_OPENFAIL
+Could not open the interface %.20s (error %ld): keeping the current one
+;
+MSG_GUI_GUI_CHANGED
+Interface changed to %.20s
+;
+MSG_GUI_PAIRING
+Pairing...
+;
+MSG_GUI_PREFS_EDITING
+Editing the preferences...
+;
+MSG_GUI_PREFS_CLOSED
+Preferences closed
+;
+MSG_GUI_PREFS_EDITOR_ERR
+The preferences editor reported an error
+;
+MSG_GUI_DEFAULT_SERVER
+Server
+;
+MSG_GUI_NOPLUGIN
+Moonlight: the interface plugin %s was not found in %s\n
+;
+MSG_GUI_PLUGIN_OTHERAPI
+Moonlight: the interface plugin is from another API version\n
+;
+MSG_GUI_PLUGIN_FAILED
+Moonlight: the interface plugin failed (error %ld)\n
+;
+MSG_GUI_PLUGIN_TOOOLD
+Moonlight: the interface plugin is API 1.%lu and the main window needs 1.%d: install the mui.mlplug of this version\n
+;
+MSG_GUI_OPEN_FAILED
+Moonlight: could not open the interface (error %ld; is MUI installed?)\n
+;
+MSG_GUI_WINDOW_FAILED
+Moonlight: the window failed (error %ld)\n
+;
+MSG_ACT_NETERR
+%s: %s: %s (code %ld)
+;
+MSG_ACT_NOID_PAIRFIRST
+%s: there is no identity in %s: pair first (Moonlight PAIR HOST=%s)
+;
+MSG_ACT_NOCERT_PAIRFIRST
+%s: there is no certificate for %s in %s: pair first (Moonlight PAIR HOST=%s)
+;
+MSG_ACT_NETINIT_FAIL
+%s: could not start the network layer (code %ld; -11 AmiSSL missing, -12 cannot open, -1 no TCP/IP stack)
+;
+MSG_ACT_APPS_HEADER
+%s: %ld applications on %s:
+;
+MSG_ACT_APPS_BADID
+  %s%s (id %s)
+;
+MSG_ACT_APPS_BADID_NOTE
+ [id is not a 32-bit integer]
+;
+MSG_ACT_APPS_ONLYSHOWN
+  (only %ld of %ld are shown)
+;
+MSG_ACT_ART_NODIR
+%s: there is no thumbnails drawer (misc.artdir)
+;
+MSG_ACT_ART_BADDIR
+%s: could not build the thumbnails drawer for %s
+;
+MSG_ACT_ART_NOMEM_LIST
+%s: out of memory for the application list
+;
+MSG_ACT_ART_NOMEM_COVER
+%s: out of memory for the cover (%ld KB)
+;
+MSG_ACT_ART_MKDIR_FAIL
+%s: could not create the drawer %s
+;
+MSG_ACT_ART_ONE
+%s: cover of "%s" (id %s)...
+;
+MSG_ACT_ART_NOTGIVEN
+  the server does not provide it (HTTP code %ld)
+;
+MSG_ACT_ART_NOTPNG
+  what arrived is not a PNG
+;
+MSG_ACT_ART_SAVE_FAIL
+  could not save %s
+;
+MSG_ACT_ART_ONLYSEEN
+  (only %ld of %ld applications were checked)
+;
+MSG_ACT_ART_SUMMARY
+%s: covers: %ld new, %ld already there, %ld failed
+;
+MSG_ACT_SERVER_SAYS
+  the server says: %s
+;
+MSG_ACT_APP_CLOSED
+%s: application closed on the server
+;
+MSG_ACT_GENERATING
+%s: no saved identity: generating key and certificate (takes a few seconds)...
+;
+MSG_ACT_ID_SAVE_WARN
+  warning: could not save in %s: %s
+;
+MSG_ACT_ID_ERR
+%s: identity: %s
+;
+MSG_ACT_UNPAIR_NOID
+%s: there is no saved identity: this client cannot be paired
+;
+MSG_ACT_UNPAIR_NOCERT
+%s: there is no certificate for this server: sending over plain HTTP only (Sunshine ignores it)
+;
+MSG_ACT_UNPAIR_ERR
+%s: /unpair: %s
+;
+MSG_ACT_UNPAIR_SENT
+%s: /unpair sent (over HTTPS: %s)
+;
+MSG_ACT_ANSWERED200
+answered 200
+;
+MSG_ACT_NOANSWER
+no answer
+;
+MSG_ACT_UNPAIR_STILL
+%s: warning: Sunshine accepted the request but the client is STILL registered. Sunshine %s ignores the client /unpair: delete it on its web page (Troubleshooting, client list)
+;
+MSG_ACT_UNPAIR_DONE
+%s: the server no longer lists us as paired
+;
+MSG_ACT_PAIR_CHECKING
+%s: there is a certificate for this server: checking over HTTPS whether we are already paired...
+;
+MSG_ACT_PAIR_ALREADY
+%s: this client is already paired with %s (UNPAIR to start over)
+;
+MSG_ACT_PAIR_AGAIN
+  we are not paired or it could not be checked: pairing again
+;
+MSG_ACT_PIN_FOURDIGITS
+%s: the PIN is four digits
+;
+MSG_ACT_PIN_SHOW
+%s: PIN %s
+;
+MSG_ACT_PIN_TYPEIT
+%s: type it in Sunshine: https://%s:47990 -> PIN tab (you have %ld s)
+;
+MSG_ACT_PAIR_FAIL
+%s: pairing failed at step %ld: %s
+;
+MSG_ACT_PAIR_BUSY
+  close any other pairing open in Sunshine and try again
+;
+MSG_ACT_PAIR_REFUSED1
+  the server did not accept (PIN not typed in time, or another pairing is open)
+;
+MSG_ACT_PAIR_WRONGPIN
+  most likely: wrong PIN
+;
+MSG_ACT_PAIR_CLOSED
+  the server closed without answering: most likely this client is ALREADY paired in Sunshine; delete it on its web page (Troubleshooting or clients tab) and repeat
+;
+MSG_ACT_PAIR_UNPAIRSENT
+  /unpair was sent (over HTTPS: %s)
+;
+MSG_ACT_PAIR_DONE
+%s: pairing done (steps 1 to 5)
+;
+MSG_ACT_CERT_SAVE_WARN
+%s: warning: could not save the server certificate: %s
+;
+MSG_ACT_NOT_PAIRED_WARN
+%s: warning: the server does not list this client as paired
+;
+MSG_ACT_PROBING
+Checking servers... %ld of %ld
+;
+MSG_GUI_NOPLUGIN_ANY
+Moonlight: no interface plugin (mui.mlplug, reaction.mlplug) found in %s\n
+;
+MSG_PREF_BAD_WIDTH
+the width must be a multiple of 32 (the decoder requires it)
+;
+MSG_PREF_BAD_HEIGHT
+the height must be even
+;
+MSG_PREF_BAD_BITRATE
+the bit rate is 0 (automatic) or at least 500 kbit/s
+;
+MSG_PREF_BAD_RATE
+the output rate is 0 (best possible) or at least 8000 Hz
+;
+MSG_UI_NEW
+(new)
+;
+MSG_UI_NOADDR
+(no address)
+;
+MSG_UI_ONLINE
+online
+;
+MSG_UI_PAIRED
+, paired
+;
+MSG_UI_UNPAIRED
+, not paired
+;
+MSG_UI_RUNNING
+running
+;
+MSG_UI_IDLE
+idle
+;
+MSG_UI_OFFLINE
+offline
+;
+MSG_UI_UNCHECKED
+not checked
+;
+MSG_UI_RESUME
+Resume
+;
+MSG_UI_START
+Start
+;
+MSG_UI_APP_RUNNING
+ - Application running: 
+;
+MSG_UI_RUNNING_CAP
+RUNNING
+;
+MSG_UI_PRESS_REFRESH
+(press Refresh to list the applications)
+;
+MSG_UI_QUICK_TITLE
+Quick preferences
+;
+MSG_UI_B_FIND
+_Find
+;
+MSG_UI_B_ADD
+_Add...
+;
+MSG_UI_B_REMOVE
+_Remove
+;
+MSG_UI_B_EDIT
+_Edit...
+;
+MSG_UI_B_REFRESH
+Refres_h
+;
+MSG_UI_B_CLOSEAPP
+_Close app
+;
+MSG_UI_B_PAIR
+_Pair
+;
+MSG_UI_B_PREFS
+Prefere_nces...
+;
+MSG_UI_B_EXIT
+_Quit
+;
+MSG_UI_B_STOP
+_Disconnect
+;
+MSG_UI_B_ART
+Renew co_vers
+;
+MSG_UI_B_USE
+_Use
+;
+MSG_UI_B_QSAVE
+_Save
+;
+MSG_UI_B_OK
+_OK
+;
+MSG_UI_B_CANCEL
+_Cancel
+;
+MSG_UI_B_SAVE
+_Save
+;
+MSG_UI_SERVERS
+Servers
+;
+MSG_UI_APPS
+Applications
+;
+MSG_UI_PAIR_THIS
+Pair this server to see its applications
+;
+MSG_UI_PAIR_PIN
+A four-digit PIN appears:\ntype it in the Sunshine page (PIN tab).
+;
+MSG_UI_OFFLINE_TITLE
+No connection to this server
+;
+MSG_UI_OFFLINE_HELP
+Check that the PC is on and Sunshine is running.\nIt is checked again when you select the server again.
+;
+MSG_UI_L_NAME
+Name:
+;
+MSG_UI_L_ADDR
+Address:
+;
+MSG_UI_L_PORT
+Port:
+;
+MSG_UI_SERVER
+Server
+;
+MSG_UI_PROJECT
+Project
+;
+MSG_UI_QUIT
+Quit
+;
+MSG_UI_NEW_NAME
+New
+;
+MSG_UI_DISCONNECTING
+Disconnecting...
+;
+MSG_UI_TAB_VIDEO
+Video
+;
+MSG_UI_TAB_AUDIO
+Audio
+;
+MSG_UI_TAB_INPUT
+Input
+;
+MSG_UI_TAB_NET
+Network
+;
+MSG_UI_TAB_GUI
+Interface
+;
+MSG_UI_TAB_MISC
+Misc
+;
+MSG_UI_PROPOSALS
+Suggestions: 
+;
+MSG_UI_NOT_FOUND
+ (not found)
+;
+MSG_UI_AUTO
+Automatic (the one with highest priority)
+;
+MSG_UI_NONE
+None
+;
+MSG_CON_BADVALUE_S
+Moonlight: invalid value for %s: "%s"\n
+;
+MSG_CON_BADVALUE_N
+Moonlight: invalid value for %s: %ld\n
+;
+MSG_CON_WRITTEN
+Moonlight: written %s\n
+;
+MSG_CON_WRITE_FAIL
+Moonlight: could not write %s (error %ld; %s; dos %ld)\n
+;
+MSG_CON_NOCHANGE
+Moonlight: no changes\n
+;
+MSG_CON_NOHOST
+Moonlight: the server is missing: give HOST=<address> or store host.address with SAVE\n
+;
+MSG_CON_READ_FAIL
+Moonlight: could not read %s (error %ld); using the default values\n
+;
+MSG_CON_IGNORED
+Moonlight: in %s, %lu unknown and %lu invalid entries were ignored\n
+;
+MSG_CON_NOMEM
+Moonlight: out of memory\n
+;
+MSG_CON_BADACTION
+Moonlight: unknown action "%s" (SHOW, STREAM, PREFS, MAIN...; the server goes with HOST=<address>)\n
+;
+MSG_CON_PREFS_INUSE
+Moonlight %s: preferences in use\n
+;
+MSG_CON_NOTDONE
+Moonlight: that action is not implemented yet (only SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART and MAIN)\n
+;
+MSG_SES_NOVIDEO
+%s: no usable video plugin (error %ld). Check Plugins/ and videocodec.library.
+;
+MSG_SES_NOH264
+%s: the plugin '%s' does not decode H.264
+;
+MSG_SES_NOLOWLAT
+%s: warning: the plugin '%s' is API 1.%lu and has no low latency (1.9 needed); continuing without it
+;
+MSG_SES_NOPRESENTQ
+%s: warning: the plugin '%s' is API 1.%lu and has no presentation queue (1.10 needed); continuing without it
+;
+MSG_SES_NO32BIT
+%s: the plugin '%s' is API 1.%lu and gives no 32-bit screen (1.6 needed); use video.depth=16
+;
+MSG_SES_VIDEO_OPENFAIL
+%s: the plugin '%s' cannot open the video (error %ld)
+;
+MSG_SES_NOAUDIOPLUG
+%s: no audio plugin: incoming audio is counted and discarded
+;
+MSG_SES_NOAUDIOCFG
+%s: warning: the core gave no audio configuration; no sound
+;
+MSG_SES_AUDIOCH
+%s: warning: the audio has %ld channels and the plugins only give stereo; no sound
+;
+MSG_SES_AUDIOQMEM
+%s: warning: out of memory for the audio queue; no sound
+;
+MSG_SES_AUDIOPLUG_NONE
+%s: warning: no usable audio plugin (error %ld); no sound
+;
+MSG_SES_AUDIOPLUG_2CH
+%s: warning: the plugin '%s' does not reach 2 channels; no sound
+;
+MSG_SES_AUDIOPLUG_OPENFAIL
+%s: warning: the audio plugin '%s' cannot be opened (error %ld); no sound
+;
+MSG_SES_INPUT_NOVIDEO
+%s: warning: without video there is no window to read from; no keyboard or mouse
+;
+MSG_SES_INPUT_NOWINDOW
+%s: warning: the video plugin gives no window (MLVA_Window); no keyboard or mouse
+;
+MSG_SES_INPUT_NOSIGNAL
+%s: warning: no free signal for the input; no keyboard or mouse
+;
+MSG_SES_INPUT_NOPLUG
+%s: warning: no usable input plugin (error %ld); no keyboard or mouse
+;
+MSG_SES_INPUT_OPENFAIL
+%s: warning: the input plugin '%s' cannot be opened (error %ld); no keyboard or mouse. Without input you can only leave with SECONDS or Break
+;
+MSG_SES_INPUT_VIA
+%s: input through the plugin '%s' (keyboard and mouse; quit: Ctrl+Alt+Shift+Q)
+;
+MSG_SES_PAD_NOPLUG
+%s: warning: no usable pad plugin '%s' (error %ld)
+;
+MSG_SES_PAD_OPENFAIL
+%s: warning: the pad plugin '%s' cannot be opened (error %ld)
+;
+MSG_SES_PAD_NOSIGNAL
+%s: warning: no free signal for the pads; no pads
+;
+MSG_SES_PAD_NOPLUGS
+%s: warning: there are no pad plugins in Plugins/; no pads
+;
+MSG_SES_APP_UNKNOWN
+%s: the server has no application called "%s". The ones it has:
+;
+MSG_SES_APP_NONE
+  (the server answered fine but has no applications)
+;
+MSG_SES_NOSIGTIMER
+%s: could not prepare the signal or the timer
+;
+MSG_SES_NOID
+%s: there is no identity in %s: pair first (MLPair DIR=%s).
+;
+MSG_SES_NOCERT
+%s: there is no certificate for %s in %s: pair first (MLPair HOST=%s DIR=%s).
+;
+MSG_SES_NORANDOM
+%s: AmiSSL gave no random numbers
+;
+MSG_SES_CPUCAL
+%s: warning: the free-CPU calibration is not valid (%lu loops in %lu ms); no CPU figure
+;
+MSG_SES_CPUPROC
+%s: warning: could not create the free-CPU process; no CPU figure
+;
+MSG_SES_LISTART_FAIL
+%s: LiStartConnection failed (code %ld). See the FAILED stage above.
+;
+MSG_SES_NOPRESENTQ_ACT
+%s: warning: the plugin did not enable the presentation queue (it needs 4 screen parts); continuing without it
+;
+MSG_SES_PULSE_FAIL
+%s: warning: could not create the pulse task; no %s
+;
+MSG_SES_DISC_WINDOW
+%s: disconnected from the window
+;
+MSG_SES_CTRLC
+%s: Ctrl-C
+;
+MSG_SES_USERQUIT
+%s: exit requested by the user (Ctrl+Alt+Shift+Q)
+;
+MSG_SES_APP_CANCELLED
+%s: application cancelled on the server
+;
+MSG_SES_APP_STAYS
+%s: the application stays open on the server (MLLaunch HOST CANCEL closes it)
+;
+MSG_SES_NOFRAMES
+No frame arrived
+;
+MSG_SES_VERDICT_PASS_WORD
+PASS
+;
+MSG_SES_VERDICT_FAIL_WORD
+FAIL
+;
+MSG_SES_VERDICT_NOFRAMES
+FAIL  no frames arrived
+;
+MSG_SES_VERDICT_NOVIDEO
+PASS  the connection with the core receives video (no plugin: NOVIDEO)
+;
+MSG_SES_VERDICT_SHOWN
+PASS  video arrives and the plugin shows it (check the picture by eye)
+;
+MSG_SES_VERDICT_NOTSHOWN
+FAIL  frames arrived but the plugin showed none (or failed)
+;
+MSG_ACT_PIN_NOTICE
+PIN: %s\n\nType it in Sunshine:\nhttps://%s:47990 -> PIN tab
+;
+MSG_UI_PIN_TITLE
+Pairing
+;
+MSG_ACT_PIN_WAITING
+Waiting: %ld s of %ld s
+;
+MSG_ACT_PAIR_CANCELLED
+%s: pairing cancelled
+;
+MSG_DEP_G_NET
+Network
+;
+MSG_DEP_G_VIDEO
+Video
+;
+MSG_DEP_G_AUDIO
+Audio
+;
+MSG_DEP_G_UI
+Interface
+;
+MSG_DEP_G_PAD
+Controllers
+;
+MSG_DEP_G_SYS
+System
+;
+MSG_DEP_V_YES
+present
+;
+MSG_DEP_V_MISSING
+missing
+;
+MSG_DEP_V_NOOPEN
+will not open
+;
+MSG_DEP_V_OLD
+too old
+;
+MSG_DEP_V_COMPLETE
+complete
+;
+MSG_DEP_V_MISSING_N
+%ld missing
+;
+MSG_DEP_N_BSD
+no network without a running TCP/IP stack
+;
+MSG_DEP_N_SSL
+pairing and HTTPS need AmiSSL
+;
+MSG_DEP_N_VC
+no video without videocodec.library
+;
+MSG_DEP_N_VCCODEC
+no hardware H.264
+;
+MSG_DEP_N_VCHIQ
+no link to the VideoCore
+;
+MSG_DEP_N_CMA
+no memory shared with the VideoCore: add dtoverlay=cma to config.txt
+;
+MSG_DEP_N_P96
+no video screen without Picasso96
+;
+MSG_DEP_N_AHI
+no AHI audio without AHI
+;
+MSG_DEP_N_OPUS
+no audio without Opus
+;
+MSG_DEP_N_MUI
+no MUI interface without MUI
+;
+MSG_DEP_N_GUIGFX
+covers will not show without it
+;
+MSG_DEP_N_PNG
+covers will not show without it
+;
+MSG_DEP_N_PNGDESC
+PNG files will not be recognised without it
+;
+MSG_DEP_N_RA
+no ReAction interface without those classes
+;
+MSG_DEP_N_LOWLEVEL
+no lowlevel controllers without it
+;
+MSG_DEP_N_IFF
+preferences cannot be read or saved
+;
+MSG_DEP_N_LOCALE
+without it texts stay in Spanish
+;
+MSG_DEP_N_OLD
+version %ld or newer is needed
+;
+MSG_DEP_N_BOARD
+%ld MB free\nlargest block %ld MB
+;
+MSG_DEP_V_MB
+%ld MB
+;
+MSG_UI_DEPS_MENU
+Check dependencies...
+;
+MSG_UI_DEPS_TITLE
+Dependencies
+;
+MSG_UI_DEPS_FAIL
+Missing or failing
+;
+MSG_UI_DEPS_NONE
+Nothing is missing
+;
+MSG_UI_B_CLOSE
+_Close
+;
+MSG_UI_NOTICE_TITLE
+Notice
+;
+MSG_CONN_SLOW
+Slow connection to the server.\nLower the bitrate.
+;
+MSG_CONN_BAD
+Poor connection to the server.
+;
+MSG_END_NOVIDEO
+No video arrives from the server.\nCheck the firewall and the UDP ports.
+;
+MSG_END_NOFRAME
+The network cannot keep up with the video.\nLower the bitrate or use a better connection.
+;
+MSG_END_HOSTCUT
+The server cut the video.\nClose any protected content or restart the server.
+;
+MSG_END_CONVERT
+The server failed while encoding.\nTry another resolution or turn HDR off.
+;
+MSG_END_CODE
+Connection ended (code %ld).
+;
+MSG_END_STAGE
+Startup failed at %s (code %ld).
+;
+MSG_SES_SIGLOW
+%s: warning: only %ld free signals left in the main task (%ld or more are recommended). If video fails with error -9, this may be the cause; try with fewer gamepads connected.
+;
+MSG_SES_SIGERR
+%s: video failed and only %ld free signals are left in the main task (failure code %ld); error -9 from the video library usually means none is left.
+;
+MSG_UI_ABOUT_MENU
+About...
+;
+MSG_VCW_HINT
+ fps (click: capture the mouse; Ctrl+Alt+Shift+R: release it)
+;

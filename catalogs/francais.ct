@@ -1,0 +1,912 @@
+## version $VER: Moonlight.catalog 1.0 (22.11.2026)
+## codeset 0
+## language français
+;--------------------------------------------------------------------
+; Moonlight - français (.ct). Keep %d, %lu and %s in the same types AND ORDER as in the Spanish original.
+;--------------------------------------------------------------------
+MSG_STATUS_TITLE
+Connexion
+;
+MSG_STATUS_STAGE_FMT
+Étape %d sur %d : %s
+;
+MSG_STAGE_1
+Démarrage de la plateforme
+;
+MSG_STAGE_2
+Résolution du serveur
+;
+MSG_STAGE_3
+Préparation de l'audio
+;
+MSG_STAGE_4
+Négociation avec le serveur (RTSP)
+;
+MSG_STAGE_5
+Préparation du contrôle
+;
+MSG_STAGE_6
+Préparation de la vidéo
+;
+MSG_STAGE_7
+Préparation de la saisie
+;
+MSG_STAGE_8
+Ouverture du flux de contrôle
+;
+MSG_STAGE_9
+Ouverture du flux vidéo
+;
+MSG_STAGE_10
+Ouverture du flux audio
+;
+MSG_STAGE_11
+Ouverture du flux de saisie
+;
+MSG_STATUS_RESUMING
+Reprise de l'application sur le serveur...
+;
+MSG_STATUS_LAUNCHING
+Lancement de l'application sur le serveur...
+;
+MSG_STATUS_WAIT_FRAME
+Attente de la première image...
+;
+MSG_STATUS_TIME
+%lu,%lu s
+;
+MSG_STATUS_TIME_FRAMES
+%lu,%lu s - images reçues : %lu
+;
+MSG_STATUS_TIME_STEP
+%lu,%lu s - à cette étape : %lu s
+;
+MSG_Q_AUTO
+Auto
+;
+MSG_Q_NONE
+Aucun
+;
+MSG_Q_RES
+Rés.
+;
+MSG_Q_BITS
+Bits
+;
+MSG_Q_FPS
+FPS
+;
+MSG_Q_PAD
+Manette
+;
+MSG_Q_AUDIO
+Audio
+;
+MSG_Q_MODE
+Mode
+;
+MSG_Q_RES_OTHER
+Autre
+;
+MSG_Q_DEPTH16
+16 bits
+;
+MSG_Q_DEPTH32
+32 bits
+;
+MSG_Q_FPS_OTHER
+Autre
+;
+MSG_Q_MODE_FULL
+Plein
+;
+MSG_Q_MODE_WIN
+Fenêtre
+;
+MSG_GUI_PREFS_SAVED
+Préférences enregistrées
+;
+MSG_GUI_PREFS_USED
+Préférences en cours d'utilisation
+;
+MSG_GUI_PREFS_WRITE_FAIL
+Impossible d'écrire les préférences
+;
+MSG_GUI_SERVERS_SAVE_FAIL
+Impossible d'enregistrer la liste des serveurs
+;
+MSG_GUI_SERVER_NOADDR
+L'adresse du serveur est manquante
+;
+MSG_GUI_SERVER_BADADDR
+L'adresse ou le port du serveur n'est pas valide
+;
+MSG_GUI_ART_NEEDLIST
+Appuie sur Actualiser pour lister les applications avant de renouveler les jaquettes
+;
+MSG_GUI_ART_RENEWED
+Jaquettes renouvelées : %ld, en échec : %ld
+;
+MSG_GUI_PAIR_FIRST
+Il faut d'abord appairer
+;
+MSG_GUI_LIST_FAIL
+Impossible d'obtenir la liste (code %ld) : %.90s
+;
+MSG_GUI_APPS_COUNT
+%ld applications
+;
+MSG_GUI_APPS_COUNT_ART
+%ld applications, nouvelles jaquettes : %ld, en échec : %ld
+;
+MSG_GUI_PAIR_FAIL
+Échec de l'appairage (code %ld) : %.90s
+;
+MSG_GUI_PAIRED_LISTING
+Appairé. Demande de la liste des applications...
+;
+MSG_GUI_PAIRED
+Appairé
+;
+MSG_GUI_APP_CLOSED
+Application fermée sur le serveur
+;
+MSG_GUI_CLOSE_FAIL
+Impossible de fermer l'application (code %ld) : %.90s
+;
+MSG_GUI_CONFIRM_CLOSE
+Veux-tu vraiment fermer l'application en cours ?\nToute donnée non enregistrée sera perdue.
+;
+MSG_GUI_CANCELLED
+Annulé : l'application en cours reste ouverte
+;
+MSG_GUI_CLOSING_APP
+Fermeture de l'application en cours...
+;
+MSG_GUI_APP_BADNAME
+Le nom de l'application n'est pas valide
+;
+MSG_GUI_SESSION_RUNNING
+Session en cours
+;
+MSG_GUI_SESSION_ENDED
+Session terminée (code %ld)%s%.100s
+;
+MSG_GUI_FINDING
+Recherche de serveurs... %ld
+;
+MSG_GUI_FIND_NONET
+Impossible d'ouvrir bsdsocket.library (une pile TCP/IP est-elle lancée ?)
+;
+MSG_GUI_FIND_NOSOCK
+Impossible d'ouvrir le socket de recherche (erreur %ld)
+;
+MSG_GUI_FIND_NOSEND
+Impossible d'envoyer la recherche (erreur %ld)
+;
+MSG_GUI_FOUND
+Trouvés : %ld (nouveaux : %ld)
+;
+MSG_GUI_FOUND_FULL
+, la liste est pleine
+;
+MSG_GUI_FOUND_PORT
+. Un autre programme utilise le port 5353 : seules les réponses directes sont entendues
+;
+MSG_GUI_PROBE_FAIL
+Impossible de vérifier l'état des serveurs (réseau ?)
+;
+MSG_GUI_SERVER_OFFLINE
+Le serveur ne répond pas
+;
+MSG_GUI_SERVER_NEEDPAIR
+Appaire ce serveur pour voir ses applications
+;
+MSG_GUI_FOUND_PICKED
+. Choisi : %.30s
+;
+MSG_GUI_GUI_NOTFOUND
+L'interface demandée n'a pas été trouvée : on garde l'actuelle
+;
+MSG_GUI_GUI_BADAPI
+L'interface %.20s est de l'API 1.%lu et ne convient pas à la fenêtre : on garde l'actuelle
+;
+MSG_GUI_GUI_OPENFAIL
+Impossible d'ouvrir l'interface %.20s (erreur %ld) : on garde l'actuelle
+;
+MSG_GUI_GUI_CHANGED
+Interface changée en %.20s
+;
+MSG_GUI_PAIRING
+Appairage en cours...
+;
+MSG_GUI_PREFS_EDITING
+Modification des préférences...
+;
+MSG_GUI_PREFS_CLOSED
+Préférences fermées
+;
+MSG_GUI_PREFS_EDITOR_ERR
+L'éditeur de préférences a signalé une erreur
+;
+MSG_GUI_DEFAULT_SERVER
+Serveur
+;
+MSG_GUI_NOPLUGIN
+Moonlight : le plugin d'interface %s est introuvable dans %s\n
+;
+MSG_GUI_PLUGIN_OTHERAPI
+Moonlight : le plugin d'interface est d'une autre version de l'API\n
+;
+MSG_GUI_PLUGIN_FAILED
+Moonlight : le plugin d'interface a échoué (erreur %ld)\n
+;
+MSG_GUI_PLUGIN_TOOOLD
+Moonlight : le plugin d'interface est de l'API 1.%lu et la fenêtre principale demande la 1.%d : installe le mui.mlplug de cette version\n
+;
+MSG_GUI_OPEN_FAILED
+Moonlight : impossible d'ouvrir l'interface (erreur %ld ; MUI est-il installé ?)\n
+;
+MSG_GUI_WINDOW_FAILED
+Moonlight : la fenêtre a échoué (erreur %ld)\n
+;
+MSG_ACT_NETERR
+%s : %s : %s (code %ld)
+;
+MSG_ACT_NOID_PAIRFIRST
+%s : aucune identité dans %s : appaire d'abord (Moonlight PAIR HOST=%s)
+;
+MSG_ACT_NOCERT_PAIRFIRST
+%s : aucun certificat de %s dans %s : appaire d'abord (Moonlight PAIR HOST=%s)
+;
+MSG_ACT_NETINIT_FAIL
+%s : impossible de démarrer la couche réseau (code %ld ; -11 AmiSSL manquante, -12 ne s'ouvre pas, -1 pas de pile TCP/IP)
+;
+MSG_ACT_APPS_HEADER
+%s : %ld applications sur %s :
+;
+MSG_ACT_APPS_BADID
+  %s%s (id %s)
+;
+MSG_ACT_APPS_BADID_NOTE
+ [l'id n'est pas un entier de 32 bits]
+;
+MSG_ACT_APPS_ONLYSHOWN
+  (seulement %ld sur %ld sont affichées)
+;
+MSG_ACT_ART_NODIR
+%s : pas de dossier de miniatures (misc.artdir)
+;
+MSG_ACT_ART_BADDIR
+%s : impossible de former le dossier de miniatures de %s
+;
+MSG_ACT_ART_NOMEM_LIST
+%s : mémoire insuffisante pour la liste des applications
+;
+MSG_ACT_ART_NOMEM_COVER
+%s : mémoire insuffisante pour la jaquette (%ld Ko)
+;
+MSG_ACT_ART_MKDIR_FAIL
+%s : impossible de créer le dossier %s
+;
+MSG_ACT_ART_ONE
+%s : jaquette de "%s" (id %s)...
+;
+MSG_ACT_ART_NOTGIVEN
+  le serveur ne la fournit pas (code HTTP %ld)
+;
+MSG_ACT_ART_NOTPNG
+  ce qui est arrivé n'est pas un PNG
+;
+MSG_ACT_ART_SAVE_FAIL
+  impossible d'enregistrer %s
+;
+MSG_ACT_ART_ONLYSEEN
+  (seulement %ld applications sur %ld ont été examinées)
+;
+MSG_ACT_ART_SUMMARY
+%s : jaquettes : %ld nouvelles, %ld déjà présentes, %ld en échec
+;
+MSG_ACT_SERVER_SAYS
+  le serveur dit : %s
+;
+MSG_ACT_APP_CLOSED
+%s : application fermée sur le serveur
+;
+MSG_ACT_GENERATING
+%s : aucune identité enregistrée : génération de la clé et du certificat (quelques secondes)...
+;
+MSG_ACT_ID_SAVE_WARN
+  avertissement : impossible d'enregistrer dans %s : %s
+;
+MSG_ACT_ID_ERR
+%s : identité : %s
+;
+MSG_ACT_UNPAIR_NOID
+%s : aucune identité enregistrée : ce client ne peut pas être appairé
+;
+MSG_ACT_UNPAIR_NOCERT
+%s : aucun certificat de ce serveur : envoi uniquement en HTTP non chiffré (Sunshine l'ignore)
+;
+MSG_ACT_UNPAIR_ERR
+%s : /unpair : %s
+;
+MSG_ACT_UNPAIR_SENT
+%s : /unpair envoyé (par HTTPS : %s)
+;
+MSG_ACT_ANSWERED200
+a répondu 200
+;
+MSG_ACT_NOANSWER
+pas de réponse
+;
+MSG_ACT_UNPAIR_STILL
+%s : avertissement : Sunshine a accepté la demande mais le client est TOUJOURS enregistré. Sunshine %s ignore le /unpair du client : supprime-le sur sa page web (Troubleshooting, liste des clients)
+;
+MSG_ACT_UNPAIR_DONE
+%s : le serveur ne nous considère plus comme appairés
+;
+MSG_ACT_PAIR_CHECKING
+%s : il y a un certificat de ce serveur : vérification par HTTPS si nous sommes déjà appairés...
+;
+MSG_ACT_PAIR_ALREADY
+%s : ce client est déjà appairé avec %s (UNPAIR pour recommencer)
+;
+MSG_ACT_PAIR_AGAIN
+  non appairés ou vérification impossible : on appaire de nouveau
+;
+MSG_ACT_PIN_FOURDIGITS
+%s : le PIN comporte quatre chiffres
+;
+MSG_ACT_PIN_SHOW
+%s : PIN %s
+;
+MSG_ACT_PIN_TYPEIT
+%s : saisis-le dans Sunshine : https://%s:47990 -> onglet PIN (tu as %ld s)
+;
+MSG_ACT_PAIR_FAIL
+%s : échec de l'appairage à l'étape %ld : %s
+;
+MSG_ACT_PAIR_BUSY
+  ferme tout autre appairage ouvert dans Sunshine et réessaie
+;
+MSG_ACT_PAIR_REFUSED1
+  le serveur n'a pas accepté (PIN non saisi à temps, ou un autre appairage est ouvert)
+;
+MSG_ACT_PAIR_WRONGPIN
+  le plus probable : PIN erroné
+;
+MSG_ACT_PAIR_CLOSED
+  le serveur a fermé sans répondre : le plus probable est que ce client soit DÉJÀ appairé dans Sunshine ; supprime-le sur sa page web (onglet Troubleshooting ou clients) et recommence
+;
+MSG_ACT_PAIR_UNPAIRSENT
+  /unpair a été envoyé (par HTTPS : %s)
+;
+MSG_ACT_PAIR_DONE
+%s : appairage terminé (étapes 1 à 5)
+;
+MSG_ACT_CERT_SAVE_WARN
+%s : avertissement : impossible d'enregistrer le certificat du serveur : %s
+;
+MSG_ACT_NOT_PAIRED_WARN
+%s : avertissement : le serveur ne considère pas ce client comme appairé
+;
+MSG_ACT_PROBING
+Vérification des serveurs... %ld sur %ld
+;
+MSG_GUI_NOPLUGIN_ANY
+Moonlight : aucun plugin d'interface (mui.mlplug, reaction.mlplug) dans %s\n
+;
+MSG_PREF_BAD_WIDTH
+la largeur doit être un multiple de 32 (le décodeur l'exige)
+;
+MSG_PREF_BAD_HEIGHT
+la hauteur doit être paire
+;
+MSG_PREF_BAD_BITRATE
+le débit est 0 (automatique) ou au moins 500 kbit/s
+;
+MSG_PREF_BAD_RATE
+la fréquence de sortie est 0 (la meilleure possible) ou au moins 8000 Hz
+;
+MSG_UI_NEW
+(nouveau)
+;
+MSG_UI_NOADDR
+(sans adresse)
+;
+MSG_UI_ONLINE
+en ligne
+;
+MSG_UI_PAIRED
+, appairé
+;
+MSG_UI_UNPAIRED
+, non appairé
+;
+MSG_UI_RUNNING
+en cours
+;
+MSG_UI_IDLE
+au repos
+;
+MSG_UI_OFFLINE
+hors ligne
+;
+MSG_UI_UNCHECKED
+non vérifié
+;
+MSG_UI_RESUME
+Reprendre
+;
+MSG_UI_START
+Démarrer
+;
+MSG_UI_APP_RUNNING
+ - Application en cours : 
+;
+MSG_UI_RUNNING_CAP
+EN COURS
+;
+MSG_UI_PRESS_REFRESH
+(appuie sur Actualiser pour lister les applications)
+;
+MSG_UI_QUICK_TITLE
+Préférences rapides
+;
+MSG_UI_B_FIND
+_Chercher
+;
+MSG_UI_B_ADD
+Aj_outer...
+;
+MSG_UI_B_REMOVE
+_Supprimer
+;
+MSG_UI_B_EDIT
+_Modifier...
+;
+MSG_UI_B_REFRESH
+_Actualiser
+;
+MSG_UI_B_CLOSEAPP
+_Fermer l'app
+;
+MSG_UI_B_PAIR
+A_ppairer
+;
+MSG_UI_B_PREFS
+Préfére_nces...
+;
+MSG_UI_B_EXIT
+_Quitter
+;
+MSG_UI_B_STOP
+_Déconnecter
+;
+MSG_UI_B_ART
+Renouveler les _jaquettes
+;
+MSG_UI_B_USE
+_Utiliser
+;
+MSG_UI_B_QSAVE
+_Enregistrer
+;
+MSG_UI_B_OK
+_OK
+;
+MSG_UI_B_CANCEL
+_Annuler
+;
+MSG_UI_B_SAVE
+_Enregistrer
+;
+MSG_UI_SERVERS
+Serveurs
+;
+MSG_UI_APPS
+Applications
+;
+MSG_UI_PAIR_THIS
+Appaire ce serveur pour voir ses applications
+;
+MSG_UI_PAIR_PIN
+Un PIN à quatre chiffres apparaît :\nsaisis-le sur la page de Sunshine (onglet PIN).
+;
+MSG_UI_OFFLINE_TITLE
+Pas de connexion avec ce serveur
+;
+MSG_UI_OFFLINE_HELP
+Vérifie que le PC est allumé et que Sunshine est lancé.\nLa vérification est refaite quand tu choisis de nouveau le serveur.
+;
+MSG_UI_L_NAME
+Nom :
+;
+MSG_UI_L_ADDR
+Adresse :
+;
+MSG_UI_L_PORT
+Port :
+;
+MSG_UI_SERVER
+Serveur
+;
+MSG_UI_PROJECT
+Projet
+;
+MSG_UI_QUIT
+Quitter
+;
+MSG_UI_NEW_NAME
+Nouveau
+;
+MSG_UI_DISCONNECTING
+Déconnexion...
+;
+MSG_UI_TAB_VIDEO
+Vidéo
+;
+MSG_UI_TAB_AUDIO
+Audio
+;
+MSG_UI_TAB_INPUT
+Saisie
+;
+MSG_UI_TAB_NET
+Réseau
+;
+MSG_UI_TAB_GUI
+Interface
+;
+MSG_UI_TAB_MISC
+Divers
+;
+MSG_UI_PROPOSALS
+Suggestions : 
+;
+MSG_UI_NOT_FOUND
+ (introuvable)
+;
+MSG_UI_AUTO
+Automatique (celui de plus haute priorité)
+;
+MSG_UI_NONE
+Aucun
+;
+MSG_CON_BADVALUE_S
+Moonlight : valeur non valide pour %s : "%s"\n
+;
+MSG_CON_BADVALUE_N
+Moonlight : valeur non valide pour %s : %ld\n
+;
+MSG_CON_WRITTEN
+Moonlight : %s écrit\n
+;
+MSG_CON_WRITE_FAIL
+Moonlight : impossible d'écrire %s (erreur %ld ; %s ; dos %ld)\n
+;
+MSG_CON_NOCHANGE
+Moonlight : aucun changement\n
+;
+MSG_CON_NOHOST
+Moonlight : le serveur manque : donne HOST=<adresse> ou enregistre host.address avec SAVE\n
+;
+MSG_CON_READ_FAIL
+Moonlight : impossible de lire %s (erreur %ld) ; les valeurs par défaut sont utilisées\n
+;
+MSG_CON_IGNORED
+Moonlight : dans %s, %lu entrées inconnues et %lu entrées non valides ont été ignorées\n
+;
+MSG_CON_NOMEM
+Moonlight : mémoire insuffisante\n
+;
+MSG_CON_BADACTION
+Moonlight : action inconnue "%s" (SHOW, STREAM, PREFS, MAIN... ; le serveur se donne avec HOST=<adresse>)\n
+;
+MSG_CON_PREFS_INUSE
+Moonlight %s : préférences en cours d'utilisation\n
+;
+MSG_CON_NOTDONE
+Moonlight : cette action n'est pas encore faite (seulement SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART et MAIN)\n
+;
+MSG_SES_NOVIDEO
+%s : aucun plugin vidéo utilisable (erreur %ld). Regarde Plugins/ et videocodec.library.
+;
+MSG_SES_NOH264
+%s : le plugin '%s' ne décode pas le H.264
+;
+MSG_SES_NOLOWLAT
+%s : avertissement : le plugin '%s' est de l'API 1.%lu et n'a pas de faible latence (1.9 requise) ; on continue sans
+;
+MSG_SES_NOPRESENTQ
+%s : avertissement : le plugin '%s' est de l'API 1.%lu et n'a pas de file de présentation (1.10 requise) ; on continue sans
+;
+MSG_SES_NO32BIT
+%s : le plugin '%s' est de l'API 1.%lu et ne fournit pas d'écran 32 bits (1.6 requise) ; utilise video.depth=16
+;
+MSG_SES_VIDEO_OPENFAIL
+%s : le plugin '%s' n'ouvre pas la vidéo (erreur %ld)
+;
+MSG_SES_NOAUDIOPLUG
+%s : pas de plugin audio : l'audio entrant est compté puis jeté
+;
+MSG_SES_NOAUDIOCFG
+%s : avertissement : le noyau n'a pas donné la configuration audio ; pas de son
+;
+MSG_SES_AUDIOCH
+%s : avertissement : l'audio arrive avec %ld canaux et les plugins ne donnent que du stéréo ; pas de son
+;
+MSG_SES_AUDIOQMEM
+%s : avertissement : mémoire insuffisante pour la file audio ; pas de son
+;
+MSG_SES_AUDIOPLUG_NONE
+%s : avertissement : aucun plugin audio utilisable (erreur %ld) ; pas de son
+;
+MSG_SES_AUDIOPLUG_2CH
+%s : avertissement : le plugin '%s' n'atteint pas 2 canaux ; pas de son
+;
+MSG_SES_AUDIOPLUG_OPENFAIL
+%s : avertissement : le plugin audio '%s' ne s'ouvre pas (erreur %ld) ; pas de son
+;
+MSG_SES_INPUT_NOVIDEO
+%s : avertissement : sans vidéo, il n'y a pas de fenêtre à lire ; ni clavier ni souris
+;
+MSG_SES_INPUT_NOWINDOW
+%s : avertissement : le plugin vidéo ne fournit pas sa fenêtre (MLVA_Window) ; ni clavier ni souris
+;
+MSG_SES_INPUT_NOSIGNAL
+%s : avertissement : aucun signal libre pour la saisie ; ni clavier ni souris
+;
+MSG_SES_INPUT_NOPLUG
+%s : avertissement : aucun plugin de saisie utilisable (erreur %ld) ; ni clavier ni souris
+;
+MSG_SES_INPUT_OPENFAIL
+%s : avertissement : le plugin de saisie '%s' ne s'ouvre pas (erreur %ld) ; ni clavier ni souris. Sans saisie, on ne peut sortir qu'avec SECONDS ou Break
+;
+MSG_SES_INPUT_VIA
+%s : saisie par le plugin '%s' (clavier et souris ; quitter : Ctrl+Alt+Maj+Q)
+;
+MSG_SES_PAD_NOPLUG
+%s : avertissement : aucun plugin de manettes '%s' utilisable (erreur %ld)
+;
+MSG_SES_PAD_OPENFAIL
+%s : avertissement : le plugin de manettes '%s' ne s'ouvre pas (erreur %ld)
+;
+MSG_SES_PAD_NOSIGNAL
+%s : avertissement : aucun signal libre pour les manettes ; pas de manettes
+;
+MSG_SES_PAD_NOPLUGS
+%s : avertissement : aucun plugin de manettes dans Plugins/ ; pas de manettes
+;
+MSG_SES_APP_UNKNOWN
+%s : le serveur n'a pas d'application nommée "%s". Celles qu'il a :
+;
+MSG_SES_APP_NONE
+  (le serveur a bien répondu mais n'a aucune application)
+;
+MSG_SES_NOSIGTIMER
+%s : impossible de préparer le signal ou le minuteur
+;
+MSG_SES_NOID
+%s : aucune identité dans %s : appaire d'abord (MLPair DIR=%s).
+;
+MSG_SES_NOCERT
+%s : aucun certificat de %s dans %s : appaire d'abord (MLPair HOST=%s DIR=%s).
+;
+MSG_SES_NORANDOM
+%s : AmiSSL n'a pas fourni de nombres aléatoires
+;
+MSG_SES_CPUCAL
+%s : avertissement : l'étalonnage du CPU libre n'est pas valide (%lu tours en %lu ms) ; pas de chiffre de CPU
+;
+MSG_SES_CPUPROC
+%s : avertissement : impossible de créer le processus du CPU libre ; pas de chiffre de CPU
+;
+MSG_SES_LISTART_FAIL
+%s : LiStartConnection a échoué (code %ld). Regarde l'étape ÉCHEC ci-dessus.
+;
+MSG_SES_NOPRESENTQ_ACT
+%s : avertissement : le plugin n'a pas activé la file de présentation (il faut 4 parties d'écran) ; on continue sans
+;
+MSG_SES_PULSE_FAIL
+%s : avertissement : impossible de créer la tâche de pulsations ; pas de %s
+;
+MSG_SES_DISC_WINDOW
+%s : déconnecté depuis la fenêtre
+;
+MSG_SES_CTRLC
+%s : Ctrl-C
+;
+MSG_SES_USERQUIT
+%s : sortie demandée par l'utilisateur (Ctrl+Alt+Maj+Q)
+;
+MSG_SES_APP_CANCELLED
+%s : application annulée sur le serveur
+;
+MSG_SES_APP_STAYS
+%s : l'application reste ouverte sur le serveur (MLLaunch HOST CANCEL la ferme)
+;
+MSG_SES_NOFRAMES
+Aucune image n'est arrivée
+;
+MSG_SES_VERDICT_PASS_WORD
+RÉUSSI
+;
+MSG_SES_VERDICT_FAIL_WORD
+ÉCHEC
+;
+MSG_SES_VERDICT_NOFRAMES
+ÉCHEC   aucune image n'est arrivée
+;
+MSG_SES_VERDICT_NOVIDEO
+RÉUSSI  la connexion avec le noyau reçoit de la vidéo (sans plugin : NOVIDEO)
+;
+MSG_SES_VERDICT_SHOWN
+RÉUSSI  la vidéo arrive et le plugin l'affiche (vérifie l'image à l'oeil)
+;
+MSG_SES_VERDICT_NOTSHOWN
+ÉCHEC   des images sont arrivées mais le plugin n'en a affiché aucune (ou a échoué)
+;
+MSG_ACT_PIN_NOTICE
+PIN : %s\n\nSaisis-le dans Sunshine :\nhttps://%s:47990 -> onglet PIN
+;
+MSG_UI_PIN_TITLE
+Appairage
+;
+MSG_ACT_PIN_WAITING
+Attente : %ld s sur %ld s
+;
+MSG_ACT_PAIR_CANCELLED
+%s : appairage annulé
+;
+MSG_DEP_G_NET
+Réseau
+;
+MSG_DEP_G_VIDEO
+Vidéo
+;
+MSG_DEP_G_AUDIO
+Audio
+;
+MSG_DEP_G_UI
+Interface
+;
+MSG_DEP_G_PAD
+Manettes
+;
+MSG_DEP_G_SYS
+Système
+;
+MSG_DEP_V_YES
+présent
+;
+MSG_DEP_V_MISSING
+absent
+;
+MSG_DEP_V_NOOPEN
+ne s'ouvre pas
+;
+MSG_DEP_V_OLD
+trop ancienne
+;
+MSG_DEP_V_COMPLETE
+complet
+;
+MSG_DEP_V_MISSING_N
+%ld manquent
+;
+MSG_DEP_N_BSD
+sans pile TCP/IP active, pas de réseau
+;
+MSG_DEP_N_SSL
+l'appairage et HTTPS demandent AmiSSL
+;
+MSG_DEP_N_VC
+sans videocodec.library, pas de vidéo
+;
+MSG_DEP_N_VCCODEC
+pas de H.264 matériel
+;
+MSG_DEP_N_VCHIQ
+pas de lien avec le VideoCore
+;
+MSG_DEP_N_CMA
+pas de mémoire partagée avec le VideoCore : ajoutez dtoverlay=cma dans config.txt
+;
+MSG_DEP_N_P96
+sans Picasso96, pas d'écran vidéo
+;
+MSG_DEP_N_AHI
+sans AHI, pas d'audio AHI
+;
+MSG_DEP_N_OPUS
+sans Opus, pas d'audio
+;
+MSG_DEP_N_MUI
+sans MUI, pas d'interface MUI
+;
+MSG_DEP_N_GUIGFX
+sans elle, pas de jaquettes
+;
+MSG_DEP_N_PNG
+sans lui, pas de jaquettes
+;
+MSG_DEP_N_PNGDESC
+sans lui, les PNG ne sont pas reconnus
+;
+MSG_DEP_N_RA
+sans ces classes, pas d'interface ReAction
+;
+MSG_DEP_N_LOWLEVEL
+sans elle, pas de manettes lowlevel
+;
+MSG_DEP_N_IFF
+les préférences ne peuvent être ni lues ni écrites
+;
+MSG_DEP_N_LOCALE
+sans elle, les textes restent en espagnol
+;
+MSG_DEP_N_OLD
+il faut la version %ld ou plus
+;
+MSG_DEP_N_BOARD
+%ld Mo libres\nplus gros bloc %ld Mo
+;
+MSG_DEP_V_MB
+%ld Mo
+;
+MSG_UI_DEPS_MENU
+Chercher les dépendances...
+;
+MSG_UI_DEPS_TITLE
+Dépendances
+;
+MSG_UI_DEPS_FAIL
+Absent ou en échec
+;
+MSG_UI_DEPS_NONE
+Rien ne manque
+;
+MSG_UI_B_CLOSE
+_Fermer
+;
+MSG_UI_NOTICE_TITLE
+Avis
+;
+MSG_CONN_SLOW
+Connexion lente avec le serveur.\nBaisse le débit.
+;
+MSG_CONN_BAD
+Mauvaise connexion avec le serveur.
+;
+MSG_END_NOVIDEO
+Aucune vidéo ne vient du serveur.\nVérifie le pare-feu et les ports UDP.
+;
+MSG_END_NOFRAME
+Le réseau ne tient pas la vidéo.\nBaisse le débit ou utilise une meilleure connexion.
+;
+MSG_END_HOSTCUT
+Le serveur a coupé la vidéo.\nFerme le contenu protégé ou redémarre le serveur.
+;
+MSG_END_CONVERT
+Le serveur a échoué à l'encodage.\nEssaie une autre résolution ou sans HDR.
+;
+MSG_END_CODE
+Connexion terminée (code %ld).
+;
+MSG_END_STAGE
+Échec du démarrage à %s (code %ld).
+;
+MSG_SES_SIGLOW
+%s: avertissement: il ne reste que %ld signaux libres dans la tâche principale (%ld ou plus sont recommandés). Si la vidéo échoue avec l'erreur -9, c'est peut-être la cause; essayez avec moins de manettes connectées.
+;
+MSG_SES_SIGERR
+%s: la vidéo a échoué et il ne reste que %ld signaux libres dans la tâche principale (code d'erreur %ld); l'erreur -9 de la bibliothèque vidéo signifie généralement qu'il n'en reste aucun.
+;
+MSG_UI_ABOUT_MENU
+À propos...
+;
+MSG_VCW_HINT
+ fps (clic : capturer la souris ; Ctrl+Alt+Maj+R : la libérer)
+;

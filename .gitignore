@@ -1,0 +1,10 @@
+# Moonlight-Amiga: lo que sale de compilar o es de un solo equipo no se versiona
+build/
+release/
+public/
+*.o
+*.library
+*.mlplug
+build.log
+Makefile.mk.local
+ext/

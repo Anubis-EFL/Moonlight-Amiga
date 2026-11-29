@@ -1,0 +1,34 @@
+==id $Id: mlvideo.sfd $
+* Plugin de video de Moonlight (<nombre>.mlplug), API de plugins 1.0.
+* Las cinco primeras funciones y las once reservadas son IGUALES en las cuatro
+* clases (docs/API_PLUGINS.md, apartado 5). NO se cambia el orden, los
+* registros ni el numero de reservadas de ninguna funcion publicada.
+==base _MLVideoBase
+==basetype struct Library *
+==libname mlvideo
+==bias 30
+==public
+==include <exec/types.h>
+==include <utility/tagitem.h>
+==include <moonlight/video_plugin.h>
+* ---- Tabla comun (posiciones 1 a 5) ----
+LONG MLV_GetInfo(struct MLPlugInfo *info) (A0)
+struct MLVideo *MLV_OpenTagList(struct TagItem *tags) (A0)
+==varargs
+struct MLVideo *MLV_OpenTags(Tag tag1, ...) (A0)
+VOID MLV_Close(struct MLVideo *h) (A0)
+LONG MLV_GetAttr(struct MLVideo *h, ULONG attr, ULONG *storage) (A0,D0,A1)
+LONG MLV_SetAttrsTagList(struct MLVideo *h, struct TagItem *tags) (A0,A1)
+==varargs
+LONG MLV_SetAttrsTags(struct MLVideo *h, Tag tag1, ...) (A0,A1)
+* ---- Posiciones 6 a 16: reservadas para ampliar la tabla comun ----
+==reserve 11
+* ---- Funciones propias de la clase (desde la posicion 17) ----
+LONG MLV_QueryCodec(ULONG index, struct MLVideoCodecCaps *caps) (D0,A0)
+LONG MLV_Submit(struct MLVideo *video, struct MLVideoUnit *unit) (A0,A1)
+LONG MLV_GetStats(struct MLVideo *video, struct MLVideoStats *stats) (A0,A1)
+* ---- Desde la API 1.4 ----
+LONG MLV_Service(struct MLVideo *video, ULONG *nextMs) (A0,A1)
+* ---- Desde la API 1.10 ----
+VOID MLV_Pulse(struct MLVideo *video) (A0)
+==end

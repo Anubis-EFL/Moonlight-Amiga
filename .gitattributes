@@ -1,0 +1,13 @@
+# Moonlight-Amiga: git no convierte nada (ni finales de linea ni codificacion).
+# Las guias, fichas, instaladores y catalogos estan en latin-1 (la codificacion del Amiga),
+# y los scripts del Installer y los Makefile tienen que conservar el final de linea LF.
+* -text
+*.png binary
+*.iff binary
+*.info binary
+*.lha binary
+*.zip binary
+*.library binary
+*.mlplug binary
+*.o binary
+*.catalog binary

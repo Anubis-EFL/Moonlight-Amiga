@@ -1,0 +1,912 @@
+## version $VER: Moonlight.catalog 1.0 (22.11.2026)
+## codeset 0
+## language deutsch
+;--------------------------------------------------------------------
+; Moonlight - deutsch (.ct). Keep %d, %lu and %s in the same types AND ORDER as in the Spanish original.
+;--------------------------------------------------------------------
+MSG_STATUS_TITLE
+Verbinden
+;
+MSG_STATUS_STAGE_FMT
+Schritt %d von %d: %s
+;
+MSG_STAGE_1
+Plattform wird gestartet
+;
+MSG_STAGE_2
+Server wird aufgelöst
+;
+MSG_STAGE_3
+Audio wird vorbereitet
+;
+MSG_STAGE_4
+Verhandlung mit dem Server (RTSP)
+;
+MSG_STAGE_5
+Steuerung wird vorbereitet
+;
+MSG_STAGE_6
+Video wird vorbereitet
+;
+MSG_STAGE_7
+Eingabe wird vorbereitet
+;
+MSG_STAGE_8
+Steuerkanal wird geöffnet
+;
+MSG_STAGE_9
+Videokanal wird geöffnet
+;
+MSG_STAGE_10
+Audiokanal wird geöffnet
+;
+MSG_STAGE_11
+Eingabekanal wird geöffnet
+;
+MSG_STATUS_RESUMING
+Anwendung auf dem Server wird fortgesetzt...
+;
+MSG_STATUS_LAUNCHING
+Anwendung auf dem Server wird gestartet...
+;
+MSG_STATUS_WAIT_FRAME
+Warte auf das erste Bild...
+;
+MSG_STATUS_TIME
+%lu,%lu s
+;
+MSG_STATUS_TIME_FRAMES
+%lu,%lu s - empfangene Bilder: %lu
+;
+MSG_STATUS_TIME_STEP
+%lu,%lu s - in diesem Schritt: %lu s
+;
+MSG_Q_AUTO
+Auto
+;
+MSG_Q_NONE
+Keine
+;
+MSG_Q_RES
+Aufl.
+;
+MSG_Q_BITS
+Bits
+;
+MSG_Q_FPS
+FPS
+;
+MSG_Q_PAD
+Pad
+;
+MSG_Q_AUDIO
+Audio
+;
+MSG_Q_MODE
+Modus
+;
+MSG_Q_RES_OTHER
+Andere
+;
+MSG_Q_DEPTH16
+16 Bit
+;
+MSG_Q_DEPTH32
+32 Bit
+;
+MSG_Q_FPS_OTHER
+Andere
+;
+MSG_Q_MODE_FULL
+Voll
+;
+MSG_Q_MODE_WIN
+Fenster
+;
+MSG_GUI_PREFS_SAVED
+Einstellungen gespeichert
+;
+MSG_GUI_PREFS_USED
+Einstellungen in Verwendung
+;
+MSG_GUI_PREFS_WRITE_FAIL
+Die Einstellungen konnten nicht geschrieben werden
+;
+MSG_GUI_SERVERS_SAVE_FAIL
+Die Serverliste konnte nicht gespeichert werden
+;
+MSG_GUI_SERVER_NOADDR
+Die Serveradresse fehlt
+;
+MSG_GUI_SERVER_BADADDR
+Die Serveradresse oder der Port ist ungültig
+;
+MSG_GUI_ART_NEEDLIST
+Drücke Aktualisieren, um die Anwendungen aufzulisten, bevor die Cover erneuert werden
+;
+MSG_GUI_ART_RENEWED
+Cover erneuert: %ld, fehlgeschlagen: %ld
+;
+MSG_GUI_PAIR_FIRST
+Zuerst muss gekoppelt werden
+;
+MSG_GUI_LIST_FAIL
+Die Liste konnte nicht abgerufen werden (Code %ld): %.90s
+;
+MSG_GUI_APPS_COUNT
+%ld Anwendungen
+;
+MSG_GUI_APPS_COUNT_ART
+%ld Anwendungen, neue Cover: %ld, fehlgeschlagen: %ld
+;
+MSG_GUI_PAIR_FAIL
+Kopplung fehlgeschlagen (Code %ld): %.90s
+;
+MSG_GUI_PAIRED_LISTING
+Gekoppelt. Anwendungsliste wird abgerufen...
+;
+MSG_GUI_PAIRED
+Gekoppelt
+;
+MSG_GUI_APP_CLOSED
+Anwendung auf dem Server geschlossen
+;
+MSG_GUI_CLOSE_FAIL
+Die Anwendung konnte nicht geschlossen werden (Code %ld): %.90s
+;
+MSG_GUI_CONFIRM_CLOSE
+Soll die laufende Anwendung wirklich geschlossen werden?\nNicht gespeicherte Daten gehen verloren.
+;
+MSG_GUI_CANCELLED
+Abgebrochen: Die laufende Anwendung bleibt geöffnet
+;
+MSG_GUI_CLOSING_APP
+Laufende Anwendung wird geschlossen...
+;
+MSG_GUI_APP_BADNAME
+Der Name der Anwendung ist ungültig
+;
+MSG_GUI_SESSION_RUNNING
+Sitzung läuft
+;
+MSG_GUI_SESSION_ENDED
+Sitzung beendet (Code %ld)%s%.100s
+;
+MSG_GUI_FINDING
+Suche nach Servern... %ld
+;
+MSG_GUI_FIND_NONET
+bsdsocket.library konnte nicht geöffnet werden (läuft ein TCP/IP-Stack?)
+;
+MSG_GUI_FIND_NOSOCK
+Der Such-Socket konnte nicht geöffnet werden (Fehler %ld)
+;
+MSG_GUI_FIND_NOSEND
+Die Suchanfrage konnte nicht gesendet werden (Fehler %ld)
+;
+MSG_GUI_FOUND
+Gefunden: %ld (neu: %ld)
+;
+MSG_GUI_FOUND_FULL
+, die Liste ist voll
+;
+MSG_GUI_FOUND_PORT
+. Ein anderes Programm benutzt Port 5353: es werden nur direkte Antworten gehört
+;
+MSG_GUI_PROBE_FAIL
+Der Status der Server konnte nicht geprüft werden (Netzwerk?)
+;
+MSG_GUI_SERVER_OFFLINE
+Der Server antwortet nicht
+;
+MSG_GUI_SERVER_NEEDPAIR
+Koppele diesen Server, um seine Anwendungen zu sehen
+;
+MSG_GUI_FOUND_PICKED
+. Ausgewählt: %.30s
+;
+MSG_GUI_GUI_NOTFOUND
+Die angeforderte Oberfläche wurde nicht gefunden: die aktuelle bleibt
+;
+MSG_GUI_GUI_BADAPI
+Die Oberfläche %.20s hat API 1.%lu und ist für das Fenster nicht geeignet: die aktuelle bleibt
+;
+MSG_GUI_GUI_OPENFAIL
+Die Oberfläche %.20s konnte nicht geöffnet werden (Fehler %ld): die aktuelle bleibt
+;
+MSG_GUI_GUI_CHANGED
+Oberfläche gewechselt zu %.20s
+;
+MSG_GUI_PAIRING
+Kopplung läuft...
+;
+MSG_GUI_PREFS_EDITING
+Einstellungen werden bearbeitet...
+;
+MSG_GUI_PREFS_CLOSED
+Einstellungen geschlossen
+;
+MSG_GUI_PREFS_EDITOR_ERR
+Der Einstellungseditor meldete einen Fehler
+;
+MSG_GUI_DEFAULT_SERVER
+Server
+;
+MSG_GUI_NOPLUGIN
+Moonlight: Das Oberflächen-Plugin %s wurde in %s nicht gefunden\n
+;
+MSG_GUI_PLUGIN_OTHERAPI
+Moonlight: Das Oberflächen-Plugin stammt von einer anderen API-Version\n
+;
+MSG_GUI_PLUGIN_FAILED
+Moonlight: Das Oberflächen-Plugin ist fehlgeschlagen (Fehler %ld)\n
+;
+MSG_GUI_PLUGIN_TOOOLD
+Moonlight: Das Oberflächen-Plugin hat API 1.%lu, das Hauptfenster verlangt 1.%d: installiere das mui.mlplug dieser Version\n
+;
+MSG_GUI_OPEN_FAILED
+Moonlight: Die Oberfläche konnte nicht geöffnet werden (Fehler %ld; ist MUI installiert?)\n
+;
+MSG_GUI_WINDOW_FAILED
+Moonlight: Das Fenster ist fehlgeschlagen (Fehler %ld)\n
+;
+MSG_ACT_NETERR
+%s: %s: %s (Code %ld)
+;
+MSG_ACT_NOID_PAIRFIRST
+%s: keine Identität in %s: zuerst koppeln (Moonlight PAIR HOST=%s)
+;
+MSG_ACT_NOCERT_PAIRFIRST
+%s: kein Zertifikat von %s in %s: zuerst koppeln (Moonlight PAIR HOST=%s)
+;
+MSG_ACT_NETINIT_FAIL
+%s: Die Netzwerkschicht konnte nicht gestartet werden (Code %ld; -11 AmiSSL fehlt, -12 lässt sich nicht öffnen, -1 kein TCP/IP-Stack)
+;
+MSG_ACT_APPS_HEADER
+%s: %ld Anwendungen auf %s:
+;
+MSG_ACT_APPS_BADID
+  %s%s (ID %s)
+;
+MSG_ACT_APPS_BADID_NOTE
+ [ID ist keine 32-Bit-Ganzzahl]
+;
+MSG_ACT_APPS_ONLYSHOWN
+  (nur %ld von %ld werden angezeigt)
+;
+MSG_ACT_ART_NODIR
+%s: kein Vorschaubilder-Verzeichnis (misc.artdir)
+;
+MSG_ACT_ART_BADDIR
+%s: Das Vorschaubilder-Verzeichnis für %s konnte nicht gebildet werden
+;
+MSG_ACT_ART_NOMEM_LIST
+%s: nicht genug Speicher für die Anwendungsliste
+;
+MSG_ACT_ART_NOMEM_COVER
+%s: nicht genug Speicher für das Cover (%ld KB)
+;
+MSG_ACT_ART_MKDIR_FAIL
+%s: Das Verzeichnis %s konnte nicht angelegt werden
+;
+MSG_ACT_ART_ONE
+%s: Cover von "%s" (ID %s)...
+;
+MSG_ACT_ART_NOTGIVEN
+  der Server liefert es nicht (HTTP-Code %ld)
+;
+MSG_ACT_ART_NOTPNG
+  das Empfangene ist keine PNG-Datei
+;
+MSG_ACT_ART_SAVE_FAIL
+  %s konnte nicht gespeichert werden
+;
+MSG_ACT_ART_ONLYSEEN
+  (nur %ld von %ld Anwendungen wurden geprüft)
+;
+MSG_ACT_ART_SUMMARY
+%s: Cover: %ld neu, %ld schon vorhanden, %ld fehlgeschlagen
+;
+MSG_ACT_SERVER_SAYS
+  der Server meldet: %s
+;
+MSG_ACT_APP_CLOSED
+%s: Anwendung auf dem Server geschlossen
+;
+MSG_ACT_GENERATING
+%s: keine gespeicherte Identität: Schlüssel und Zertifikat werden erzeugt (dauert einige Sekunden)...
+;
+MSG_ACT_ID_SAVE_WARN
+  Warnung: Speichern in %s nicht möglich: %s
+;
+MSG_ACT_ID_ERR
+%s: Identität: %s
+;
+MSG_ACT_UNPAIR_NOID
+%s: keine gespeicherte Identität: dieser Client kann nicht gekoppelt sein
+;
+MSG_ACT_UNPAIR_NOCERT
+%s: kein Zertifikat dieses Servers: wird nur über unverschlüsseltes HTTP gesendet (Sunshine beachtet es nicht)
+;
+MSG_ACT_UNPAIR_ERR
+%s: /unpair: %s
+;
+MSG_ACT_UNPAIR_SENT
+%s: /unpair gesendet (über HTTPS: %s)
+;
+MSG_ACT_ANSWERED200
+antwortete 200
+;
+MSG_ACT_NOANSWER
+keine Antwort
+;
+MSG_ACT_UNPAIR_STILL
+%s: Warnung: Sunshine hat die Anfrage angenommen, aber der Client ist WEITERHIN registriert. Sunshine %s ignoriert das /unpair des Clients: lösche ihn auf der Weboberfläche (Troubleshooting, Client-Liste)
+;
+MSG_ACT_UNPAIR_DONE
+%s: Der Server führt uns nicht mehr als gekoppelt
+;
+MSG_ACT_PAIR_CHECKING
+%s: Es gibt ein Zertifikat dieses Servers: prüfe über HTTPS, ob wir schon gekoppelt sind...
+;
+MSG_ACT_PAIR_ALREADY
+%s: Dieser Client ist bereits mit %s gekoppelt (UNPAIR, um neu zu beginnen)
+;
+MSG_ACT_PAIR_AGAIN
+  nicht gekoppelt oder nicht prüfbar: es wird neu gekoppelt
+;
+MSG_ACT_PIN_FOURDIGITS
+%s: Die PIN hat vier Ziffern
+;
+MSG_ACT_PIN_SHOW
+%s: PIN %s
+;
+MSG_ACT_PIN_TYPEIT
+%s: gib sie in Sunshine ein: https://%s:47990 -> Reiter PIN (du hast %ld s)
+;
+MSG_ACT_PAIR_FAIL
+%s: Kopplung in Schritt %ld fehlgeschlagen: %s
+;
+MSG_ACT_PAIR_BUSY
+  beende jede andere offene Kopplung in Sunshine und versuche es erneut
+;
+MSG_ACT_PAIR_REFUSED1
+  der Server hat nicht akzeptiert (PIN nicht rechtzeitig eingegeben, oder es läuft schon eine andere Kopplung)
+;
+MSG_ACT_PAIR_WRONGPIN
+  sehr wahrscheinlich: falsche PIN
+;
+MSG_ACT_PAIR_CLOSED
+  der Server hat die Verbindung ohne Antwort geschlossen: sehr wahrscheinlich ist dieser Client in Sunshine BEREITS gekoppelt; lösche ihn auf der Weboberfläche (Reiter Troubleshooting oder Clients) und wiederhole
+;
+MSG_ACT_PAIR_UNPAIRSENT
+  /unpair wurde gesendet (über HTTPS: %s)
+;
+MSG_ACT_PAIR_DONE
+%s: Kopplung abgeschlossen (Schritte 1 bis 5)
+;
+MSG_ACT_CERT_SAVE_WARN
+%s: Warnung: Das Serverzertifikat konnte nicht gespeichert werden: %s
+;
+MSG_ACT_NOT_PAIRED_WARN
+%s: Warnung: Der Server führt diesen Client nicht als gekoppelt
+;
+MSG_ACT_PROBING
+Server werden geprüft... %ld von %ld
+;
+MSG_GUI_NOPLUGIN_ANY
+Moonlight: Kein Oberflächen-Plugin (mui.mlplug, reaction.mlplug) in %s gefunden\n
+;
+MSG_PREF_BAD_WIDTH
+die Breite muss ein Vielfaches von 32 sein (der Decoder verlangt es)
+;
+MSG_PREF_BAD_HEIGHT
+die Höhe muss gerade sein
+;
+MSG_PREF_BAD_BITRATE
+die Bitrate ist 0 (automatisch) oder mindestens 500 kbit/s
+;
+MSG_PREF_BAD_RATE
+die Ausgaberate ist 0 (bestmöglich) oder mindestens 8000 Hz
+;
+MSG_UI_NEW
+(neu)
+;
+MSG_UI_NOADDR
+(keine Adresse)
+;
+MSG_UI_ONLINE
+online
+;
+MSG_UI_PAIRED
+, gekoppelt
+;
+MSG_UI_UNPAIRED
+, nicht gekoppelt
+;
+MSG_UI_RUNNING
+läuft
+;
+MSG_UI_IDLE
+im Leerlauf
+;
+MSG_UI_OFFLINE
+offline
+;
+MSG_UI_UNCHECKED
+ungeprüft
+;
+MSG_UI_RESUME
+Fortsetzen
+;
+MSG_UI_START
+Starten
+;
+MSG_UI_APP_RUNNING
+ - Anwendung läuft: 
+;
+MSG_UI_RUNNING_CAP
+LÄUFT
+;
+MSG_UI_PRESS_REFRESH
+(drücke Aktualisieren, um die Anwendungen aufzulisten)
+;
+MSG_UI_QUICK_TITLE
+Schnelleinstellungen
+;
+MSG_UI_B_FIND
+_Suchen
+;
+MSG_UI_B_ADD
+_Hinzufügen...
+;
+MSG_UI_B_REMOVE
+_Löschen
+;
+MSG_UI_B_EDIT
+_Bearbeiten...
+;
+MSG_UI_B_REFRESH
+_Aktualisieren
+;
+MSG_UI_B_CLOSEAPP
+App s_chließen
+;
+MSG_UI_B_PAIR
+_Koppeln
+;
+MSG_UI_B_PREFS
+_Einstellungen...
+;
+MSG_UI_B_EXIT
+Beende_n
+;
+MSG_UI_B_STOP
+_Trennen
+;
+MSG_UI_B_ART
+C_over erneuern
+;
+MSG_UI_B_USE
+_Verwenden
+;
+MSG_UI_B_QSAVE
+Speiche_rn
+;
+MSG_UI_B_OK
+_OK
+;
+MSG_UI_B_CANCEL
+_Abbrechen
+;
+MSG_UI_B_SAVE
+_Speichern
+;
+MSG_UI_SERVERS
+Server
+;
+MSG_UI_APPS
+Anwendungen
+;
+MSG_UI_PAIR_THIS
+Koppele diesen Server, um seine Anwendungen zu sehen
+;
+MSG_UI_PAIR_PIN
+Es erscheint eine vierstellige PIN:\ngib sie auf der Sunshine-Seite ein (Reiter PIN).
+;
+MSG_UI_OFFLINE_TITLE
+Keine Verbindung zu diesem Server
+;
+MSG_UI_OFFLINE_HELP
+Prüfe, ob der PC eingeschaltet und Sunshine gestartet ist.\nBeim erneuten Auswählen des Servers wird noch einmal geprüft.
+;
+MSG_UI_L_NAME
+Name:
+;
+MSG_UI_L_ADDR
+Adresse:
+;
+MSG_UI_L_PORT
+Port:
+;
+MSG_UI_SERVER
+Server
+;
+MSG_UI_PROJECT
+Projekt
+;
+MSG_UI_QUIT
+Beenden
+;
+MSG_UI_NEW_NAME
+Neu
+;
+MSG_UI_DISCONNECTING
+Verbindung wird getrennt...
+;
+MSG_UI_TAB_VIDEO
+Video
+;
+MSG_UI_TAB_AUDIO
+Audio
+;
+MSG_UI_TAB_INPUT
+Eingabe
+;
+MSG_UI_TAB_NET
+Netzwerk
+;
+MSG_UI_TAB_GUI
+Oberfläche
+;
+MSG_UI_TAB_MISC
+Verschiedenes
+;
+MSG_UI_PROPOSALS
+Vorschläge: 
+;
+MSG_UI_NOT_FOUND
+ (nicht gefunden)
+;
+MSG_UI_AUTO
+Automatisch (das mit der höchsten Priorität)
+;
+MSG_UI_NONE
+Keine
+;
+MSG_CON_BADVALUE_S
+Moonlight: ungültiger Wert für %s: "%s"\n
+;
+MSG_CON_BADVALUE_N
+Moonlight: ungültiger Wert für %s: %ld\n
+;
+MSG_CON_WRITTEN
+Moonlight: %s geschrieben\n
+;
+MSG_CON_WRITE_FAIL
+Moonlight: %s konnte nicht geschrieben werden (Fehler %ld; %s; dos %ld)\n
+;
+MSG_CON_NOCHANGE
+Moonlight: keine Änderungen\n
+;
+MSG_CON_NOHOST
+Moonlight: Der Server fehlt: gib HOST=<Adresse> an oder speichere host.address mit SAVE\n
+;
+MSG_CON_READ_FAIL
+Moonlight: %s konnte nicht gelesen werden (Fehler %ld); es werden die Standardwerte verwendet\n
+;
+MSG_CON_IGNORED
+Moonlight: In %s wurden %lu unbekannte und %lu ungültige Einträge ignoriert\n
+;
+MSG_CON_NOMEM
+Moonlight: nicht genug Speicher\n
+;
+MSG_CON_BADACTION
+Moonlight: unbekannte Aktion "%s" (SHOW, STREAM, PREFS, MAIN...; der Server wird mit HOST=<Adresse> angegeben)\n
+;
+MSG_CON_PREFS_INUSE
+Moonlight %s: Einstellungen in Verwendung\n
+;
+MSG_CON_NOTDONE
+Moonlight: Diese Aktion ist noch nicht umgesetzt (nur SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART und MAIN)\n
+;
+MSG_SES_NOVIDEO
+%s: kein verwendbares Video-Plugin (Fehler %ld). Prüfe Plugins/ und videocodec.library.
+;
+MSG_SES_NOH264
+%s: Das Plugin '%s' dekodiert kein H.264
+;
+MSG_SES_NOLOWLAT
+%s: Warnung: Das Plugin '%s' hat API 1.%lu und keine niedrige Latenz (1.9 nötig); es läuft ohne
+;
+MSG_SES_NOPRESENTQ
+%s: Warnung: Das Plugin '%s' hat API 1.%lu und keine Präsentationswarteschlange (1.10 nötig); es läuft ohne
+;
+MSG_SES_NO32BIT
+%s: Das Plugin '%s' hat API 1.%lu und liefert keinen 32-Bit-Bildschirm (1.6 nötig); verwende video.depth=16
+;
+MSG_SES_VIDEO_OPENFAIL
+%s: Das Plugin '%s' kann das Video nicht öffnen (Fehler %ld)
+;
+MSG_SES_NOAUDIOPLUG
+%s: kein Audio-Plugin: das ankommende Audio wird gezählt und verworfen
+;
+MSG_SES_NOAUDIOCFG
+%s: Warnung: Der Kern hat keine Audiokonfiguration geliefert; kein Ton
+;
+MSG_SES_AUDIOCH
+%s: Warnung: Das Audio hat %ld Kanäle und die Plugins liefern nur Stereo; kein Ton
+;
+MSG_SES_AUDIOQMEM
+%s: Warnung: nicht genug Speicher für die Audiowarteschlange; kein Ton
+;
+MSG_SES_AUDIOPLUG_NONE
+%s: Warnung: kein verwendbares Audio-Plugin (Fehler %ld); kein Ton
+;
+MSG_SES_AUDIOPLUG_2CH
+%s: Warnung: Das Plugin '%s' erreicht keine 2 Kanäle; kein Ton
+;
+MSG_SES_AUDIOPLUG_OPENFAIL
+%s: Warnung: Das Audio-Plugin '%s' lässt sich nicht öffnen (Fehler %ld); kein Ton
+;
+MSG_SES_INPUT_NOVIDEO
+%s: Warnung: ohne Video gibt es kein Fenster zum Lesen; keine Tastatur und keine Maus
+;
+MSG_SES_INPUT_NOWINDOW
+%s: Warnung: Das Video-Plugin liefert sein Fenster nicht (MLVA_Window); keine Tastatur und keine Maus
+;
+MSG_SES_INPUT_NOSIGNAL
+%s: Warnung: kein freies Signal für die Eingabe; keine Tastatur und keine Maus
+;
+MSG_SES_INPUT_NOPLUG
+%s: Warnung: kein verwendbares Eingabe-Plugin (Fehler %ld); keine Tastatur und keine Maus
+;
+MSG_SES_INPUT_OPENFAIL
+%s: Warnung: Das Eingabe-Plugin '%s' lässt sich nicht öffnen (Fehler %ld); keine Tastatur und keine Maus. Ohne Eingabe kann man nur mit SECONDS oder Break beenden
+;
+MSG_SES_INPUT_VIA
+%s: Eingabe über das Plugin '%s' (Tastatur und Maus; beenden: Strg+Alt+Umschalt+Q)
+;
+MSG_SES_PAD_NOPLUG
+%s: Warnung: kein verwendbares Pad-Plugin '%s' (Fehler %ld)
+;
+MSG_SES_PAD_OPENFAIL
+%s: Warnung: Das Pad-Plugin '%s' lässt sich nicht öffnen (Fehler %ld)
+;
+MSG_SES_PAD_NOSIGNAL
+%s: Warnung: kein freies Signal für die Pads; keine Pads
+;
+MSG_SES_PAD_NOPLUGS
+%s: Warnung: keine Pad-Plugins in Plugins/; keine Pads
+;
+MSG_SES_APP_UNKNOWN
+%s: Der Server hat keine Anwendung namens "%s". Vorhanden sind:
+;
+MSG_SES_APP_NONE
+  (der Server antwortete korrekt, hat aber keine Anwendungen)
+;
+MSG_SES_NOSIGTIMER
+%s: Signal oder Timer konnten nicht vorbereitet werden
+;
+MSG_SES_NOID
+%s: keine Identität in %s: zuerst koppeln (MLPair DIR=%s).
+;
+MSG_SES_NOCERT
+%s: kein Zertifikat von %s in %s: zuerst koppeln (MLPair HOST=%s DIR=%s).
+;
+MSG_SES_NORANDOM
+%s: AmiSSL lieferte keine Zufallszahlen
+;
+MSG_SES_CPUCAL
+%s: Warnung: Die Kalibrierung der freien CPU ist ungültig (%lu Durchläufe in %lu ms); keine CPU-Angabe
+;
+MSG_SES_CPUPROC
+%s: Warnung: Der Prozess für die freie CPU konnte nicht erstellt werden; keine CPU-Angabe
+;
+MSG_SES_LISTART_FAIL
+%s: LiStartConnection ist fehlgeschlagen (Code %ld). Siehe die Stufe FEHLER oben.
+;
+MSG_SES_NOPRESENTQ_ACT
+%s: Warnung: Das Plugin hat die Präsentationswarteschlange nicht aktiviert (sie braucht 4 Bildschirmteile); es läuft ohne
+;
+MSG_SES_PULSE_FAIL
+%s: Warnung: Die Puls-Task konnte nicht erstellt werden; kein %s
+;
+MSG_SES_DISC_WINDOW
+%s: vom Fenster aus getrennt
+;
+MSG_SES_CTRLC
+%s: Strg-C
+;
+MSG_SES_USERQUIT
+%s: Beenden vom Benutzer angefordert (Strg+Alt+Umschalt+Q)
+;
+MSG_SES_APP_CANCELLED
+%s: Anwendung auf dem Server abgebrochen
+;
+MSG_SES_APP_STAYS
+%s: Die Anwendung bleibt auf dem Server geöffnet (MLLaunch HOST CANCEL schließt sie)
+;
+MSG_SES_NOFRAMES
+Es ist kein Bild angekommen
+;
+MSG_SES_VERDICT_PASS_WORD
+OK
+;
+MSG_SES_VERDICT_FAIL_WORD
+FEHLER
+;
+MSG_SES_VERDICT_NOFRAMES
+FEHLER  keine Bilder angekommen
+;
+MSG_SES_VERDICT_NOVIDEO
+OK      die Verbindung mit dem Kern empfängt Video (ohne Plugin: NOVIDEO)
+;
+MSG_SES_VERDICT_SHOWN
+OK      Video kommt an und das Plugin zeigt es (Bild mit bloßem Auge prüfen)
+;
+MSG_SES_VERDICT_NOTSHOWN
+FEHLER  Bilder kamen an, aber das Plugin hat keines gezeigt (oder ist fehlgeschlagen)
+;
+MSG_ACT_PIN_NOTICE
+PIN: %s\n\nGib sie in Sunshine ein:\nhttps://%s:47990 -> Reiter PIN
+;
+MSG_UI_PIN_TITLE
+Kopplung
+;
+MSG_ACT_PIN_WAITING
+Warte: %ld s von %ld s
+;
+MSG_ACT_PAIR_CANCELLED
+%s: Kopplung abgebrochen
+;
+MSG_DEP_G_NET
+Netzwerk
+;
+MSG_DEP_G_VIDEO
+Video
+;
+MSG_DEP_G_AUDIO
+Audio
+;
+MSG_DEP_G_UI
+Oberfläche
+;
+MSG_DEP_G_PAD
+Controller
+;
+MSG_DEP_G_SYS
+System
+;
+MSG_DEP_V_YES
+da
+;
+MSG_DEP_V_MISSING
+fehlt
+;
+MSG_DEP_V_NOOPEN
+öffnet nicht
+;
+MSG_DEP_V_OLD
+zu alt
+;
+MSG_DEP_V_COMPLETE
+vollständig
+;
+MSG_DEP_V_MISSING_N
+%ld fehlen
+;
+MSG_DEP_N_BSD
+ohne laufenden TCP/IP-Stack kein Netzwerk
+;
+MSG_DEP_N_SSL
+Koppeln und HTTPS brauchen AmiSSL
+;
+MSG_DEP_N_VC
+ohne videocodec.library kein Video
+;
+MSG_DEP_N_VCCODEC
+kein Hardware-H.264
+;
+MSG_DEP_N_VCHIQ
+keine Verbindung zum VideoCore
+;
+MSG_DEP_N_CMA
+kein gemeinsamer Speicher mit dem VideoCore: dtoverlay=cma in config.txt eintragen
+;
+MSG_DEP_N_P96
+ohne Picasso96 kein Videobildschirm
+;
+MSG_DEP_N_AHI
+ohne AHI kein AHI-Audio
+;
+MSG_DEP_N_OPUS
+ohne Opus kein Audio
+;
+MSG_DEP_N_MUI
+ohne MUI keine MUI-Oberfläche
+;
+MSG_DEP_N_GUIGFX
+ohne sie keine Titelbilder
+;
+MSG_DEP_N_PNG
+ohne ihn keine Titelbilder
+;
+MSG_DEP_N_PNGDESC
+ohne ihn werden PNG-Dateien nicht erkannt
+;
+MSG_DEP_N_RA
+ohne diese Klassen keine ReAction-Oberfläche
+;
+MSG_DEP_N_LOWLEVEL
+ohne sie keine lowlevel-Controller
+;
+MSG_DEP_N_IFF
+Einstellungen lassen sich nicht lesen oder speichern
+;
+MSG_DEP_N_LOCALE
+ohne sie bleiben die Texte spanisch
+;
+MSG_DEP_N_OLD
+Version %ld oder neuer nötig
+;
+MSG_DEP_N_BOARD
+%ld MB frei\ngrößter Block %ld MB
+;
+MSG_DEP_V_MB
+%ld MB
+;
+MSG_UI_DEPS_MENU
+Abhängigkeiten prüfen...
+;
+MSG_UI_DEPS_TITLE
+Abhängigkeiten
+;
+MSG_UI_DEPS_FAIL
+Fehlt oder fehlerhaft
+;
+MSG_UI_DEPS_NONE
+Nichts fehlt
+;
+MSG_UI_B_CLOSE
+S_chließen
+;
+MSG_UI_NOTICE_TITLE
+Hinweis
+;
+MSG_CONN_SLOW
+Langsame Verbindung zum Server.\nSenke die Bitrate.
+;
+MSG_CONN_BAD
+Schlechte Verbindung zum Server.
+;
+MSG_END_NOVIDEO
+Vom Server kommt kein Video an.\nPrüfe die Firewall und die UDP-Ports.
+;
+MSG_END_NOFRAME
+Das Netzwerk schafft das Video nicht.\nSenke die Bitrate oder nutze eine bessere Verbindung.
+;
+MSG_END_HOSTCUT
+Der Server hat das Video beendet.\nSchließe geschützte Inhalte oder starte den Server neu.
+;
+MSG_END_CONVERT
+Der Server ist beim Kodieren ausgefallen.\nProbiere eine andere Auflösung oder ohne HDR.
+;
+MSG_END_CODE
+Verbindung beendet (Code %ld).
+;
+MSG_END_STAGE
+Start fehlgeschlagen bei %s (Code %ld).
+;
+MSG_SES_SIGLOW
+%s: Warnung: In der Haupt-Task sind nur noch %ld Signale frei (empfohlen: %ld oder mehr). Wenn das Video mit Fehler -9 ausfällt, kann das die Ursache sein; versuche es mit weniger angeschlossenen Gamepads.
+;
+MSG_SES_SIGERR
+%s: Das Video ist ausgefallen und in der Haupt-Task sind nur noch %ld Signale frei (Fehlercode %ld); Fehler -9 der Videobibliothek bedeutet meist, dass keines mehr frei ist.
+;
+MSG_UI_ABOUT_MENU
+Über...
+;
+MSG_VCW_HINT
+ fps (Klick: Maus einfangen; Strg+Alt+Umschalt+R: freigeben)
+;

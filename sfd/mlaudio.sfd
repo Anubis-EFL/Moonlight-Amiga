@@ -1,0 +1,30 @@
+==id $Id: mlaudio.sfd $
+* Plugin de audio de Moonlight (<nombre>.mlplug), API de plugins 1.0.
+* Las cinco primeras funciones y las once reservadas son IGUALES en las cuatro
+* clases (docs/API_PLUGINS.md, apartado 5). NO se cambia el orden, los
+* registros ni el numero de reservadas de ninguna funcion publicada.
+==base _MLAudioBase
+==basetype struct Library *
+==libname mlaudio
+==bias 30
+==public
+==include <exec/types.h>
+==include <utility/tagitem.h>
+==include <moonlight/audio_plugin.h>
+* ---- Tabla comun (posiciones 1 a 5) ----
+LONG MLA_GetInfo(struct MLPlugInfo *info) (A0)
+struct MLAudio *MLA_OpenTagList(struct TagItem *tags) (A0)
+==varargs
+struct MLAudio *MLA_OpenTags(Tag tag1, ...) (A0)
+VOID MLA_Close(struct MLAudio *h) (A0)
+LONG MLA_GetAttr(struct MLAudio *h, ULONG attr, ULONG *storage) (A0,D0,A1)
+LONG MLA_SetAttrsTagList(struct MLAudio *h, struct TagItem *tags) (A0,A1)
+==varargs
+LONG MLA_SetAttrsTags(struct MLAudio *h, Tag tag1, ...) (A0,A1)
+* ---- Posiciones 6 a 16: reservadas para ampliar la tabla comun ----
+==reserve 11
+* ---- Funciones propias de la clase (desde la posicion 17) ----
+LONG MLA_GetCaps(struct MLAudioCaps *caps) (A0)
+LONG MLA_Play(struct MLAudio *audio, UBYTE *data, LONG length) (A0,A1,D0)
+LONG MLA_GetStats(struct MLAudio *audio, struct MLAudioStats *stats) (A0,A1)
+==end
