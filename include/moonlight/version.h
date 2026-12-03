@@ -21,12 +21,12 @@
 
 /* Version del proyecto: MAYOR.MENOR.PARCHE (0.1 es 0.1.0). */
 #define ML_VERSION_MAJOR 0
-#define ML_VERSION_MINOR 3
-#define ML_VERSION_PATCH 38
+#define ML_VERSION_MINOR 4
+#define ML_VERSION_PATCH 0
 
 /* La misma version como texto, y la fecha en el formato de AmigaOS (dd.mm.aaaa). */
-#define ML_VERSION_STRING "0.3.38"
-#define ML_VERSION_DATE "29.11.2026"
+#define ML_VERSION_STRING "0.4"
+#define ML_VERSION_DATE "03.12.2026"
 
 /*
  * Version y revision que llevan las bibliotecas y plugins en lib_Version y

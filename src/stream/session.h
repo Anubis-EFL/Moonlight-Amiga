@@ -73,6 +73,8 @@ struct ML_StreamParams
 	int Cadence;           /* NUEVO 0.1.92 (F4): 1 = apunta los pulsos de refresco y las presentaciones y escribe `Cadencia:` al final; solo mide, tiene su coste; 0 = nada */
 	int Overlay;           /* 1 = el overlay de estadisticas empieza encendido (0.1.227); Ctrl+Alt+Mayus+S lo cambia en la sesion */
 	int Quiet;             /* 1 = sin la linea de cada segundo (escribir frena a la tarea que entrega los fotogramas) */
+	int Codec;             /* NUEVO 0.3.41 (video.codec; los MLPV_Codec* de prefs.h): 0 y 1 = H.264, 2 = H.265. Con 2 se pide H.265 solo si el servidor (serverinfo) y el plugin de video lo ofrecen; si no, H.264 con un aviso. 0 (el valor de quien no lo rellena) sigue siendo H.264 */
+	int LogLevel;          /* NUEVO 0.3.41 (misc.log; los MLPV_Log* de prefs.h): 0 = sin MLStream.log, 1 = eventos y errores, 2 = todo con la linea de cada segundo. 0 es el valor de quien no lo rellena: las utilidades de prueba que quieran el registro lo piden */
 
 	/* NUEVO 0.1.64 (paso K1): audio. AudioPlugin NULL = sin audio (solo se cuentan los paquetes);
 	 * "" = el de mayor prioridad; si no, el nombre corto ("ahi", "paula"). Si no abre, el video sigue (aviso, no fallo). */

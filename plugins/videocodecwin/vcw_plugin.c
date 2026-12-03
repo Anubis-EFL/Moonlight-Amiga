@@ -19,7 +19,7 @@
  * Plugin de la clase MLMK_Video (include/moonlight/video_plugin.h). Siempre en ventana: MLVA_Windowed se acepta y MLVA_DisplayID, MLVA_Depth
  * se ignoran (la profundidad la manda el Workbench). MLVA_Pacing (0.1.179): la imagen decodificada espera al MLV_Pulse siguiente para copiarse (sin tearing); sin ella se copia al salir. No toca videocodec.mlplug.
  *
- * Reglas: solo H.264; abrir, enviar y cerrar desde la MISMA tarea (la senal de videocodec.library se reserva en la que abre).
+ * Reglas: H.264 y, desde la 0.3.41, H.265 (probado en el Amiga; solo si videocodec.library lista su decodificador); abrir, enviar y cerrar desde la MISMA tarea (la senal de videocodec.library se reserva en la que abre).
  * La ventana se abre SIN puerto IDCMP: de ahi leen teclado y raton intuition.mlplug (MLVA_Window).
  *
  * SIN PROBAR en el Amiga (0.1.178; ver CHANGELOG.md). Comparte vc_sps.c con videocodec.mlplug.
@@ -67,6 +67,7 @@ const struct MLPlugDef ml_plugdef = {plug_init, 0};
 /* Un flujo abierto. */
 struct MLVideo
 {
+	ULONG Codec;            /* 0.3.41: MLCODEC_H264 o MLCODEC_H265 */
 	ULONG StreamWidth, StreamHeight, Fps;
 	BOOL LowLatency;
 	ULONG Depth;            /* MLVA_Depth pedida (solo para el titulo: la ventana usa la del Workbench) */
@@ -728,7 +729,7 @@ static void send_end_of_stream(struct MLVideo *v)
 static LONG VID_GetInfo(ML_REG(a0) struct MLPlugInfo *info)
 {
 	static const char name[] = "videocodecwin";
-	static const char desc[] = "H.264 por hardware (VideoCore) en una ventana del Workbench";
+	static const char desc[] = "Video por hardware (VideoCore; H.265 con rpivid.codec) en una ventana";
 	ULONG i;
 
 	if (!info || info->Size < sizeof(struct MLPlugInfo))
@@ -760,7 +761,7 @@ static struct MLVideo *VID_OpenTagList(ML_REG(a0) struct TagItem *tags)
 	                         {VCA_ErrorPtr, 0}};
 	ULONG nt = 8;
 
-	if (tag_data(tags, MLVA_Codec, MLCODEC_NONE) != MLCODEC_H264)
+	if (tag_data(tags, MLVA_Codec, MLCODEC_NONE) != MLCODEC_H264 && tag_data(tags, MLVA_Codec, MLCODEC_NONE) != MLCODEC_H265)
 		err = MLERR_UNSUPPORTED;
 	else if (!tag_data(tags, MLVA_Width, 0) || !tag_data(tags, MLVA_Height, 0))
 		err = MLERR_BADPARAM;
@@ -785,6 +786,7 @@ static struct MLVideo *VID_OpenTagList(ML_REG(a0) struct TagItem *tags)
 		return 0;
 	}
 	v->SigBit = -1;
+	v->Codec = tag_data(tags, MLVA_Codec, MLCODEC_H264);   /* 0.3.41 */
 	v->StreamWidth = tag_data(tags, MLVA_Width, 0);
 	v->StreamHeight = tag_data(tags, MLVA_Height, 0);
 	v->Fps = tag_data(tags, MLVA_Fps, 60);
@@ -802,6 +804,7 @@ static struct MLVideo *VID_OpenTagList(ML_REG(a0) struct TagItem *tags)
 	}
 	if (err == ML_OK)
 	{
+		st[0].ti_Data = v->Codec == MLCODEC_H265 ? VCC_H265 : VCC_H264;   /* 0.3.41 */
 		st[3].ti_Data = v->OutW;
 		st[4].ti_Data = v->OutH;
 		st[5].ti_Data = v->Scaled ? FALSE : TRUE; /* el tamano ya lleva la proporcion del flujo: el ISP no tiene que ajustarla */
@@ -960,15 +963,15 @@ static LONG VID_QueryCodec(ML_REG(d0) ULONG index, ML_REG(a0) struct MLVideoCode
 		info.Size = sizeof(info);
 		if (VC_QueryCodec(row, &info) < 0)
 			break;
-		if (info.Kind != VCK_Decoder || info.Codec != VCC_H264 || !(info.Flags & VCCF_Session))
+		if (info.Kind != VCK_Decoder || (info.Codec != VCC_H264 && info.Codec != VCC_H265) || !(info.Flags & VCCF_Session))
 			continue;
 		if (found++ != index)
 			continue;
-		caps->Codec = MLCODEC_H264;
+		caps->Codec = info.Codec == VCC_H265 ? MLCODEC_H265 : MLCODEC_H264;   /* 0.3.41 */
 		caps->Flags = (info.Priority >= 50 ? MLVCF_Hardware : 0); /* sin DirectToScreen: hay una copia */
 		caps->MaxWidth = info.MaxWidth;
 		caps->MaxHeight = info.MaxHeight;
-		caps->MaxFps = 60; /* 720p60 y 1080p30 medidos con MLWPlay; 1080p60 no llega */
+		caps->MaxFps = info.Codec == VCC_H265 ? 0 : 60; /* H.264: 720p60 y 1080p30 medidos con MLWPlay; 1080p60 no llega; H.265 sin medir */
 		rc = ML_OK;
 		break;
 	}
@@ -1003,7 +1006,7 @@ static LONG VID_Submit(ML_REG(a0) struct MLVideo *v, ML_REG(a1) struct MLVideoUn
 		ULONG length = b->Length;
 		UBYTE fixed[SPS_BUF];
 
-		if (b->Type == MLVBT_SPS && v->LowLatency)
+		if (b->Type == MLVBT_SPS && v->LowLatency && v->Codec == MLCODEC_H264)   /* 0.3.41: el reescritor es de H.264 */
 		{
 			/* sin B-frames: el SPS se reescribe con max_num_reorder_frames 0 para que el decodificador no retenga imagenes */
 			ULONG n = vc_sps_patch(data, length, fixed, SPS_BUF, 0);

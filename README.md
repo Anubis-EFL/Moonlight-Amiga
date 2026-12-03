@@ -4,7 +4,7 @@
 
 Cliente de Moonlight para Amiga, compatible con Sunshine: permite usar el escritorio y jugar a los juegos de un PC en remoto desde el Amiga, con imagen y sonido en baja latencia.
 
-**Advertencia:** necesita un Amiga con PiStorm32 y CM4 con Emu68 1.1 beta.
+**Advertencia:** necesita un Amiga con PiStorm32 y PI4/CM4 con Emu68 1.1 beta.
 
 Las pruebas han sido en un A1200 con PiStorm32 y CM4 con Emu68 1.1 beta, por cable, contra un PC con Sunshine. Con GeForce Experience debería funcionar también, pero no lo he probado.
 
@@ -13,6 +13,8 @@ Las pruebas han sido en un A1200 con PiStorm32 y CM4 con Emu68 1.1 beta, por cab
 - Empareja con el servidor y muestra sus aplicaciones.
 - Lanza la sesión a pantalla completa o en una ventana del Workbench.
 - Sonido por Paula o por AHI.
+- Vídeo H.264 y H.265: con `video.codec=auto` (por omisión) se elige H.265 si el servidor y `rpivid.codec` lo ofrecen, y si no H.264; `h264` y `h265` lo fijan.
+- Registro de depuración apagado por omisión, con tres niveles (`misc.log`).
 - Teclado y ratón.
 - Puerto ARexx.
 - Interfaz en MUI o ReAction, con soporte de locales.
@@ -21,7 +23,7 @@ Las pruebas han sido en un A1200 con PiStorm32 y CM4 con Emu68 1.1 beta, por cab
 
 En el Amiga:
 
-- PiStorm32 con CM4 con Emu68 1.1 beta.
+- PiStorm32 con PI4/CM4 con Emu68 1.1 beta.
 - AmigaOS 3.x, Picasso96 y Workbench a 32 bits.
 - Una pila TCP/IP con bsdsocket.library. Probado con Roadshow y con Miami.
 - En el `config.txt` de la Pi:
@@ -31,6 +33,7 @@ En el Amiga:
   ```
   La primera es la memoria de vídeo de Picasso96: 1080p a 32 bits necesita 64 MB para el triple buffer. La segunda es la memoria contigua del decodificador.
 - Instalado: videocodec.library 0.5 o superior, con videocore.codec y vchiq.device (emu68-driver-stack).
+- Opcional, solo para H.265: `rpivid.codec` (emu68-driver-stack).
 - Picasso96API.library.
 - AmiSSL v6 (6.1).
 - opusfile.library 1.0.
@@ -44,7 +47,7 @@ No he probado versiones mínimas: usé las más recientes de cada cosa.
 
 En el PC:
 
-- Sunshine (probado con la 7.1.431).
+- Sunshine (probado con la 7.1.431). Para H.265, un servidor que ofrezca HEVC.
 - Misma red que el Amiga. Probado por cable y por Wi-Fi.
 - Puertos abiertos en el cortafuegos: TCP 47984, 47989, 47990 y 48010; UDP 47998, 47999 y 48000. Para encontrar el servidor solo, mDNS (UDP 5353).
 
@@ -56,10 +59,18 @@ Plugin de `lowlevel.library` (joysticks y mandos de Amiga): no está probado.
 
 ## Límites
 
-- Solo H.264. H.265 está preparado, pero aún no se puede usar.
 - En ventana a 1080p puede haber tearing y más uso de CPU.
 - El teclado se manda por posición, con los símbolos del PC.
 - Para desemparejar hay que borrar el cliente en la web de Sunshine.
+
+## Novedades de la 0.4
+
+- Soporte de H.265. `video.codec=auto` lo elige si el servidor y `rpivid.codec` lo ofrecen; si no, H.264.
+- Estadísticas con el códec activo.
+- Registro apagado por omisión: `misc.log` = `off`, `events` o `all`.
+- Aviso de mala conexión en ventana sin ventana emergente.
+
+Detalle en [CHANGELOG.md](CHANGELOG.md).
 
 ## Código fuente y descargas
 

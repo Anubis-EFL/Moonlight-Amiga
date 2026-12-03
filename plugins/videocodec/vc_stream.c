@@ -716,6 +716,7 @@ LONG vc_stream_open(struct MLVideo *v)
 	                           {VCA_ErrorPtr, 0}};
 	ULONG nt = 9;
 
+	tags[0].ti_Data = v->Codec == MLCODEC_H265 ? VCC_H265 : VCC_H264;   /* 0.3.41 */
 	tags[2].ti_Data = v->OutFormat;
 	tags[3].ti_Data = v->PartWidth;
 	tags[4].ti_Data = v->PartHeight;
@@ -1003,6 +1004,9 @@ static ULONG sps_buffer(struct MLVideo *v, const UBYTE *data, ULONG length, UBYT
 	ULONG n;
 
 	*out = data;
+	/* 0.3.41: el analizador y el reescritor son de H.264; el SPS de H.265 tiene otra sintaxis y se envia tal cual (sin SPSFIX en H.265) */
+	if (v->Codec != MLCODEC_H264)
+		return length;
 	/* 0.1.88: aqui NO se escribe nada (corre con el primer fotograma); se guarda y vc_stream_close() lo escribe */
 	if (!v->SpsLogged)
 	{

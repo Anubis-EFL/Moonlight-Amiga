@@ -23,7 +23,7 @@ protocolo, del audio y de la entrada.
 
 | Elemento | Requisito | De dónde sale |
 |---|---|---|
-| Acelerador | PiStorm32 con CM4 (BCM2711) | objetivo del proyecto |
+| Acelerador | PiStorm32 con PI4/CM4 (BCM2711) | objetivo del proyecto |
 | Emulación | Emu68 posterior a 1.1.0-beta.1, con `dtoverlay=cma` en `config.txt` | README de emu68-vchiq-library |
 | Sistema | AmigaOS 3.x; se prueba en 3.2 | |
 | Gráficos | Picasso96 con pantalla RTG | README de emu68-vchiq-library |
@@ -72,7 +72,7 @@ cualquier atajo de implementación.
 | RD-01 | **Bibliotecas compartidas, nada enlazado estáticamente.** Todo lo que sea una biblioteca funcional (códec de audio, decodificador de vídeo, cifrado, interfaz gráfica, las piezas propias del proyecto) se abre con `OpenLibrary()`. Única excepción: el arranque y la biblioteca de C del compilador, que en AmigaOS 68k van dentro de cada binario. |
 | RD-02 | **Diseño modular.** Vídeo, audio y entrada son plugins cargados en tiempo de ejecución. Cambiar de decodificador o de salida de audio es instalar otro plugin, sin recompilar el programa. |
 | RD-03 | **La interfaz gráfica no forma parte del programa: es un plugin con sabores.** El programa define, lee y guarda las preferencias él mismo (no hay biblioteca de preferencias aparte) y carga un plugin de interfaz (`mui.mlplug` el primero) para que el usuario las edite. Otro sabor (ReAction, ClassAct…) es otro plugin, sin tocar el programa. |
-| RD-04 | **Preparado para H.265.** El programa negocia el códec con lo que diga el plugin de vídeo. El día que el plugin anuncie H.265, el programa lo usa sin cambios. |
+| RD-04 | **H.265 por elección.** El programa no lleva escrito un códec: pide el que elige `video.codec` si el servidor lo ofrece y el plugin de vídeo lo anuncia (`QueryCodec`) a ese tamaño; si no, usa H.264 y avisa. `auto` elige H.265 si el servidor y el plugin lo ofrecen y si no H.264 (0.4); con `h265` forzado, si no se puede, el aviso sale también sobre el vídeo. Desde la 0.3.41; probado en el Amiga (pantalla completa y ventana). |
 | RD-05 | **Filosofía de Amiga.** Se usan las funciones del sistema para lo que el sistema ya hace: `ReadArgs`, tipos de herramienta, `ENV:`/`ENVARC:`, IFF para las preferencias, AHI, Picasso96, señales y puertos de mensajes. Nada de saltarse al sistema. |
 | RD-06 | **Código legible por una persona.** Nombres claros, funciones cortas, un comentario al principio de cada fichero que diga qué hace, y un comentario por función. |
 | RD-07 | **Todo documentado.** Cada pieza tiene su especificación antes de escribirse; cada decisión queda anotada con su motivo. |
@@ -102,9 +102,11 @@ VideoCore no avisa cuando se los pasan: da imágenes malas o ninguna.
 
 ### 5.2 Vídeo H.265
 
+Desde la 0.3.41 `video.codec=h265` pide H.265 de verdad y funciona en el Amiga (probado en pantalla completa y en ventana; en pantalla completa, 1080p60 a 20000 kbps, sin fotogramas perdidos). Hace falta `rpivid.codec` instalado y un servidor que ofrezca HEVC; si falta algo, se usa H.264 y se avisa. Las estadísticas muestran el códec activo.
+
 `videocodec.library` 0.5 ya define `VCC_H265` y coloca sola un conversor
 detrás del decodificador para dar el formato de la pantalla. El decodificador
-es `rpivid.codec`, que usa el bloque HEVC del CM4 y **no está en la carpeta
+es `rpivid.codec`, que usa el bloque HEVC del PI4/CM4 y **no está en la carpeta
 `doc/`**: viene en emu68-driver-stack. Sus límites están en su propio README,
 que hay que leer antes de activar H.265. El formato de 10 bits está definido
 en la cabecera pero el conversor del VideoCore lo rechaza, así que HDR queda

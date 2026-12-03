@@ -164,7 +164,7 @@ MSG_GUI_CLOSING_APP
 Chiusura dell'applicazione in esecuzione...
 ;
 MSG_GUI_APP_BADNAME
-Il nome dell'applicazione non è valido
+Il nome dell'applicazione non Ã¨ valido
 ;
 MSG_GUI_SESSION_RUNNING
 Sessione in corso
@@ -176,7 +176,7 @@ MSG_GUI_FINDING
 Ricerca dei server... %ld
 ;
 MSG_GUI_FIND_NONET
-Impossibile aprire bsdsocket.library (c'è uno stack TCP/IP attivo?)
+Impossibile aprire bsdsocket.library (c'Ã¨ uno stack TCP/IP attivo?)
 ;
 MSG_GUI_FIND_NOSOCK
 Impossibile aprire il socket di ricerca (errore %ld)
@@ -188,7 +188,7 @@ MSG_GUI_FOUND
 Trovati: %ld (nuovi: %ld)
 ;
 MSG_GUI_FOUND_FULL
-, l'elenco è pieno
+, l'elenco Ã¨ pieno
 ;
 MSG_GUI_FOUND_PORT
 . Un altro programma usa la porta 5353: si sentono solo le risposte dirette
@@ -206,10 +206,10 @@ MSG_GUI_FOUND_PICKED
 . Scelto: %.30s
 ;
 MSG_GUI_GUI_NOTFOUND
-L'interfaccia richiesta non è stata trovata: si resta con quella attuale
+L'interfaccia richiesta non Ã¨ stata trovata: si resta con quella attuale
 ;
 MSG_GUI_GUI_BADAPI
-L'interfaccia %.20s è dell'API 1.%lu e non va bene per la finestra: si resta con quella attuale
+L'interfaccia %.20s Ã¨ dell'API 1.%lu e non va bene per la finestra: si resta con quella attuale
 ;
 MSG_GUI_GUI_OPENFAIL
 Impossibile aprire l'interfaccia %.20s (errore %ld): si resta con quella attuale
@@ -233,28 +233,28 @@ MSG_GUI_DEFAULT_SERVER
 Server
 ;
 MSG_GUI_NOPLUGIN
-Moonlight: il plugin di interfaccia %s non è stato trovato in %s\n
+Moonlight: il plugin di interfaccia %s non Ã¨ stato trovato in %s\n
 ;
 MSG_GUI_PLUGIN_OTHERAPI
-Moonlight: il plugin di interfaccia è di un'altra versione dell'API\n
+Moonlight: il plugin di interfaccia Ã¨ di un'altra versione dell'API\n
 ;
 MSG_GUI_PLUGIN_FAILED
-Moonlight: il plugin di interfaccia è fallito (errore %ld)\n
+Moonlight: il plugin di interfaccia Ã¨ fallito (errore %ld)\n
 ;
 MSG_GUI_PLUGIN_TOOOLD
-Moonlight: il plugin di interfaccia è dell'API 1.%lu e la finestra principale richiede la 1.%d: installa il mui.mlplug di questa versione\n
+Moonlight: il plugin di interfaccia Ã¨ dell'API 1.%lu e la finestra principale richiede la 1.%d: installa il mui.mlplug di questa versione\n
 ;
 MSG_GUI_OPEN_FAILED
-Moonlight: impossibile aprire l'interfaccia (errore %ld; MUI è installato?)\n
+Moonlight: impossibile aprire l'interfaccia (errore %ld; MUI Ã¨ installato?)\n
 ;
 MSG_GUI_WINDOW_FAILED
-Moonlight: la finestra è fallita (errore %ld)\n
+Moonlight: la finestra Ã¨ fallita (errore %ld)\n
 ;
 MSG_ACT_NETERR
 %s: %s: %s (codice %ld)
 ;
 MSG_ACT_NOID_PAIRFIRST
-%s: nessuna identità in %s: abbina prima (Moonlight PAIR HOST=%s)
+%s: nessuna identitÃ  in %s: abbina prima (Moonlight PAIR HOST=%s)
 ;
 MSG_ACT_NOCERT_PAIRFIRST
 %s: nessun certificato di %s in %s: abbina prima (Moonlight PAIR HOST=%s)
@@ -269,7 +269,7 @@ MSG_ACT_APPS_BADID
   %s%s (id %s)
 ;
 MSG_ACT_APPS_BADID_NOTE
- [l'id non è un intero a 32 bit]
+ [l'id non Ã¨ un intero a 32 bit]
 ;
 MSG_ACT_APPS_ONLYSHOWN
   (se ne mostrano solo %ld su %ld)
@@ -296,7 +296,7 @@ MSG_ACT_ART_NOTGIVEN
   il server non la fornisce (codice HTTP %ld)
 ;
 MSG_ACT_ART_NOTPNG
-  quello che è arrivato non è un PNG
+  quello che Ã¨ arrivato non Ã¨ un PNG
 ;
 MSG_ACT_ART_SAVE_FAIL
   impossibile salvare %s
@@ -305,7 +305,7 @@ MSG_ACT_ART_ONLYSEEN
   (sono state controllate solo %ld applicazioni su %ld)
 ;
 MSG_ACT_ART_SUMMARY
-%s: copertine: %ld nuove, %ld già presenti, %ld non riuscite
+%s: copertine: %ld nuove, %ld giÃ  presenti, %ld non riuscite
 ;
 MSG_ACT_SERVER_SAYS
   il server dice: %s
@@ -314,16 +314,16 @@ MSG_ACT_APP_CLOSED
 %s: applicazione chiusa sul server
 ;
 MSG_ACT_GENERATING
-%s: nessuna identità salvata: generazione di chiave e certificato (richiede qualche secondo)...
+%s: nessuna identitÃ  salvata: generazione di chiave e certificato (richiede qualche secondo)...
 ;
 MSG_ACT_ID_SAVE_WARN
   avviso: impossibile salvare in %s: %s
 ;
 MSG_ACT_ID_ERR
-%s: identità: %s
+%s: identitÃ : %s
 ;
 MSG_ACT_UNPAIR_NOID
-%s: nessuna identità salvata: questo client non può essere abbinato
+%s: nessuna identitÃ  salvata: questo client non puÃ² essere abbinato
 ;
 MSG_ACT_UNPAIR_NOCERT
 %s: nessun certificato di questo server: si invia solo in HTTP in chiaro (Sunshine lo ignora)
@@ -344,19 +344,19 @@ MSG_ACT_UNPAIR_STILL
 %s: avviso: Sunshine ha accettato la richiesta ma il client risulta ANCORA registrato. Sunshine %s ignora l'/unpair del client: eliminalo dalla sua pagina web (Troubleshooting, elenco dei client)
 ;
 MSG_ACT_UNPAIR_DONE
-%s: il server non ci considera più abbinati
+%s: il server non ci considera piÃ¹ abbinati
 ;
 MSG_ACT_PAIR_CHECKING
-%s: c'è un certificato di questo server: controllo via HTTPS se siamo già abbinati...
+%s: c'Ã¨ un certificato di questo server: controllo via HTTPS se siamo giÃ  abbinati...
 ;
 MSG_ACT_PAIR_ALREADY
-%s: questo client è già abbinato con %s (UNPAIR per ricominciare)
+%s: questo client Ã¨ giÃ  abbinato con %s (UNPAIR per ricominciare)
 ;
 MSG_ACT_PAIR_AGAIN
   non abbinati o controllo impossibile: si abbina di nuovo
 ;
 MSG_ACT_PIN_FOURDIGITS
-%s: il PIN è di quattro cifre
+%s: il PIN Ã¨ di quattro cifre
 ;
 MSG_ACT_PIN_SHOW
 %s: PIN %s
@@ -371,16 +371,16 @@ MSG_ACT_PAIR_BUSY
   chiudi qualsiasi altro abbinamento aperto in Sunshine e riprova
 ;
 MSG_ACT_PAIR_REFUSED1
-  il server non ha accettato (PIN non scritto in tempo, o c'è un altro abbinamento aperto)
+  il server non ha accettato (PIN non scritto in tempo, o c'Ã¨ un altro abbinamento aperto)
 ;
 MSG_ACT_PAIR_WRONGPIN
   molto probabile: PIN sbagliato
 ;
 MSG_ACT_PAIR_CLOSED
-  il server ha chiuso senza rispondere: molto probabilmente questo client è GIÀ abbinato in Sunshine; eliminalo dalla sua pagina web (scheda Troubleshooting o client) e ripeti
+  il server ha chiuso senza rispondere: molto probabilmente questo client Ã¨ GIÃ€ abbinato in Sunshine; eliminalo dalla sua pagina web (scheda Troubleshooting o client) e ripeti
 ;
 MSG_ACT_PAIR_UNPAIRSENT
-  è stato inviato /unpair (via HTTPS: %s)
+  Ã¨ stato inviato /unpair (via HTTPS: %s)
 ;
 MSG_ACT_PAIR_DONE
 %s: abbinamento completato (fasi da 1 a 5)
@@ -404,10 +404,10 @@ MSG_PREF_BAD_HEIGHT
 l'altezza deve essere pari
 ;
 MSG_PREF_BAD_BITRATE
-il bitrate è 0 (automatico) o almeno 500 kbit/s
+il bitrate Ã¨ 0 (automatico) o almeno 500 kbit/s
 ;
 MSG_PREF_BAD_RATE
-la frequenza di uscita è 0 (la migliore possibile) o almeno 8000 Hz
+la frequenza di uscita Ã¨ 0 (la migliore possibile) o almeno 8000 Hz
 ;
 MSG_UI_NEW
 (nuovo)
@@ -569,7 +569,7 @@ MSG_UI_NOT_FOUND
  (non trovato)
 ;
 MSG_UI_AUTO
-Automatico (quello con la priorità più alta)
+Automatico (quello con la prioritÃ  piÃ¹ alta)
 ;
 MSG_UI_NONE
 Nessuno
@@ -608,7 +608,7 @@ MSG_CON_PREFS_INUSE
 Moonlight %s: preferenze in uso\n
 ;
 MSG_CON_NOTDONE
-Moonlight: questa azione non è ancora realizzata (solo SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART e MAIN)\n
+Moonlight: questa azione non Ã¨ ancora realizzata (solo SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART e MAIN)\n
 ;
 MSG_SES_NOVIDEO
 %s: nessun plugin video utilizzabile (errore %ld). Controlla Plugins/ e videocodec.library.
@@ -617,13 +617,13 @@ MSG_SES_NOH264
 %s: il plugin '%s' non decodifica l'H.264
 ;
 MSG_SES_NOLOWLAT
-%s: avviso: il plugin '%s' è dell'API 1.%lu e non ha bassa latenza (serve la 1.9); si prosegue senza
+%s: avviso: il plugin '%s' Ã¨ dell'API 1.%lu e non ha bassa latenza (serve la 1.9); si prosegue senza
 ;
 MSG_SES_NOPRESENTQ
-%s: avviso: il plugin '%s' è dell'API 1.%lu e non ha la coda di presentazione (serve la 1.10); si prosegue senza
+%s: avviso: il plugin '%s' Ã¨ dell'API 1.%lu e non ha la coda di presentazione (serve la 1.10); si prosegue senza
 ;
 MSG_SES_NO32BIT
-%s: il plugin '%s' è dell'API 1.%lu e non dà uno schermo a 32 bit (serve la 1.6); usa video.depth=16
+%s: il plugin '%s' Ã¨ dell'API 1.%lu e non dÃ  uno schermo a 32 bit (serve la 1.6); usa video.depth=16
 ;
 MSG_SES_VIDEO_OPENFAIL
 %s: il plugin '%s' non apre il video (errore %ld)
@@ -650,19 +650,19 @@ MSG_SES_AUDIOPLUG_OPENFAIL
 %s: avviso: il plugin audio '%s' non si apre (errore %ld); senza suono
 ;
 MSG_SES_INPUT_NOVIDEO
-%s: avviso: senza video non c'è una finestra da cui leggere; senza tastiera né mouse
+%s: avviso: senza video non c'Ã¨ una finestra da cui leggere; senza tastiera nÃ© mouse
 ;
 MSG_SES_INPUT_NOWINDOW
-%s: avviso: il plugin video non dà la sua finestra (MLVA_Window); senza tastiera né mouse
+%s: avviso: il plugin video non dÃ  la sua finestra (MLVA_Window); senza tastiera nÃ© mouse
 ;
 MSG_SES_INPUT_NOSIGNAL
-%s: avviso: nessun segnale libero per l'input; senza tastiera né mouse
+%s: avviso: nessun segnale libero per l'input; senza tastiera nÃ© mouse
 ;
 MSG_SES_INPUT_NOPLUG
-%s: avviso: nessun plugin di input utilizzabile (errore %ld); senza tastiera né mouse
+%s: avviso: nessun plugin di input utilizzabile (errore %ld); senza tastiera nÃ© mouse
 ;
 MSG_SES_INPUT_OPENFAIL
-%s: avviso: il plugin di input '%s' non si apre (errore %ld); senza tastiera né mouse. Senza input si esce solo con SECONDS o Break
+%s: avviso: il plugin di input '%s' non si apre (errore %ld); senza tastiera nÃ© mouse. Senza input si esce solo con SECONDS o Break
 ;
 MSG_SES_INPUT_VIA
 %s: input tramite il plugin '%s' (tastiera e mouse; uscire: Ctrl+Alt+Maiusc+Q)
@@ -689,7 +689,7 @@ MSG_SES_NOSIGTIMER
 %s: impossibile preparare il segnale o il timer
 ;
 MSG_SES_NOID
-%s: nessuna identità in %s: abbina prima (MLPair DIR=%s).
+%s: nessuna identitÃ  in %s: abbina prima (MLPair DIR=%s).
 ;
 MSG_SES_NOCERT
 %s: nessun certificato di %s in %s: abbina prima (MLPair HOST=%s DIR=%s).
@@ -698,13 +698,13 @@ MSG_SES_NORANDOM
 %s: AmiSSL non ha fornito numeri casuali
 ;
 MSG_SES_CPUCAL
-%s: avviso: la calibrazione della CPU libera non è valida (%lu giri in %lu ms); senza dato di CPU
+%s: avviso: la calibrazione della CPU libera non Ã¨ valida (%lu giri in %lu ms); senza dato di CPU
 ;
 MSG_SES_CPUPROC
 %s: avviso: impossibile creare il processo della CPU libera; senza dato di CPU
 ;
 MSG_SES_LISTART_FAIL
-%s: LiStartConnection è fallita (codice %ld). Vedi la fase FALLITO qui sopra.
+%s: LiStartConnection Ã¨ fallita (codice %ld). Vedi la fase FALLITO qui sopra.
 ;
 MSG_SES_NOPRESENTQ_ACT
 %s: avviso: il plugin non ha attivato la coda di presentazione (servono 4 parti di schermo); si prosegue senza
@@ -728,7 +728,7 @@ MSG_SES_APP_STAYS
 %s: l'applicazione resta aperta sul server (MLLaunch HOST CANCEL la chiude)
 ;
 MSG_SES_NOFRAMES
-Non è arrivato nessun fotogramma
+Non Ã¨ arrivato nessun fotogramma
 ;
 MSG_SES_VERDICT_PASS_WORD
 OK
@@ -746,7 +746,7 @@ MSG_SES_VERDICT_SHOWN
 OK      il video arriva e il plugin lo mostra (controlla l'immagine a occhio)
 ;
 MSG_SES_VERDICT_NOTSHOWN
-ERRORE  sono arrivati fotogrammi ma il plugin non ne ha mostrato nessuno (o è fallito)
+ERRORE  sono arrivati fotogrammi ma il plugin non ne ha mostrato nessuno (o Ã¨ fallito)
 ;
 MSG_ACT_PIN_NOTICE
 PIN: %s\n\nScrivilo in Sunshine:\nhttps://%s:47990 -> scheda PIN
@@ -797,13 +797,13 @@ MSG_DEP_V_MISSING_N
 ne mancano %ld
 ;
 MSG_DEP_N_BSD
-senza uno stack TCP/IP attivo non c'è rete
+senza uno stack TCP/IP attivo non c'Ã¨ rete
 ;
 MSG_DEP_N_SSL
 abbinamento e HTTPS richiedono AmiSSL
 ;
 MSG_DEP_N_VC
-senza videocodec.library non c'è video
+senza videocodec.library non c'Ã¨ video
 ;
 MSG_DEP_N_VCCODEC
 niente H.264 hardware
@@ -815,16 +815,16 @@ MSG_DEP_N_CMA
 nessuna memoria condivisa con il VideoCore: aggiungi dtoverlay=cma a config.txt
 ;
 MSG_DEP_N_P96
-senza Picasso96 non c'è schermo video
+senza Picasso96 non c'Ã¨ schermo video
 ;
 MSG_DEP_N_AHI
-senza AHI non c'è audio AHI
+senza AHI non c'Ã¨ audio AHI
 ;
 MSG_DEP_N_OPUS
-senza Opus non c'è audio
+senza Opus non c'Ã¨ audio
 ;
 MSG_DEP_N_MUI
-senza MUI non c'è interfaccia MUI
+senza MUI non c'Ã¨ interfaccia MUI
 ;
 MSG_DEP_N_GUIGFX
 senza di essa niente copertine
@@ -842,7 +842,7 @@ MSG_DEP_N_LOWLEVEL
 senza di essa niente controller lowlevel
 ;
 MSG_DEP_N_IFF
-le preferenze non si possono leggere né salvare
+le preferenze non si possono leggere nÃ© salvare
 ;
 MSG_DEP_N_LOCALE
 senza di essa i testi restano in spagnolo
@@ -899,14 +899,26 @@ MSG_END_STAGE
 Avvio fallito in %s (codice %ld).
 ;
 MSG_SES_SIGLOW
-%s: avviso: nel task principale restano solo %ld segnali liberi (se ne consigliano %ld o più). Se il video fallisce con l'errore -9, potrebbe essere la causa; prova con meno controller collegati.
+%s: avviso: nel task principale restano solo %ld segnali liberi (se ne consigliano %ld o piÃ¹). Se il video fallisce con l'errore -9, potrebbe essere la causa; prova con meno controller collegati.
 ;
 MSG_SES_SIGERR
-%s: il video è fallito e nel task principale restano solo %ld segnali liberi (codice dell'errore %ld); l'errore -9 della libreria video di solito indica che non ne resta nessuno.
+%s: il video Ã¨ fallito e nel task principale restano solo %ld segnali liberi (codice dell'errore %ld); l'errore -9 della libreria video di solito indica che non ne resta nessuno.
 ;
 MSG_UI_ABOUT_MENU
 Informazioni...
 ;
 MSG_VCW_HINT
  fps (clic: cattura il mouse; Ctrl+Alt+Maiusc+R: rilascialo)
+;
+MSG_SES_NOHEVC_SRV
+%s: avviso: il server non offre H.265; viene richiesto H.264
+;
+MSG_SES_NOH265_PLUGIN
+%s: avviso: il plugin '%s' non decodifica H.265 a %ldx%ld (rpivid.codec Ã¨ installato?); viene richiesto H.264
+;
+MSG_SES_CODECMISMATCH
+%s: il server ha scelto %s ma il decoder Ã¨ stato aperto per %s; prova con video.codec=h264
+;
+MSG_DEP_N_RPIVID
+senza di esso non c'Ã¨ H.265
 ;

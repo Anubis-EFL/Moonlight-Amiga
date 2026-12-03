@@ -16,7 +16,7 @@ It starts from Moonlight Embedded 2.7.1 and its protocol core, moonlight-common-
 
 | Item | Requirement | Where it comes from |
 |---|---|---|
-| Accelerator | PiStorm32 with a CM4 (BCM2711) | the project's target |
+| Accelerator | PiStorm32 with a PI4/CM4 (BCM2711) | the project's target |
 | Emulation | Emu68 later than 1.1.0-beta.1, with `dtoverlay=cma` in `config.txt` | emu68-vchiq-library README |
 | System | AmigaOS 3.x; tested on 3.2 | |
 | Graphics | Picasso96 with an RTG screen | emu68-vchiq-library README |
@@ -59,7 +59,7 @@ These are the rules the user has set for the project. They override any implemen
 | RD-01 | **Shared libraries, nothing statically linked.** Everything that is a functional library (audio codec, video decoder, encryption, graphical interface, the project's own pieces) is opened with `OpenLibrary()`. The only exception: the startup code and the compiler's C library, which on 68k AmigaOS go inside every binary. |
 | RD-02 | **Modular design.** Video, audio and input are plugins loaded at run time. Changing the decoder or the audio output is installing another plugin, without recompiling the program. |
 | RD-03 | **The graphical interface is not part of the program: it is a plugin with flavours.** The program defines, reads and saves the preferences itself (there is no separate preferences library) and loads an interface plugin (`mui.mlplug` the first) so that the user can edit them. Another flavour (ReAction, ClassAct...) is another plugin, without touching the program. |
-| RD-04 | **Ready for H.265.** The program negotiates the codec with what the video plugin says. The day the plugin announces H.265, the program uses it without changes. |
+| RD-04 | **H.265 by choice.** The program has no codec written in: it asks for the one `video.codec` picks if the server offers it and the video plugin announces it (`QueryCodec`) at that size; otherwise it uses H.264. `auto` picks H.265 when it can (0.4); with `h265` forced, if it cannot, the warning also shows over the video. |
 | RD-05 | **Amiga philosophy.** System functions are used for what the system already does: `ReadArgs`, tooltypes, `ENV:`/`ENVARC:`, IFF for the preferences, AHI, Picasso96, signals and message ports. No going around the system. |
 | RD-06 | **Code a person can read.** Clear names, short functions, a comment at the start of each file saying what it does, and a comment per function. |
 | RD-07 | **Everything documented.** Each piece has its specification before it is written; each decision is noted with its reason. |
@@ -87,7 +87,7 @@ They come from the documentation of the libraries in `doc/`. The program must re
 
 ### 5.2 H.265 video
 
-`videocodec.library` 0.5 already defines `VCC_H265` and puts a converter behind the decoder by itself to give the screen's format. The decoder is `rpivid.codec`, which uses the CM4's HEVC block and **is not in the `doc/` folder**: it comes in emu68-driver-stack. Its limits are in its own README, which has to be read before H.265 is switched on. The 10-bit format is defined in the header but the VideoCore converter rejects it, so HDR stays out.
+`videocodec.library` 0.5 already defines `VCC_H265` and puts a converter behind the decoder by itself to give the screen's format. The decoder is `rpivid.codec`, which uses the PI4/CM4's HEVC block and **is not in the `doc/` folder**: it comes in emu68-driver-stack. Its limits are in its own README, which has to be read before H.265 is switched on. The 10-bit format is defined in the header but the VideoCore converter rejects it, so HDR stays out.
 
 ### 5.3 Audio
 

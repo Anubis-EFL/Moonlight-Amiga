@@ -76,7 +76,7 @@ Enumera lo que el plugin decodifica **en esta máquina, ahora**. Se llama con
   filas; `MLERR_NODEVICE` si falta la biblioteca de debajo.
 
 El plugin pregunta a su biblioteca en cada llamada, no lleva una lista fija.
-Así el códec H.265 aparece el día que se instala su decodificador.
+Así el códec H.265 aparece en cuanto se instala su decodificador (la sesión lo usa solo si `video.codec=h265`).
 
 ### `struct MLVideo *MLV_OpenTagList(struct TagItem *tags)`
 

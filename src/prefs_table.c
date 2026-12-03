@@ -34,6 +34,12 @@ static const struct MLPrefChoice choices_codec[] = {
 	{MLPV_CodecH265, "h265"},
 };
 
+static const struct MLPrefChoice choices_log[] = {
+	{MLPV_LogOff, "off"},
+	{MLPV_LogEvents, "events"},
+	{MLPV_LogAll, "all"},
+};
+
 static const struct MLPrefChoice choices_channels[] = {
 	{2, "2"},
 	{6, "6"},
@@ -126,6 +132,7 @@ static const struct MLPrefDesc table[] = {
 	{sizeof(struct MLPrefDesc), MLPID_PriMain, MLPT_Number, MLPG_Misc, "stream.pri.main", -5, 10, 3, 0, 0, 0, 0, 0},
 	{sizeof(struct MLPrefDesc), MLPID_ConnWarn, MLPT_Bool, MLPG_Misc, "stream.connwarn", 0, 1, 1, 0, 0, 0, 0, 0},
 	{sizeof(struct MLPrefDesc), MLPID_QuickPrefs, MLPT_Bool, MLPG_Misc, "misc.quickprefs", 0, 1, 1, 0, 0, 0, 0, 0},
+	{sizeof(struct MLPrefDesc), MLPID_LogLevel, MLPT_Choice, MLPG_Misc, "misc.log", 0, 0, MLPV_LogOff, 0, 0, choices_log, COUNT_OF(choices_log), 0},
 	{sizeof(struct MLPrefDesc), MLPID_ArtDir, MLPT_String, MLPG_Misc, "misc.artdir", 0, 0, 0, "ENVARC:Moonlight/Art", 255, 0, 0, 0},
 };
 

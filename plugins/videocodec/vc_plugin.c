@@ -19,8 +19,8 @@
  * es vc_screen.c y el envio de fotogramas vc_stream.c.
  *
  * Reglas de esta version:
- *   - Solo H.264 (el H.265 llegara con rpivid.codec: el plugin lo ofrecera
- *     en MLV_QueryCodec() cuando la biblioteca lo liste).
+ *   - H.264, y desde la 0.3.41 tambien H.265 (probado en el Amiga): el plugin lo ofrece en MLV_QueryCodec()
+ *     solo cuando videocodec.library lista una fila de decodificador de H.265 (la pone rpivid.codec al instalarse).
  *   - Solo pantalla propia: MLVA_Windowed da MLERR_UNSUPPORTED.
  *   - Abrir, enviar y cerrar se hacen desde la MISMA tarea: la senal de
  *     videocodec.library se reserva en la tarea que abre.
@@ -475,7 +475,7 @@ static void libs_close(void)
 static LONG VID_GetInfo(ML_REG(a0) struct MLPlugInfo *info)
 {
 	static const char name[] = "videocodec";
-	static const char desc[] = "H.264 por hardware (VideoCore) a pantalla Picasso96";
+	static const char desc[] = "Video por hardware (VideoCore; H.265 con rpivid.codec) a pantalla Picasso96";
 	ULONG i;
 
 	if (!info || info->Size < sizeof(struct MLPlugInfo))
@@ -501,7 +501,7 @@ static struct MLVideo *VID_OpenTagList(ML_REG(a0) struct TagItem *tags)
 
 	if (tag_data(tags, MLVA_Windowed, FALSE))
 		err = MLERR_UNSUPPORTED; /* la ventana en pantalla publica llegara mas adelante */
-	else if (tag_data(tags, MLVA_Codec, MLCODEC_NONE) != MLCODEC_H264)
+	else if (tag_data(tags, MLVA_Codec, MLCODEC_NONE) != MLCODEC_H264 && tag_data(tags, MLVA_Codec, MLCODEC_NONE) != MLCODEC_H265)
 		err = MLERR_UNSUPPORTED;
 	else if (!tag_data(tags, MLVA_Width, 0) || !tag_data(tags, MLVA_Height, 0))
 		err = MLERR_BADPARAM;
@@ -531,7 +531,7 @@ static struct MLVideo *VID_OpenTagList(ML_REG(a0) struct TagItem *tags)
 		return 0;
 	}
 	v->SigBit = -1;
-	v->Codec = MLCODEC_H264;
+	v->Codec = tag_data(tags, MLVA_Codec, MLCODEC_H264);   /* 0.3.41: H.264 o H.265 (ya comprobado arriba) */
 	v->StreamWidth = tag_data(tags, MLVA_Width, 0);
 	v->StreamHeight = tag_data(tags, MLVA_Height, 0);
 	v->Fps = tag_data(tags, MLVA_Fps, 60);
@@ -689,15 +689,16 @@ static LONG VID_QueryCodec(ML_REG(d0) ULONG index, ML_REG(a0) struct MLVideoCode
 		info.Size = sizeof(info);
 		if (VC_QueryCodec(row, &info) < 0)
 			break;
-		if (info.Kind != VCK_Decoder || info.Codec != VCC_H264 || !(info.Flags & VCCF_Session))
+		if (info.Kind != VCK_Decoder || (info.Codec != VCC_H264 && info.Codec != VCC_H265) || !(info.Flags & VCCF_Session))
 			continue;
 		if (found++ != index)
 			continue;
-		caps->Codec = MLCODEC_H264;
+		/* 0.3.41: las filas de H.264 y de H.265 salen una tras otra; el H.265 pasa por el conversor que la biblioteca pone detras (ISP, por DMA) */
+		caps->Codec = info.Codec == VCC_H265 ? MLCODEC_H265 : MLCODEC_H264;
 		caps->Flags = MLVCF_DirectToScreen | (info.Priority >= 50 ? MLVCF_Hardware : 0);
 		caps->MaxWidth = info.MaxWidth;
 		caps->MaxHeight = info.MaxHeight;
-		caps->MaxFps = 60; /* medido con MLPlay, sin red, en un CM4: 720p30 138, 1080p30 88, 1080p60 83 fps */
+		caps->MaxFps = info.Codec == VCC_H265 ? 0 : 60; /* H.264 medido con MLPlay, sin red, en un CM4: 720p30 138, 1080p30 88, 1080p60 83 fps; H.265 sin medir */
 		rc = ML_OK;
 		break;
 	}

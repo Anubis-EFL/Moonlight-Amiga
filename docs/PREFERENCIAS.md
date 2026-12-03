@@ -61,7 +61,7 @@ Reglas:
 | `video.height` | `MLPID_VideoHeight` | número | **1080** (hasta la 0.1.164, 720) | 360 a 1080, par |
 | `video.fps` | `MLPID_VideoFps` | número | **60** (hasta la 0.1.164, 30) | 10 a 120 |
 | `video.bitrate` | `MLPID_VideoBitrate` | número | 0 | 0 (automático) o 500 a 150000 kbit/s |
-| `video.codec` | `MLPID_VideoCodec` | opción | `auto` | `auto`, `h264`, `h265` |
+| `video.codec` | `MLPID_VideoCodec` | opción | `auto` | `auto`, `h264`, `h265`. `auto` elige H.265 si el servidor (`serverinfo`, con `MaxLumaPixelsHEVC` mayor que 0) y el plugin de vídeo lo ofrecen y si no H.264, sin avisar (0.4; hasta la 0.3.43 era siempre H.264); `h264` pide siempre H.264; `h265` pide H.265 y, si no se puede, usa H.264 con aviso en la consola, el registro y unos segundos sobre el vídeo (0.3.41, probado en el Amiga) |
 | `video.displayid` | `MLPID_VideoDisplayID` | número | -1 | -1 (el que mejor encaje) o un ModeID |
 | `video.windowed` | `MLPID_VideoWindowed` | lógico | no | |
 | `video.keepaspect` | `MLPID_VideoKeepAspect` | lógico | sí | |
@@ -90,12 +90,13 @@ Reglas:
 | `misc.keydir` | `MLPID_KeyDir` | texto | `ENVARC:Moonlight/keys` | hasta 255 caracteres |
 | `misc.quitappafter` | `MLPID_QuitAppAfter` | lógico | no | |
 | `misc.optimizegame` | `MLPID_OptimizeGame` | lógico | sí | |
-| `misc.verbose` | `MLPID_Verbose` | número | 0 | 0 a 2 |
+| `misc.verbose` | `MLPID_Verbose` | número | 0 | 0 a 2. Solo controla la consola (Quiet), no el registro |
+| `misc.log` | `MLPID_LogLevel` | opción | `off` | (0.3.41) `MLStream.log`: `off` (no se escribe), `events` (eventos y errores) o `all` (todo, con el latido de una línea por segundo). Número 77 |
 | `misc.showstats` | `MLPID_ShowStats` | lógico | no | |
 | `misc.overlay` | `MLPID_StatsOverlay` | lógico | no | (0.1.227) overlay de estadísticas sobre el vídeo al empezar; en la sesión se cambia con Ctrl+Alt+Mayús+S. |
 | `stream.pri.audio` | `MLPID_PriAudio` | número | **4** (hasta la 0.1.293, 3) | (0.1.296) -5 a 10. Prioridad de exec de las tareas de audio de la sesión. |
 | `stream.pri.video` | `MLPID_PriVideo` | número | **3** (hasta la 0.1.293, 2) | (0.1.296) -5 a 10. Prioridad de las tareas de vídeo y de red (las que reciben y envían los fotogramas al decodificador) |
-| `stream.connwarn` | `MLPID_ConnWarn` | lógico | **sí** (1) | (0.3.1) aviso de «mala conexión» durante el stream: línea roja sobre el vídeo y, con el vídeo en ventana, una ventana de aviso. Mismo alcance que la opción de avisos de conexión de moonlight-qt: solo apaga el aviso reversible; el aviso de corte (código ≠ 0 o fallo de arranque) no se puede apagar. El umbral lo decide el núcleo (30 % en 3 s, 15 % dos veces seguidas; vuelve a bueno con ≤ 5 %). |
+| `stream.connwarn` | `MLPID_ConnWarn` | lógico | **sí** (1) | (0.3.1) aviso de «mala conexión» durante el stream: línea roja sobre el vídeo, igual en pantalla completa y en ventana (hasta la 0.3.41, con el vídeo en ventana se abría además una ventana de aviso; se quitó en la 0.3.42 porque robaba el foco). Mismo alcance que la opción de avisos de conexión de moonlight-qt: solo apaga el aviso reversible; el aviso de corte (código ≠ 0 o fallo de arranque) no se puede apagar. El umbral lo decide el núcleo (30 % en 3 s, 15 % dos veces seguidas; vuelve a bueno con ≤ 5 %). |
 | `stream.pri.main` | `MLPID_PriMain` | número | **3** (hasta la 0.1.293, 2) | (0.1.296; en la 0.1.291 se llamaba `stream.pri.gui`, por omisión 0) -5 a 10. Prioridad de la tarea principal mientras hay sesión: entrega los fotogramas a `videocodec`, lleva los pulsos y atiende la ventana. Al terminar vuelve a la que tenía |
 | `misc.artdir` | `MLPID_ArtDir` | texto | `ENVARC:Moonlight/Art` | (0.1.122) cajón de las miniaturas de las aplicaciones, un subcajón por servidor. Hasta 255 caracteres |
 

@@ -1,6 +1,6 @@
 ;--------------------------------------------------------------------
 ; Moonlight - descripcion de catalogo (.cd)
-; Este fichero es el ESPA—OL INTEGRADO: tools/mkstrings.py genera
+; Este fichero es el ESPA√ëOL INTEGRADO: tools/mkstrings.py genera
 ; src/stream/mlstrings.h a partir de el. Los traductores copian las
 ; cadenas a un .ct (catalogs/english.ct es el ejemplo).
 ; Reglas: no cambiar los nombres MSG_xxx ni los ids (n). El texto de
@@ -53,10 +53,10 @@ MSG_STAGE_11 (21//)
 Abriendo el flujo de entrada
 ;
 MSG_STATUS_RESUMING (30//)
-Reanudando la aplicaciÛn en el servidor...
+Reanudando la aplicaci√≥n en el servidor...
 ;
 MSG_STATUS_LAUNCHING (31//)
-Lanzando la aplicaciÛn en el servidor...
+Lanzando la aplicaci√≥n en el servidor...
 ;
 MSG_STATUS_WAIT_FRAME (32//)
 Esperando el primer fotograma...
@@ -130,31 +130,31 @@ MSG_GUI_SERVERS_SAVE_FAIL (123//)
 No se pudo guardar la lista de servidores
 ;
 MSG_GUI_SERVER_NOADDR (124//)
-Falta la direcciÛn del servidor
+Falta la direcci√≥n del servidor
 ;
 MSG_GUI_SERVER_BADADDR (125//)
-La direcciÛn o el puerto del servidor no valen
+La direcci√≥n o el puerto del servidor no valen
 ;
 MSG_GUI_ART_NEEDLIST (126//)
-Pulsa Actualizar para ver las aplicaciones antes de renovar las car·tulas
+Pulsa Actualizar para ver las aplicaciones antes de renovar las car√°tulas
 ;
 MSG_GUI_ART_RENEWED (127//)
-Car·tulas renovadas: %ld, con fallo: %ld
+Car√°tulas renovadas: %ld, con fallo: %ld
 ;
 MSG_GUI_PAIR_FIRST (128//)
 Hay que emparejar primero
 ;
 MSG_GUI_LIST_FAIL (129//)
-No se pudo pedir la lista (cÛdigo %ld): %.90s
+No se pudo pedir la lista (c√≥digo %ld): %.90s
 ;
 MSG_GUI_APPS_COUNT (130//)
 %ld aplicaciones
 ;
 MSG_GUI_APPS_COUNT_ART (131//)
-%ld aplicaciones, car·tulas nuevas: %ld, con fallo: %ld
+%ld aplicaciones, car√°tulas nuevas: %ld, con fallo: %ld
 ;
 MSG_GUI_PAIR_FAIL (132//)
-No se pudo emparejar (cÛdigo %ld): %.90s
+No se pudo emparejar (c√≥digo %ld): %.90s
 ;
 MSG_GUI_PAIRED_LISTING (133//)
 Emparejado. Pidiendo la lista de aplicaciones...
@@ -163,52 +163,52 @@ MSG_GUI_PAIRED (134//)
 Emparejado
 ;
 MSG_GUI_APP_CLOSED (135//)
-AplicaciÛn cerrada en el servidor
+Aplicaci√≥n cerrada en el servidor
 ;
 MSG_GUI_CLOSE_FAIL (136//)
-No se pudo cerrar la aplicaciÛn (cÛdigo %ld): %.90s
+No se pudo cerrar la aplicaci√≥n (c√≥digo %ld): %.90s
 ;
 MSG_GUI_CONFIRM_CLOSE (137//)
-øEst·s seguro de cerrar la aplicaciÛn en ejecuciÛn?\nTodo dato sin salvar se perder·.
+¬øEst√°s seguro de cerrar la aplicaci√≥n en ejecuci√≥n?\nTodo dato sin salvar se perder√°.
 ;
 MSG_GUI_CANCELLED (138//)
-Cancelado: la aplicaciÛn en marcha sigue abierta
+Cancelado: la aplicaci√≥n en marcha sigue abierta
 ;
 MSG_GUI_CLOSING_APP (139//)
-Cerrando la aplicaciÛn en marcha...
+Cerrando la aplicaci√≥n en marcha...
 ;
 MSG_GUI_APP_BADNAME (140//)
-El nombre de la aplicaciÛn no vale
+El nombre de la aplicaci√≥n no vale
 ;
 MSG_GUI_SESSION_RUNNING (141//)
-SesiÛn en curso
+Sesi√≥n en curso
 ;
 MSG_GUI_SESSION_ENDED (142//)
-SesiÛn terminada (cÛdigo %ld)%s%.100s
+Sesi√≥n terminada (c√≥digo %ld)%s%.100s
 ;
 MSG_GUI_FINDING (143//)
 Buscando servidores... %ld
 ;
 MSG_GUI_FIND_NONET (144//)
-No se pudo abrir bsdsocket.library (øhay una pila TCP/IP en marcha?)
+No se pudo abrir bsdsocket.library (¬øhay una pila TCP/IP en marcha?)
 ;
 MSG_GUI_FIND_NOSOCK (145//)
-No se pudo abrir el socket de b˙squeda (error %ld)
+No se pudo abrir el socket de b√∫squeda (error %ld)
 ;
 MSG_GUI_FIND_NOSEND (146//)
-No se pudo mandar la b˙squeda (error %ld)
+No se pudo mandar la b√∫squeda (error %ld)
 ;
 MSG_GUI_FOUND (147//)
 Encontrados: %ld (nuevos: %ld)
 ;
 MSG_GUI_FOUND_FULL (148//)
-, la lista est· llena
+, la lista est√° llena
 ;
 MSG_GUI_FOUND_PORT (149//)
 . Otro programa usa el puerto 5353: solo se oyen respuestas directas
 ;
 MSG_GUI_PROBE_FAIL (150//)
-No se pudo comprobar el estado de los servidores (øred?)
+No se pudo comprobar el estado de los servidores (¬øred?)
 ;
 MSG_GUI_SERVER_OFFLINE (151//)
 El servidor no contesta
@@ -220,7 +220,7 @@ MSG_GUI_FOUND_PICKED (153//)
 . Elegido: %.30s
 ;
 MSG_GUI_GUI_NOTFOUND (154//)
-No se encontrÛ la interfaz pedida: se sigue con la actual
+No se encontr√≥ la interfaz pedida: se sigue con la actual
 ;
 MSG_GUI_GUI_BADAPI (155//)
 La interfaz %.20s es de la API 1.%lu y no vale para la ventana: se sigue con la actual
@@ -250,25 +250,25 @@ MSG_GUI_NOPLUGIN (170//)
 Moonlight: no se encuentra el plugin de interfaz %s en %s\n
 ;
 MSG_GUI_PLUGIN_OTHERAPI (171//)
-Moonlight: el plugin de interfaz es de otra versiÛn de la API\n
+Moonlight: el plugin de interfaz es de otra versi√≥n de la API\n
 ;
 MSG_GUI_PLUGIN_FAILED (172//)
-Moonlight: el plugin de interfaz fallÛ (error %ld)\n
+Moonlight: el plugin de interfaz fall√≥ (error %ld)\n
 ;
 MSG_GUI_PLUGIN_TOOOLD (173//)
-Moonlight: el plugin de interfaz es de la API 1.%lu y la ventana principal pide la 1.%d: instala el mui.mlplug de esta versiÛn\n
+Moonlight: el plugin de interfaz es de la API 1.%lu y la ventana principal pide la 1.%d: instala el mui.mlplug de esta versi√≥n\n
 ;
 MSG_GUI_OPEN_FAILED (174//)
-Moonlight: no se pudo abrir la interfaz (error %ld; øest· MUI instalado?)\n
+Moonlight: no se pudo abrir la interfaz (error %ld; ¬øest√° MUI instalado?)\n
 ;
 MSG_GUI_WINDOW_FAILED (175//)
-Moonlight: la ventana fallÛ (error %ld)\n
+Moonlight: la ventana fall√≥ (error %ld)\n
 ;
 ;--------------------------------------------------------------------
 ; Acciones (src/stream/actions.c, 0.1.245): emparejar, listar, caratulas, cerrar. Salen por la consola y por la linea de estado.
 ;--------------------------------------------------------------------
 MSG_ACT_NETERR (200//)
-%s: %s: %s (cÛdigo %ld)
+%s: %s: %s (c√≥digo %ld)
 ;
 MSG_ACT_NOID_PAIRFIRST (201//)
 %s: no hay identidad en %s: empareja primero (Moonlight PAIR HOST=%s)
@@ -277,7 +277,7 @@ MSG_ACT_NOCERT_PAIRFIRST (202//)
 %s: no hay certificado de %s en %s: empareja primero (Moonlight PAIR HOST=%s)
 ;
 MSG_ACT_NETINIT_FAIL (203//)
-%s: no se pudo iniciar la capa de red (cÛdigo %ld; -11 falta AmiSSL, -12 no abre, -1 no hay pila TCP/IP)
+%s: no se pudo iniciar la capa de red (c√≥digo %ld; -11 falta AmiSSL, -12 no abre, -1 no hay pila TCP/IP)
 ;
 MSG_ACT_APPS_HEADER (204//)
 %s: %ld aplicaciones en %s:
@@ -292,28 +292,28 @@ MSG_ACT_APPS_ONLYSHOWN (207//)
   (solo se muestran %ld de %ld)
 ;
 MSG_ACT_ART_NODIR (208//)
-%s: no hay cajÛn de miniaturas (misc.artdir)
+%s: no hay caj√≥n de miniaturas (misc.artdir)
 ;
 MSG_ACT_ART_BADDIR (209//)
-%s: no se pudo formar el cajÛn de miniaturas de %s
+%s: no se pudo formar el caj√≥n de miniaturas de %s
 ;
 MSG_ACT_ART_NOMEM_LIST (210//)
 %s: sin memoria para la lista de aplicaciones
 ;
 MSG_ACT_ART_NOMEM_COVER (211//)
-%s: sin memoria para la car·tula (%ld KB)
+%s: sin memoria para la car√°tula (%ld KB)
 ;
 MSG_ACT_ART_MKDIR_FAIL (212//)
-%s: no se pudo crear el cajÛn %s
+%s: no se pudo crear el caj√≥n %s
 ;
 MSG_ACT_ART_ONE (213//)
-%s: car·tula de "%s" (id %s)...
+%s: car√°tula de "%s" (id %s)...
 ;
 MSG_ACT_ART_NOTGIVEN (214//)
-  el servidor no la da (cÛdigo HTTP %ld)
+  el servidor no la da (c√≥digo HTTP %ld)
 ;
 MSG_ACT_ART_NOTPNG (215//)
-  lo que llegÛ no es un PNG
+  lo que lleg√≥ no es un PNG
 ;
 MSG_ACT_ART_SAVE_FAIL (216//)
   no se pudo guardar %s
@@ -322,13 +322,13 @@ MSG_ACT_ART_ONLYSEEN (217//)
   (solo se miraron %ld de %ld aplicaciones)
 ;
 MSG_ACT_ART_SUMMARY (218//)
-%s: car·tulas: %ld nuevas, %ld ya estaban, %ld con fallo
+%s: car√°tulas: %ld nuevas, %ld ya estaban, %ld con fallo
 ;
 MSG_ACT_SERVER_SAYS (219//)
   el servidor dice: %s
 ;
 MSG_ACT_APP_CLOSED (220//)
-%s: aplicaciÛn cerrada en el servidor
+%s: aplicaci√≥n cerrada en el servidor
 ;
 MSG_ACT_GENERATING (221//)
 %s: sin identidad guardada: generando clave y certificado (tarda unos segundos)...
@@ -352,13 +352,13 @@ MSG_ACT_UNPAIR_SENT (227//)
 %s: /unpair mandado (por HTTPS: %s)
 ;
 MSG_ACT_ANSWERED200 (228//)
-contestÛ 200
+contest√≥ 200
 ;
 MSG_ACT_NOANSWER (229//)
 sin respuesta
 ;
 MSG_ACT_UNPAIR_STILL (230//)
-%s: aviso: Sunshine aceptÛ la peticiÛn pero el cliente SIGUE registrado. Sunshine %s no hace caso del /unpair del cliente: bÛrralo en su web (Troubleshooting, lista de clientes)
+%s: aviso: Sunshine acept√≥ la petici√≥n pero el cliente SIGUE registrado. Sunshine %s no hace caso del /unpair del cliente: b√≥rralo en su web (Troubleshooting, lista de clientes)
 ;
 MSG_ACT_UNPAIR_DONE (231//)
 %s: el servidor ya no nos da por emparejados
@@ -367,7 +367,7 @@ MSG_ACT_PAIR_CHECKING (232//)
 %s: hay certificado de este servidor: compruebo por HTTPS si ya estamos emparejados...
 ;
 MSG_ACT_PAIR_ALREADY (233//)
-%s: este cliente ya est· emparejado con %s (UNPAIR para empezar de nuevo)
+%s: este cliente ya est√° emparejado con %s (UNPAIR para empezar de nuevo)
 ;
 MSG_ACT_PAIR_AGAIN (234//)
   no estamos emparejados o no se pudo comprobar: se empareja de nuevo
@@ -379,25 +379,25 @@ MSG_ACT_PIN_SHOW (236//)
 %s: PIN %s
 ;
 MSG_ACT_PIN_TYPEIT (237//)
-%s: escrÌbelo en Sunshine: https://%s:47990 -> pestaÒa PIN (tienes %ld s)
+%s: escr√≠belo en Sunshine: https://%s:47990 -> pesta√±a PIN (tienes %ld s)
 ;
 MSG_ACT_PAIR_FAIL (238//)
-%s: fallÛ el emparejamiento en el paso %ld: %s
+%s: fall√≥ el emparejamiento en el paso %ld: %s
 ;
 MSG_ACT_PAIR_BUSY (239//)
   cierra cualquier otro emparejamiento abierto en Sunshine y reintenta
 ;
 MSG_ACT_PAIR_REFUSED1 (240//)
-  el servidor no aceptÛ (PIN no escrito a tiempo, o ya hay otro emparejamiento)
+  el servidor no acept√≥ (PIN no escrito a tiempo, o ya hay otro emparejamiento)
 ;
 MSG_ACT_PAIR_WRONGPIN (241//)
-  lo m·s probable: PIN equivocado
+  lo m√°s probable: PIN equivocado
 ;
 MSG_ACT_PAIR_CLOSED (242//)
-  el servidor cerrÛ sin contestar: lo m·s probable es que este cliente YA estÈ emparejado en Sunshine; bÛrralo en su web (pestaÒa Troubleshooting o clientes) y repite
+  el servidor cerr√≥ sin contestar: lo m√°s probable es que este cliente YA est√© emparejado en Sunshine; b√≥rralo en su web (pesta√±a Troubleshooting o clientes) y repite
 ;
 MSG_ACT_PAIR_UNPAIRSENT (243//)
-  se mandÛ /unpair (por HTTPS: %s)
+  se mand√≥ /unpair (por HTTPS: %s)
 ;
 MSG_ACT_PAIR_DONE (244//)
 %s: emparejamiento hecho (pasos 1 a 5)
@@ -412,19 +412,19 @@ MSG_ACT_PROBING (247//)
 Comprobando servidores... %ld de %ld
 ;
 MSG_GUI_NOPLUGIN_ANY (176//)
-Moonlight: no hay ning˙n plugin de interfaz (mui.mlplug, reaction.mlplug) en %s\n
+Moonlight: no hay ning√∫n plugin de interfaz (mui.mlplug, reaction.mlplug) en %s\n
 ;
 ;--------------------------------------------------------------------
 ; Motivos por los que se rechazan las preferencias (src/prefs.c, MLP_Check; se traducen en gui_prefs.c, 0.1.248)
 ;--------------------------------------------------------------------
 MSG_PREF_BAD_WIDTH (260//)
-el ancho tiene que ser m˙ltiplo de 32 (lo exige el decodificador)
+el ancho tiene que ser m√∫ltiplo de 32 (lo exige el decodificador)
 ;
 MSG_PREF_BAD_HEIGHT (261//)
 el alto tiene que ser par
 ;
 MSG_PREF_BAD_BITRATE (262//)
-la tasa de bits es 0 (autom·tica) o al menos 500 kbit/s
+la tasa de bits es 0 (autom√°tica) o al menos 500 kbit/s
 ;
 MSG_PREF_BAD_RATE (263//)
 la frecuencia de salida es 0 (la mejor posible) o al menos 8000 Hz
@@ -437,10 +437,10 @@ MSG_UI_NEW (300//)
 (nuevo)
 ;
 MSG_UI_NOADDR (301//)
-(sin direcciÛn)
+(sin direcci√≥n)
 ;
 MSG_UI_ONLINE (302//)
-en lÌnea
+en l√≠nea
 ;
 MSG_UI_PAIRED (303//)
 , emparejado
@@ -455,7 +455,7 @@ MSG_UI_IDLE (310//)
 en reposo
 ;
 MSG_UI_OFFLINE (307//)
-sin conexiÛn
+sin conexi√≥n
 ;
 MSG_UI_UNCHECKED (308//)
 sin comprobar
@@ -467,7 +467,7 @@ MSG_UI_START (312//)
 Iniciar
 ;
 MSG_UI_APP_RUNNING (313//)
- - AplicaciÛn en curso: 
+ - Aplicaci√≥n en curso: 
 ;
 MSG_UI_RUNNING_CAP (314//)
 EN MARCHA
@@ -476,13 +476,13 @@ MSG_UI_PRESS_REFRESH (315//)
 (pulsa Actualizar para listar las aplicaciones)
 ;
 MSG_UI_QUICK_TITLE (316//)
-Preferencias r·pidas
+Preferencias r√°pidas
 ;
 MSG_UI_B_FIND (317//)
 _Buscar
 ;
 MSG_UI_B_ADD (318//)
-A_Òadir...
+A_√±adir...
 ;
 MSG_UI_B_REMOVE (319//)
 _Quitar
@@ -509,7 +509,7 @@ MSG_UI_B_STOP (326//)
 _Desconectar
 ;
 MSG_UI_B_ART (327//)
-_Renovar car·tulas
+_Renovar car√°tulas
 ;
 MSG_UI_B_USE (328//)
 _Usar
@@ -536,19 +536,19 @@ MSG_UI_PAIR_THIS (335//)
 Empareja este servidor para ver sus aplicaciones
 ;
 MSG_UI_PAIR_PIN (336//)
-Sale un PIN de cuatro cifras:\nse escribe en la p·gina de Sunshine (pestaÒa PIN).
+Sale un PIN de cuatro cifras:\nse escribe en la p√°gina de Sunshine (pesta√±a PIN).
 ;
 MSG_UI_OFFLINE_TITLE (337//)
-Sin conexiÛn con este servidor
+Sin conexi√≥n con este servidor
 ;
 MSG_UI_OFFLINE_HELP (338//)
-Comprueba que el PC est· encendido y Sunshine en marcha.\nSe vuelve a mirar al elegir el servidor de nuevo.
+Comprueba que el PC est√° encendido y Sunshine en marcha.\nSe vuelve a mirar al elegir el servidor de nuevo.
 ;
 MSG_UI_L_NAME (339//)
 Nombre:
 ;
 MSG_UI_L_ADDR (340//)
-DirecciÛn:
+Direcci√≥n:
 ;
 MSG_UI_L_PORT (341//)
 Puerto:
@@ -593,13 +593,13 @@ MSG_UI_NOT_FOUND (358//)
  (no encontrado)
 ;
 MSG_UI_AUTO (359//)
-Autom·tico (el de mayor prioridad)
+Autom√°tico (el de mayor prioridad)
 ;
 MSG_UI_NONE (360//)
 Ninguno
 ;
 ;--------------------------------------------------------------------
-; Mensajes de consola para el usuario (grupos 1 y 2; el diagnostico se queda en espaÒol, solo al registro): src/main.c (700+) y src/stream/session.c (400+), 0.1.252
+; Mensajes de consola para el usuario (grupos 1 y 2; el diagnostico se queda en espa√±ol, solo al registro): src/main.c (700+) y src/stream/session.c (400+), 0.1.252
 ;--------------------------------------------------------------------
 MSG_CON_BADVALUE_S (700//)
 Moonlight: valor que no vale para %s: "%s"\n
@@ -617,10 +617,10 @@ MSG_CON_NOCHANGE (704//)
 Moonlight: sin cambios\n
 ;
 MSG_CON_NOHOST (705//)
-Moonlight: falta el servidor: da HOST=<direcciÛn> o guarda host.address con SAVE\n
+Moonlight: falta el servidor: da HOST=<direcci√≥n> o guarda host.address con SAVE\n
 ;
 MSG_CON_READ_FAIL (706//)
-Moonlight: no se pudo leer %s (error %ld); se usan los valores por omisiÛn\n
+Moonlight: no se pudo leer %s (error %ld); se usan los valores por omisi√≥n\n
 ;
 MSG_CON_IGNORED (707//)
 Moonlight: de %s se han ignorado %lu desconocidas y %lu con valor que no vale\n
@@ -629,13 +629,13 @@ MSG_CON_NOMEM (708//)
 Moonlight: no hay memoria\n
 ;
 MSG_CON_BADACTION (709//)
-Moonlight: acciÛn desconocida "%s" (SHOW, STREAM, PREFS, MAIN...; el servidor va con HOST=<direcciÛn>)\n
+Moonlight: acci√≥n desconocida "%s" (SHOW, STREAM, PREFS, MAIN...; el servidor va con HOST=<direcci√≥n>)\n
 ;
 MSG_CON_PREFS_INUSE (710//)
 Moonlight %s: preferencias en uso\n
 ;
 MSG_CON_NOTDONE (711//)
-Moonlight: esa acciÛn todavÌa no est· hecha (solo SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART y MAIN)\n
+Moonlight: esa acci√≥n todav√≠a no est√° hecha (solo SHOW, PREFS, STREAM, PAIR, UNPAIR, LIST, QUIT, ART y MAIN)\n
 ;
 MSG_SES_NOVIDEO (400//)
 %s: no hay plugin de video utilizable (error %ld). Mira Plugins/ y videocodec.library.
@@ -647,7 +647,7 @@ MSG_SES_NOLOWLAT (402//)
 %s: aviso: el plugin '%s' es de la API 1.%lu y no tiene baja latencia (hace falta 1.9); sigue sin ella
 ;
 MSG_SES_NOPRESENTQ (403//)
-%s: aviso: el plugin '%s' es de la API 1.%lu y no tiene cola de presentaciÛn (hace falta 1.10); sigue sin ella
+%s: aviso: el plugin '%s' es de la API 1.%lu y no tiene cola de presentaci√≥n (hace falta 1.10); sigue sin ella
 ;
 MSG_SES_NO32BIT (404//)
 %s: el plugin '%s' es de la API 1.%lu y no da pantalla de 32 bits (hace falta 1.6); usa video.depth=16
@@ -659,10 +659,10 @@ MSG_SES_NOAUDIOPLUG (406//)
 %s: sin plugin de audio: el audio que llega se cuenta y se descarta
 ;
 MSG_SES_NOAUDIOCFG (407//)
-%s: aviso: el n˙cleo no dio la configuraciÛn de audio; sin sonido
+%s: aviso: el n√∫cleo no dio la configuraci√≥n de audio; sin sonido
 ;
 MSG_SES_AUDIOCH (408//)
-%s: aviso: el audio llega con %ld canales y los plugins solo dan estÈreo; sin sonido
+%s: aviso: el audio llega con %ld canales y los plugins solo dan est√©reo; sin sonido
 ;
 MSG_SES_AUDIOQMEM (409//)
 %s: aviso: sin memoria para la cola de audio; sin sonido
@@ -677,22 +677,22 @@ MSG_SES_AUDIOPLUG_OPENFAIL (412//)
 %s: aviso: el plugin de audio '%s' no abre (error %ld); sin sonido
 ;
 MSG_SES_INPUT_NOVIDEO (413//)
-%s: aviso: sin video no hay ventana de la que leer; sin teclado ni ratÛn
+%s: aviso: sin video no hay ventana de la que leer; sin teclado ni rat√≥n
 ;
 MSG_SES_INPUT_NOWINDOW (414//)
-%s: aviso: el plugin de video no da su ventana (MLVA_Window); sin teclado ni ratÛn
+%s: aviso: el plugin de video no da su ventana (MLVA_Window); sin teclado ni rat√≥n
 ;
 MSG_SES_INPUT_NOSIGNAL (415//)
-%s: aviso: no hay seÒal libre para la entrada; sin teclado ni ratÛn
+%s: aviso: no hay se√±al libre para la entrada; sin teclado ni rat√≥n
 ;
 MSG_SES_INPUT_NOPLUG (416//)
-%s: aviso: no hay plugin de entrada utilizable (error %ld); sin teclado ni ratÛn
+%s: aviso: no hay plugin de entrada utilizable (error %ld); sin teclado ni rat√≥n
 ;
 MSG_SES_INPUT_OPENFAIL (417//)
-%s: aviso: el plugin de entrada '%s' no abre (error %ld); sin teclado ni ratÛn. Sin entrada solo se sale con SECONDS o Break
+%s: aviso: el plugin de entrada '%s' no abre (error %ld); sin teclado ni rat√≥n. Sin entrada solo se sale con SECONDS o Break
 ;
 MSG_SES_INPUT_VIA (418//)
-%s: entrada por el plugin '%s' (teclado y ratÛn; salir: Ctrl+Alt+May˙s+Q)
+%s: entrada por el plugin '%s' (teclado y rat√≥n; salir: Ctrl+Alt+May√∫s+Q)
 ;
 MSG_SES_PAD_NOPLUG (419//)
 %s: aviso: no hay plugin de mandos '%s' utilizable (error %ld)
@@ -701,19 +701,19 @@ MSG_SES_PAD_OPENFAIL (420//)
 %s: aviso: el plugin de mandos '%s' no abre (error %ld)
 ;
 MSG_SES_PAD_NOSIGNAL (421//)
-%s: aviso: no hay seÒal libre para los mandos; sin mandos
+%s: aviso: no hay se√±al libre para los mandos; sin mandos
 ;
 MSG_SES_PAD_NOPLUGS (422//)
 %s: aviso: no hay plugins de mandos en Plugins/; sin mandos
 ;
 MSG_SES_APP_UNKNOWN (423//)
-%s: el servidor no tiene una aplicaciÛn llamada "%s". Las que hay:
+%s: el servidor no tiene una aplicaci√≥n llamada "%s". Las que hay:
 ;
 MSG_SES_APP_NONE (424//)
-  (el servidor contestÛ bien pero sin aplicaciones)
+  (el servidor contest√≥ bien pero sin aplicaciones)
 ;
 MSG_SES_NOSIGTIMER (425//)
-%s: no se pudo preparar la seÒal o el temporizador
+%s: no se pudo preparar la se√±al o el temporizador
 ;
 MSG_SES_NOID (426//)
 %s: no hay identidad en %s: empareja primero (MLPair DIR=%s).
@@ -722,19 +722,19 @@ MSG_SES_NOCERT (427//)
 %s: no hay certificado de %s en %s: empareja primero (MLPair HOST=%s DIR=%s).
 ;
 MSG_SES_NORANDOM (428//)
-%s: AmiSSL no dio n˙meros aleatorios
+%s: AmiSSL no dio n√∫meros aleatorios
 ;
 MSG_SES_CPUCAL (429//)
-%s: aviso: la calibraciÛn de CPU libre no vale (%lu vueltas en %lu ms); sin cifra de CPU
+%s: aviso: la calibraci√≥n de CPU libre no vale (%lu vueltas en %lu ms); sin cifra de CPU
 ;
 MSG_SES_CPUPROC (430//)
 %s: aviso: no se pudo crear el proceso de CPU libre; sin cifra de CPU
 ;
 MSG_SES_LISTART_FAIL (431//)
-%s: LiStartConnection fallÛ (cÛdigo %ld). Mira la etapa FALLO de arriba.
+%s: LiStartConnection fall√≥ (c√≥digo %ld). Mira la etapa FALLO de arriba.
 ;
 MSG_SES_NOPRESENTQ_ACT (432//)
-%s: aviso: el plugin no activÛ la cola de presentaciÛn (necesita 4 partes de pantalla); sigue sin ella
+%s: aviso: el plugin no activ√≥ la cola de presentaci√≥n (necesita 4 partes de pantalla); sigue sin ella
 ;
 MSG_SES_PULSE_FAIL (433//)
 %s: aviso: no se pudo crear la tarea de pulsos; sin %s
@@ -746,16 +746,16 @@ MSG_SES_CTRLC (435//)
 %s: Ctrl-C
 ;
 MSG_SES_USERQUIT (436//)
-%s: salida pedida por el usuario (Ctrl+Alt+May˙s+Q)
+%s: salida pedida por el usuario (Ctrl+Alt+May√∫s+Q)
 ;
 MSG_SES_APP_CANCELLED (437//)
-%s: aplicaciÛn cancelada en el servidor
+%s: aplicaci√≥n cancelada en el servidor
 ;
 MSG_SES_APP_STAYS (438//)
-%s: la aplicaciÛn queda abierta en el servidor (MLLaunch HOST CANCEL la cierra)
+%s: la aplicaci√≥n queda abierta en el servidor (MLLaunch HOST CANCEL la cierra)
 ;
 MSG_SES_NOFRAMES (439//)
-No llegÛ ning˙n fotograma
+No lleg√≥ ning√∫n fotograma
 ;
 ;--------------------------------------------------------------------
 ; Veredicto de la sesion (0.1.253): las lineas largas van a la consola; la palabra corta, a la linea de estado de la ventana (se decide por ML_StreamVerdict, no por el texto)
@@ -770,16 +770,16 @@ MSG_SES_VERDICT_NOFRAMES (442//)
 FALLA  no llegaron fotogramas
 ;
 MSG_SES_VERDICT_NOVIDEO (443//)
-PASA   la conexiÛn con el n˙cleo recibe vÌdeo (sin plugin: NOVIDEO)
+PASA   la conexi√≥n con el n√∫cleo recibe v√≠deo (sin plugin: NOVIDEO)
 ;
 MSG_SES_VERDICT_SHOWN (444//)
-PASA   llega vÌdeo y el plugin lo muestra (mira a ojo la imagen)
+PASA   llega v√≠deo y el plugin lo muestra (mira a ojo la imagen)
 ;
 MSG_SES_VERDICT_NOTSHOWN (445//)
-FALLA  llegaron fotogramas pero el plugin no mostrÛ ninguno (o fallÛ)
+FALLA  llegaron fotogramas pero el plugin no mostr√≥ ninguno (o fall√≥)
 ;
 MSG_ACT_PIN_NOTICE (248//)
-PIN: %s\n\nEscrÌbelo en Sunshine:\nhttps://%s:47990 -> pestaÒa PIN
+PIN: %s\n\nEscr√≠belo en Sunshine:\nhttps://%s:47990 -> pesta√±a PIN
 ;
 MSG_UI_PIN_TITLE (361//)
 Emparejar
@@ -794,7 +794,7 @@ MSG_DEP_G_NET (177//)
 Red
 ;
 MSG_DEP_G_VIDEO (178//)
-VÌdeo
+V√≠deo
 ;
 MSG_DEP_G_AUDIO (179//)
 Audio
@@ -818,7 +818,7 @@ MSG_DEP_V_NOOPEN (185//)
 no abre
 ;
 MSG_DEP_V_OLD (186//)
-versiÛn baja
+versi√≥n baja
 ;
 MSG_DEP_V_COMPLETE (187//)
 completa
@@ -833,7 +833,7 @@ MSG_DEP_N_SSL (190//)
 sin AmiSSL no se puede emparejar ni usar HTTPS
 ;
 MSG_DEP_N_VC (191//)
-sin videocodec.library no hay vÌdeo
+sin videocodec.library no hay v√≠deo
 ;
 MSG_DEP_N_VCCODEC (192//)
 sin H.264 por hardware
@@ -842,10 +842,10 @@ MSG_DEP_N_VCHIQ (193//)
 sin enlace con el VideoCore
 ;
 MSG_DEP_N_CMA (714//)
-sin Èl no hay memoria compartida con el VideoCore: dtoverlay=cma en config.txt
+sin √©l no hay memoria compartida con el VideoCore: dtoverlay=cma en config.txt
 ;
 MSG_DEP_N_P96 (194//)
-sin Picasso96 no hay pantalla de vÌdeo
+sin Picasso96 no hay pantalla de v√≠deo
 ;
 MSG_DEP_N_AHI (195//)
 sin AHI no hay audio por AHI
@@ -857,13 +857,13 @@ MSG_DEP_N_MUI (197//)
 sin MUI no hay interfaz MUI
 ;
 MSG_DEP_N_GUIGFX (198//)
-sin ella no salen las car·tulas
+sin ella no salen las car√°tulas
 ;
 MSG_DEP_N_PNG (257//)
-sin Èl no salen las car·tulas
+sin √©l no salen las car√°tulas
 ;
 MSG_DEP_N_PNGDESC (258//)
-sin Èl no se reconocen los PNG
+sin √©l no se reconocen los PNG
 ;
 MSG_DEP_N_RA (199//)
 sin esas clases no hay interfaz ReAction
@@ -875,10 +875,10 @@ MSG_DEP_N_IFF (252//)
 no se pueden leer ni grabar las preferencias
 ;
 MSG_DEP_N_LOCALE (253//)
-sin ella los textos salen en espaÒol
+sin ella los textos salen en espa√±ol
 ;
 MSG_DEP_N_OLD (254//)
-hace falta la versiÛn %ld o superior
+hace falta la versi√≥n %ld o superior
 ;
 MSG_DEP_N_BOARD (255//)
 libres %ld MB\nmayor bloque %ld MB
@@ -905,38 +905,50 @@ MSG_UI_NOTICE_TITLE (367//)
 Aviso
 ;
 MSG_CONN_SLOW (368//)
-ConexiÛn lenta con el servidor.\nBaja el bitrate.
+Conexi√≥n lenta con el servidor.\nBaja el bitrate.
 ;
 MSG_CONN_BAD (369//)
-ConexiÛn mala con el servidor.
+Conexi√≥n mala con el servidor.
 ;
 MSG_END_NOVIDEO (370//)
-No llega vÌdeo del servidor.\nRevisa el cortafuegos y los puertos UDP.
+No llega v√≠deo del servidor.\nRevisa el cortafuegos y los puertos UDP.
 ;
 MSG_END_NOFRAME (371//)
-La red no aguanta el vÌdeo.\nBaja el bitrate o usa una conexiÛn mejor.
+La red no aguanta el v√≠deo.\nBaja el bitrate o usa una conexi√≥n mejor.
 ;
 MSG_END_HOSTCUT (372//)
-El servidor cortÛ el vÌdeo.\nCierra el contenido protegido o reinicia el servidor.
+El servidor cort√≥ el v√≠deo.\nCierra el contenido protegido o reinicia el servidor.
 ;
 MSG_END_CONVERT (373//)
-El servidor fallÛ al codificar.\nPrueba otra resoluciÛn o sin HDR.
+El servidor fall√≥ al codificar.\nPrueba otra resoluci√≥n o sin HDR.
 ;
 MSG_END_CODE (374//)
-ConexiÛn terminada (cÛdigo %ld).
+Conexi√≥n terminada (c√≥digo %ld).
 ;
 MSG_END_STAGE (375//)
-FallÛ el arranque en %s (cÛdigo %ld).
+Fall√≥ el arranque en %s (c√≥digo %ld).
 ;
 MSG_SES_SIGLOW (712//)
-%s: aviso: quedan solo %ld seÒales libres en la tarea principal (conviene que queden %ld o m·s). Si el vÌdeo falla con el error -9, puede ser por eso; prueba con menos mandos conectados.
+%s: aviso: quedan solo %ld se√±ales libres en la tarea principal (conviene que queden %ld o m√°s). Si el v√≠deo falla con el error -9, puede ser por eso; prueba con menos mandos conectados.
 ;
 MSG_SES_SIGERR (713//)
-%s: el vÌdeo ha fallado y quedan %ld seÒales libres en la tarea principal (cÛdigo del fallo %ld); el error -9 de la biblioteca de vÌdeo suele indicar que no queda ninguna.
+%s: el v√≠deo ha fallado y quedan %ld se√±ales libres en la tarea principal (c√≥digo del fallo %ld); el error -9 de la biblioteca de v√≠deo suele indicar que no queda ninguna.
 ;
 MSG_UI_ABOUT_MENU (720//)
 Acerca de...
 ;
 MSG_VCW_HINT (721//)
- fps (clic: capturar el ratÛn; Ctrl+Alt+May˙s+R: soltarlo)
+ fps (clic: capturar el rat√≥n; Ctrl+Alt+May√∫s+R: soltarlo)
+;
+MSG_SES_NOHEVC_SRV (715//)
+%s: aviso: el servidor no ofrece H.265; se pide H.264
+;
+MSG_SES_NOH265_PLUGIN (716//)
+%s: aviso: el plugin '%s' no decodifica H.265 a %ldx%ld (¬øest√° instalado rpivid.codec?); se pide H.264
+;
+MSG_SES_CODECMISMATCH (717//)
+%s: el servidor ha elegido %s y el decodificador estaba abierto para %s; prueba con video.codec=h264
+;
+MSG_DEP_N_RPIVID (722//)
+sin √©l no hay H.265
 ;

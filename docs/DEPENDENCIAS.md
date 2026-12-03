@@ -13,7 +13,7 @@ en la carpeta del proyecto y qué reglas trae.
 |---|---|---|---|
 | `videocodec.library` 0.5 | decodificar vídeo | `videocodec.mlplug` | fuentes sí; binarios en emu68-driver-stack |
 | `videocore.codec` | H.264 por el VideoCore | `videocodec.library` | idem |
-| `rpivid.codec` | H.265 por el bloque HEVC del CM4 | `videocodec.library` | **no** |
+| `rpivid.codec` | H.265 por el bloque HEVC del PI4/CM4 (opcional; «Buscar dependencias» lo mira en `LIBS:videocodec/`) | `videocodec.library` | **no** |
 | `vchiq.device` | enlace con el VideoCore | `videocore.codec` | fuentes sí |
 | `cma.resource` (recurso de la ROM de Emu68, `dtoverlay=cma`) | memoria compartida con el VideoCore | `vchiq.device` (la librería de vídeo) | fuentes sí (README y developer-guide) |
 | `Picasso96API.library` | pantalla RTG | `videocodec.mlplug` | no (parte del sistema RTG) |

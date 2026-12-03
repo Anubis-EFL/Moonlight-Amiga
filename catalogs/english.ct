@@ -911,3 +911,15 @@ About...
 MSG_VCW_HINT
  fps (click: capture the mouse; Ctrl+Alt+Shift+R: release it)
 ;
+MSG_SES_NOHEVC_SRV
+%s: warning: the server does not offer H.265; asking for H.264
+;
+MSG_SES_NOH265_PLUGIN
+%s: warning: the plugin '%s' does not decode H.265 at %ldx%ld (is rpivid.codec installed?); asking for H.264
+;
+MSG_SES_CODECMISMATCH
+%s: the server chose %s but the decoder was opened for %s; try video.codec=h264
+;
+MSG_DEP_N_RPIVID
+without it there is no H.265
+;

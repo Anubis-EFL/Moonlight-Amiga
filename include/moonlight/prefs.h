@@ -188,12 +188,18 @@ struct MLPrefSet
 #define MLPID_PriVideo 74      /* [numero 3 desde la 0.1.296; antes 2] prioridad de las tareas de video y red de la sesion (-5 a 10; 0.1.296) */
 #define MLPID_PriMain 75       /* [numero 3 desde la 0.1.296; antes 2] prioridad de la tarea principal mientras hay sesion: entrega los fotogramas a videocodec, lleva los pulsos y atiende la ventana (-5 a 10; 0.1.296) */
 #define MLPID_ConnWarn 76      /* [bool 1] aviso de "mala conexion" durante el stream (linea roja sobre el video y ventana de aviso); mismo alcance que la opcion de avisos de conexion de moonlight-qt: solo apaga el aviso reversible, el de corte no se puede apagar (0.3.1) */
+#define MLPID_LogLevel 77      /* [opcion 0] MLPV_Log*: registro MLStream.log de la sesion; apagado por omision (0.3.41, docs/PREFERENCIAS.md) */
 #define MLPID_ArtDir 65        /* [texto "ENVARC:Moonlight/Art"] donde se guardan las miniaturas de las aplicaciones (0.1.122) */
 
 /* Valores de MLPID_VideoCodec */
-#define MLPV_CodecAuto 0 /* el mejor que admitan a la vez el servidor y el plugin de video */
+#define MLPV_CodecAuto 0 /* el mejor: H.265 si el servidor y el plugin de video lo ofrecen, y si no H.264 (0.4; antes de la 0.4 era siempre H.264) */
 #define MLPV_CodecH264 1
-#define MLPV_CodecH265 2
+#define MLPV_CodecH265 2 /* pide H.265 si el servidor y el plugin de video lo ofrecen; si no, H.264 con un aviso (0.3.41; 0.4: tambien sobre el video) */
+
+/* Valores de MLPID_LogLevel (0.3.41) */
+#define MLPV_LogOff 0    /* no se escribe MLStream.log */
+#define MLPV_LogEvents 1 /* eventos y errores: todo salvo la linea de cada segundo */
+#define MLPV_LogAll 2    /* todo, con la linea de cada segundo (latido) */
 
 /* Valores de MLPID_InputPadStick */
 #define MLPV_PadStickDpad 0 /* la direccion va solo a la cruceta */

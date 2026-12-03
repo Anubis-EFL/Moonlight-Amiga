@@ -428,6 +428,7 @@ void GUID_Check(struct MLGuiDeps *d)
 	/* Video: sin abrir videocodec (ver arriba) */
 	check_file(d, G_VIDEO, "videocodec.library", "LIBS:videocodec.library", 0, MSG_DEP_N_VC);
 	check_file(d, G_VIDEO, "videocore.codec", "LIBS:videocodec/videocore.codec", 0, MSG_DEP_N_VCCODEC);
+	check_file(d, G_VIDEO, "rpivid.codec", "LIBS:videocodec/rpivid.codec", 0, MSG_DEP_N_RPIVID); /* 0.4: opcional, solo H.265 */
 	check_file(d, G_VIDEO, "vchiq.device", "DEVS:vchiq.device", 0, MSG_DEP_N_VCHIQ);
 	check_resource(d, G_VIDEO, "cma.resource", MSG_DEP_N_CMA); /* 0.3.8: dtoverlay=cma en el config.txt de la Pi */
 	check_p96(d);

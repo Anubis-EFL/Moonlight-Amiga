@@ -136,12 +136,16 @@ No hay un camino aparte. Es el mismo plugin y la misma biblioteca:
 2. Si hay una de `VCC_H265` (la pone `rpivid.codec` cuando está instalado),
    el plugin anuncia `MLCODEC_H265` en su `MLV_QueryCodec()`.
 3. El programa cruza lo que anuncia el plugin con lo que admite el servidor
-   y con la preferencia de códec, y negocia.
+   (`serverinfo`) y con la preferencia de códec (`video.codec`). Como el
+   plugin se abre antes de negociar, el códec se decide ahí: H.265 solo si
+   se pidió y las dos partes lo ofrecen; si no, H.264. El programa ofrece al
+   núcleo ese único formato; si el servidor elige otro, la conexión se corta
+   con un mensaje (0.3.41).
 4. Al abrir, el plugin pide el formato de la pantalla; la biblioteca coloca
    sola el conversor que H.265 necesita.
 
-Mientras no haya decodificador, el paso 2 no ocurre y el programa negocia
-H.264. Nada del programa lleva escrito "H.264".
+Mientras no haya decodificador, el paso 2 no ocurre y el programa usa
+H.264. El códec activo se muestra en las estadísticas.
 
 ## 6. El camino del audio
 

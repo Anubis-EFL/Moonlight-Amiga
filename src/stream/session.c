@@ -39,6 +39,7 @@
 #include "../pair/mlpki.h"
 
 #include <moonlight/types.h>
+#include <moonlight/prefs.h>   /* 0.3.41: MLPV_Codec* y MLPV_Log* */
 #include <moonlight/version.h>
 #include <moonlight/plugin_calls.h>
 #include "../plugin.h"
@@ -760,10 +761,34 @@ static void CbLog(const char *format, ...)
 	}
 }
 
+/*
+ * 0.3.41: el codec del flujo. El plugin de video se abre ANTES de negociar con el servidor (hace falta para no lanzar nada sin decodificador),
+ * asi que el codec se decide antes, con lo que dice serverinfo y lo que anuncia el plugin (OpenVideo). ActiveCodec es el MLCODEC_* con que se
+ * abrio (0 = aun ninguno); es el que se ensena en las estadisticas. NegotiatedCodec es el que el nucleo dice al terminar de negociar.
+ */
+static ULONG ActiveCodec;
+static ULONG NegotiatedCodec;
+static int   CodecMismatch;      /* 1 = el servidor eligio un codec distinto del que se abrio */
+
+static const char *CodecName(ULONG codec)
+{
+	return codec == MLCODEC_H265 ? "H.265" : "H.264";
+}
+
 static int CbVideoSetup(int videoFormat, int width, int height, int redrawRate, void *context, int drFlags)
 {
+	ULONG got;
+
 	(void)context; (void)drFlags;
 	RingPrintf("video: formato 0x%x, %dx%d, %d fps", videoFormat, width, height, redrawRate);
+	got = (videoFormat & VIDEO_FORMAT_MASK_H265) != 0 ? MLCODEC_H265 : MLCODEC_H264;
+	NegotiatedCodec = got;
+	/* El plugin ya esta abierto para ActiveCodec: si el servidor eligio otro no se puede seguir (el nucleo para la conexion al ver un error aqui). */
+	if (ActiveCodec != 0 && got != ActiveCodec) {
+		CodecMismatch = 1;
+		RingPrintf("video: el servidor eligio %s y el decodificador esta abierto para %s", CodecName(got), CodecName(ActiveCodec));
+		return -1;
+	}
 	return 0;
 }
 
@@ -894,8 +919,28 @@ static void PrintNetError(const char *what, int rc, const ML_LaunchResult *r)
 
 /* ---- plugin de video (solo la tarea principal) ------------------------------------------------ */
 
-/* 1 = decodifica H.264 a ese tamano; 0 = no ofrece H.264; -1 = ofrece H.264 pero mas pequeno. */
-static int CheckCodec(int w, int h)
+/* 0.4: aviso de que se pidio H.265 y se usa H.264: a la consola o al registro (Say) y, ya con el video abierto, unos segundos en la linea roja del plugin. */
+#define CODEC_NOTE_MS 8000UL
+static char  CodecNote[160];
+static ULONG CodecNoteAt;                       /* PltGetMillis() | 1 de cuando se puso sobre el video; 0 = aun no */
+static int   CodecNoteOn;                       /* la linea esta puesta sobre el video */
+
+static void CodecNoteSet(const char *format, ...)
+{
+	va_list ap;
+	int n;
+
+	va_start(ap, format);
+	vsnprintf(CodecNote, sizeof(CodecNote), format, ap);
+	va_end(ap);
+	n = (int)strlen(CodecNote);
+	while (n > 0 && (CodecNote[n - 1] == '\n' || CodecNote[n - 1] == '\r'))
+		CodecNote[--n] = 0;
+	Say("%s", CodecNote);
+}
+
+/* 1 = decodifica @codec (MLCODEC_*) a ese tamano; 0 = no lo ofrece; -1 = lo ofrece pero mas pequeno. */
+static int CheckCodec(ULONG codec, int w, int h)
 {
 	struct MLVideoCodecCaps caps;
 	ULONG i;
@@ -904,7 +949,7 @@ static int CheckCodec(int w, int h)
 		caps.Size = sizeof(caps);
 		if (MLVideo_QueryCodec(Plug.Base, i, &caps) != ML_OK)
 			return 0;
-		if (caps.Codec == MLCODEC_H264) {
+		if (caps.Codec == codec) {
 			if ((caps.MaxWidth != 0 && (ULONG)w > caps.MaxWidth) ||
 			    (caps.MaxHeight != 0 && (ULONG)h > caps.MaxHeight))
 				return -1;
@@ -915,10 +960,11 @@ static int CheckCodec(int w, int h)
 }
 
 /* Elige y abre el plugin y el flujo de video. 0 si bien; si no, escribe el motivo y devuelve -1. */
-static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, int depth, int lowLatency, int pacing)
+static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, int depth, int lowLatency, int pacing, int wantCodec, long serverCodecs)
 {
 	LONG err = ML_OK;
 	int caps;
+	ULONG codec = MLCODEC_H264;
 	struct TagItem tags[10];
 
 	err = PLG_Open(MLMK_Video, wanted, &Plug);
@@ -927,7 +973,24 @@ static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, i
 		return -1;
 	}
 	PlugOpen = 1;
-	caps = CheckCodec(w, h);
+	/*
+	 * 0.4: video.codec=auto elige de verdad: H.265 si el servidor lo ofrece (serverinfo) y el plugin lo anuncia a este tamano (QueryCodec: solo si esta
+	 * instalado rpivid.codec); si no, H.264 sin quejarse (como Qt en automatico). video.codec=h265 pide lo mismo, pero si no se puede usa H.264 y avisa
+	 * (consola, registro y unos segundos sobre el video). video.codec=h264 no comprueba nada.
+	 */
+	if (wantCodec == MLPV_CodecH265 || wantCodec == MLPV_CodecAuto) {
+		int forced = wantCodec == MLPV_CodecH265;
+
+		if ((serverCodecs & SCM_HEVC) == 0) {
+			if (forced)
+				CodecNoteSet(MLLoc_Str(MSG_SES_NOHEVC_SRV), P->Name);
+		} else if (CheckCodec(MLCODEC_H265, w, h) != 1) {
+			if (forced)
+				CodecNoteSet(MLLoc_Str(MSG_SES_NOH265_PLUGIN), P->Name, Plug.Info.Name, (long)w, (long)h);
+		} else
+			codec = MLCODEC_H265;
+	}
+	caps = CheckCodec(codec, w, h);
 	if (caps <= 0) {
 		if (caps == 0)
 			Say(MLLoc_Str(MSG_SES_NOH264), P->Name, Plug.Info.Name);
@@ -951,7 +1014,7 @@ static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, i
 		    (unsigned long)Plug.Info.ApiMinor);
 		return -1;
 	}
-	tags[0].ti_Tag = MLVA_Codec;      tags[0].ti_Data = MLCODEC_H264;
+	tags[0].ti_Tag = MLVA_Codec;      tags[0].ti_Data = codec;
 	tags[1].ti_Tag = MLVA_Width;      tags[1].ti_Data = (ULONG)w;
 	tags[2].ti_Tag = MLVA_Height;     tags[2].ti_Data = (ULONG)h;
 	tags[3].ti_Tag = MLVA_Fps;        tags[3].ti_Data = (ULONG)fps;
@@ -966,8 +1029,9 @@ static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, i
 		Say(MLLoc_Str(MSG_SES_VIDEO_OPENFAIL), P->Name, Plug.Info.Name, (long)err);
 		return -1;
 	}
-	Say("%s: video por el plugin '%s'%s, %ld bits, baja latencia %s", P->Name, Plug.Info.Name, windowed ? " (ventana)" : " (pantalla propia)",
-	    (long)depth, (lowLatency && Plug.Info.ApiMinor >= 9) ? "si" : "no");
+	ActiveCodec = codec;                           /* 0.3.41: el que se ensena en las estadisticas */
+	Say("%s: video por el plugin '%s'%s, %s, %ld bits, baja latencia %s", P->Name, Plug.Info.Name, windowed ? " (ventana)" : " (pantalla propia)",
+	    CodecName(codec), (long)depth, (lowLatency && Plug.Info.ApiMinor >= 9) ? "si" : "no");
 	return 0;
 }
 
@@ -1377,9 +1441,9 @@ static void OverlayToggle(void)
 /*
  * 0.3.1: el aviso de "mala conexion". El nucleo lo dice por connectionStatusUpdate (CbConnStatus solo apunta ConnPoor); aqui, en la
  * tarea principal y una vez por vuelta, se compara con lo que ya se ensena y, si cambio, se actualiza: (a) la linea roja del plugin de video
- * (MLVA_WarnText, API 1.29, desde la tarea que abrio el video como OverlaySend) y (b) con el video EN VENTANA, la ventana de aviso del GUI por el gancho
- * P->Notice (en pantalla completa la ventana del Workbench queda detras y no se veria). Como mucho un cambio por segundo; el mismo texto no se manda dos
- * veces porque solo se manda al cambiar de estado. Sin ventana (linea de ordenes) sale una linea en la consola. P->ConnWarn = 0 (stream.connwarn) lo apaga.
+ * (MLVA_WarnText, API 1.29, desde la tarea que abrio el video como OverlaySend), igual en pantalla completa que en ventana. 0.3.42: se quito la ventana de aviso
+ * del GUI (P->Notice) que se abria ademas con el video en ventana: robaba el foco y duplicaba la linea roja. Como mucho un cambio por segundo; el mismo texto no se
+ * manda dos veces porque solo se manda al cambiar de estado. Sin ventana (linea de ordenes) sale una linea en la consola. P->ConnWarn = 0 (stream.connwarn) lo apaga.
  */
 #define WARN_API_MINOR 29
 #define WARN_SLOW_KBPS 5000UL   /* como Qt: "baja el bitrate" solo si el bitrate pedido pasa de 5000 kbps */
@@ -1398,7 +1462,7 @@ static void WarnPoll(void)
 {
 	int want = (P->ConnWarn && ConnPoor && !Terminated) ? 1 : 0;
 	ULONG now;
-	char line[160], lines[160];
+	char line[160];
 	struct TagItem tags[2];
 
 	if (want == WarnShown)
@@ -1409,17 +1473,41 @@ static void WarnPoll(void)
 	WarnSentMs = now | 1UL;                        /* 0 significa "nunca" */
 	WarnShown = want;
 	WarnText(line, sizeof(line), 1);
-	WarnText(lines, sizeof(lines), 0);
 	RingPrintf("aviso de conexion: %s", want ? line : "quitado");
 	if (Video != NULL && VideoErr == 0 && Plug.Info.ApiMinor >= WARN_API_MINOR && FindTask(NULL) == StatusTask) {
 		tags[0].ti_Tag = MLVA_WarnText;  tags[0].ti_Data = (ULONG)(want ? line : "");
 		tags[1].ti_Tag = TAG_DONE;       tags[1].ti_Data = 0;
 		MLPlug_SetAttrsTagList(Plug.Base, Video, tags);
 	}
-	if (P->Windowed && P->Notice != NULL)
-		P->Notice(want ? lines : "", P->NoticeUser);
-	else if (want && P->Poll == NULL)
+	if (want && P->Poll == NULL)
 		Say("%s", line);                           /* sin ventana principal: una linea en la consola, como Embedded */
+}
+
+/*
+ * 0.4: el aviso de "se pidio H.265 y se usa H.264" sobre el video: ocho segundos desde que se ve la primera imagen, por la misma linea roja del aviso
+ * de conexion (MLVA_WarnText). Si hay un aviso de conexion puesto, espera a que se quite (no se pisan).
+ */
+static void CodecNotePoll(void)
+{
+	ULONG now;
+	struct TagItem tags[2];
+
+	if (CodecNote[0] == 0 || TlShownMs == 0 || Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < WARN_API_MINOR || FindTask(NULL) != StatusTask)
+		return;
+	if (WarnShown)
+		return;
+	now = (ULONG)PltGetMillis();
+	if (!CodecNoteOn && CodecNoteAt == 0) {
+		CodecNoteAt = now | 1UL;
+		CodecNoteOn = 1;
+		tags[0].ti_Tag = MLVA_WarnText;  tags[0].ti_Data = (ULONG)CodecNote;
+	} else if (CodecNoteOn && now - CodecNoteAt > CODEC_NOTE_MS) {
+		CodecNoteOn = 0;
+		tags[0].ti_Tag = MLVA_WarnText;  tags[0].ti_Data = (ULONG)"";
+	} else
+		return;
+	tags[1].ti_Tag = TAG_DONE;       tags[1].ti_Data = 0;
+	MLPlug_SetAttrsTagList(Plug.Base, Video, tags);
 }
 
 /* x10 de una division, redondeada: (a * 10) / b, 0 si b es 0. Los numeros son pequenos (por segundo), no desbordan. */
@@ -1475,10 +1563,10 @@ static void OverlayUpdate(long cpu, long rtt)
 	hostAvg = dHostN != 0 ? dHostSum / dHostN : 0;  /* decimas de ms */
 	/* 0.1.229: cuadro pequeno (5 lineas cortas): lo que cuesta pintarlo depende de su area */
 	n = snprintf(text, sizeof(text),
-	             "%lux%lu  %lu FPS  RTT %ld ms  Servidor %lu,%lu ms\n"
+	             "%lux%lu  %lu FPS  %s  RTT %ld ms  Servidor %lu,%lu ms\n"
 	             "Llegan %lu,%lu/s  Decod. %lu,%lu/s  Mostr. %lu,%lu/s\n"
 	             "%lu,%lu Mbps  Perdidos %lu,%lu %%  CPU libre %ld %%\n",
-	             (unsigned long)s.Width, (unsigned long)s.Height, (unsigned long)OverlayFps, rtt >= 0 ? rtt : 0L,
+	             (unsigned long)s.Width, (unsigned long)s.Height, (unsigned long)OverlayFps, CodecName(ActiveCodec), rtt >= 0 ? rtt : 0L,
 	             hostAvg / 10UL, hostAvg % 10UL,
 	             fRate / 10UL, fRate % 10UL, dRate / 10UL, dRate % 10UL, sRate / 10UL, sRate % 10UL,
 	             (kbps / 100UL) / 10UL, (kbps / 100UL) % 10UL, lossP / 10UL, lossP % 10UL, cpu >= 0 ? cpu : 0L);
@@ -2309,6 +2397,11 @@ static void ResetState(void)
 	Frames = IdrFrames = VideoBytes = AudioSamples = AudioBytes = 0;
 	FirstFrameMs = 0;
 	Terminated = TermCode = 0;
+	ActiveCodec = NegotiatedCodec = 0;               /* 0.3.41 */
+	CodecNote[0] = 0;                                /* 0.4 */
+	CodecNoteAt = 0;
+	CodecNoteOn = 0;
+	CodecMismatch = 0;
 	ConnPoor = StageFailNo = StageFailErr = 0;       /* 0.3.1 */
 	Stopping = 0;
 	StopSkipped = 0;
@@ -2563,6 +2656,7 @@ static long StreamRun(const struct ML_StreamParams *params)
 {
 	const char *host;
 	ML_ServerInfo si;
+	long hevcMask;                          /* 0.4: codecModeSupport del servidor, sin HEVC si MaxLumaPixelsHEVC es 0 */
 	ML_TlsConfig tc;
 	ML_LaunchParams lp;
 	ML_LaunchResult lr;
@@ -2592,7 +2686,9 @@ static long StreamRun(const struct ML_StreamParams *params)
 
 	P = params;
 	host = P->Host;
-	LogStart();
+	LogPath = NULL;                                /* 0.3.41: el de una sesion anterior (el GUI hace varias) no vale */
+	if (P->LogLevel > 0)                           /* 0.3.41: misc.log; apagado por omision */
+		LogStart();
 	ML_ThreadSetTrace(LogThread);   /* 0.1.141: cada hilo del nucleo al registro, con la direccion de su tarea */
 	ResetState();
 	InitSemaphore(&RingLock);
@@ -2722,11 +2818,19 @@ static long StreamRun(const struct ML_StreamParams *params)
 	} else {
 		Say(MLLoc_Str(MSG_SES_CPUPROC), P->Name);
 	}
+	/* 0.4: como Qt, sin MaxLumaPixelsHEVC (0) el servidor no codifica HEVC aunque lo diga la mascara */
+	hevcMask = si.codecModeSupport;
+	if (si.maxLumaPixelsHevc == 0 && si.codecModeSupport != 0)
+		hevcMask &= ~(long)SCM_HEVC;
 	/* 3b. el plugin de video, ANTES de lanzar nada: sin decodificador no se arranca la aplicacion (V3) */
-	if (!P->NoVideo && OpenVideo((CONST_STRPTR)P->Plugin, sc.width, sc.height, sc.fps, P->Windowed ? 1 : 0, P->Depth == 32 ? 32 : 16, P->LowLatency ? 1 : 0, P->Pacing ? 1 : 0) != 0) {
+	if (!P->NoVideo && OpenVideo((CONST_STRPTR)P->Plugin, sc.width, sc.height, sc.fps, P->Windowed ? 1 : 0, P->Depth == 32 ? 32 : 16, P->LowLatency ? 1 : 0, P->Pacing ? 1 : 0,
+	                             P->Codec, hevcMask) != 0) {
 		ret = ML_STREAM_WARN;
 		goto out;
 	}
+	if (P->NoVideo)                                /* 0.3.41: sin plugin solo se cuentan fotogramas; el codec lo dice el servidor */
+		ActiveCodec = (P->Codec != MLPV_CodecH264 && (hevcMask & SCM_HEVC) != 0) ? MLCODEC_H265 : MLCODEC_H264;   /* 0.4: auto tambien */
+	sc.supportedVideoFormats = ActiveCodec == MLCODEC_H265 ? VIDEO_FORMAT_H265 : VIDEO_FORMAT_H264;   /* 0.3.41: solo el que se abrio; el nucleo no elige otro */
 	TlOpenMs = TL_STAMP(PltGetMillis());           /* L1j: desde aqui se cuenta el gris */
 	SigProbe("tras abrir el plugin de video");     /* 0.1.332 (TEMPORAL) */
 	NoteDeclared("video", Plug.Base, Video, Plug.Info.ApiMinor);
@@ -2813,6 +2917,8 @@ static long StreamRun(const struct ML_StreamParams *params)
 	else
 		FlushHold = 1;                             /* 0.1.228: el volcado espera a la primera imagen (RingFlushN) */
 	if (rc != 0) {
+		if (CodecMismatch)                         /* 0.3.41: la causa, antes del codigo del nucleo */
+			Say(MLLoc_Str(MSG_SES_CODECMISMATCH), P->Name, CodecName(NegotiatedCodec), CodecName(ActiveCodec));
 		Say(MLLoc_Str(MSG_SES_LISTART_FAIL), P->Name, (long)rc);
 		ret = ML_STREAM_WARN;
 		goto out;
@@ -2998,6 +3104,7 @@ static long StreamRun(const struct ML_StreamParams *params)
 				StatusPush(0);
 		}
 		WarnPoll();                                /* 0.3.1: el aviso de mala conexion (solo mira dos variables si nada cambio) */
+		CodecNotePoll();                           /* 0.4: el aviso de H.265 no disponible, unos segundos */
 		elapsed = (ULONG)PltGetMillis() - t0;
 		if (FlushHold && (TlShownMs != 0 || Video == NULL || VideoErr != 0 || elapsed > 3000UL))
 			FlushHold = 0;                         /* 0.1.228: ya se vio la primera imagen (o no va a haberla) */
@@ -3049,7 +3156,8 @@ static long StreamRun(const struct ML_StreamParams *params)
 				         (long)logSecs, (unsigned long)Frames, (unsigned long)IdrFrames, (unsigned long)VideoBytes,
 				         (unsigned long)AudioSamples, (unsigned long)QueueDrops, (unsigned long)AvailMem(MEMF_ANY), (unsigned long)ML_MemBadFree);
 				ML_SockEvent(39, 0);                  /* 0.1.323: antes del latido a disco */
-				LogLine(beat);
+				if (P->LogLevel >= 2)                 /* 0.3.41: el latido solo con misc.log=all */
+					LogLine(beat);
 				ML_SockEvent(40, 0);                  /* 0.1.323: tras el latido */
 			}
 			/* QUIET (0.1.56): sin la linea por segundo; escribir en la consola frena a esta tarea, la que entrega los fotogramas */
@@ -3087,8 +3195,6 @@ static long StreamRun(const struct ML_StreamParams *params)
 out:
 	Stopping = 1;                                    /* 0.3.1: desde aqui CbLog no escribe las lineas repetidas de IDR (ML_STOPBUDGET) */
 	ML_EnetGoodbye(StopBudgetOn ? 1 : 0);              /* 0.3.1: la despedida de ENet reintenta si la pila no tiene buffers (ML_STOPBUDGET) */
-	if (WarnShown && P->Windowed && P->Notice != NULL)
-		P->Notice("", P->NoticeUser);                /* salir con el aviso abierto lo cierra */
 	WarnShown = 0;
 	ML_SockEvent(49, (long)((Terminated ? 1 : 0) | (VideoErr != 0 ? 2 : 0) | (stopReq ? 4 : 0)));   /* 0.1.325: llega a out: */
 	if (loadOn)
@@ -3217,6 +3323,8 @@ out:
 		}
 		if (Terminated)
 			Say("       el nucleo cerro la conexion antes de tiempo (codigo %ld)", (long)TermCode);
+		Say("Codec activo: %s (video.codec=%s)", CodecName(ActiveCodec),
+		    P->Codec == MLPV_CodecH265 ? "h265" : P->Codec == MLPV_CodecH264 ? "h264" : "auto");   /* 0.3.41 */
 		if (haveStats) {
 			LONG shownx10 = RateX10(vst.FramesShown, rateMs, runSecs);
 

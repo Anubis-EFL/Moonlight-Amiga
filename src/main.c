@@ -356,12 +356,6 @@ static LONG run_stream(const struct MLPrefs *prefs, const LONG *args, LONG rc, i
 		printf(MLLoc_Str(MSG_CON_NOHOST));
 		return RETURN_ERROR;
 	}
-	if (codec == MLPV_CodecH265)
-	{
-		printf("Moonlight: video.codec=h265 todavia no se usa; se pide H.264\n");
-		rc = RETURN_WARN;
-	}
-
 	memset(&sp, 0, sizeof(sp));
 	sp.Name = "Moonlight";
 	sp.Host = (const char *)host;
@@ -424,6 +418,8 @@ static LONG run_stream(const struct MLPrefs *prefs, const LONG *args, LONG rc, i
 		sp.PadDead = (int)MLP_GetNumber(prefs, MLPID_InputPadDead);
 	}
 	sp.Overlay = MLP_GetNumber(prefs, MLPID_StatsOverlay) ? 1 : 0;   /* 0.1.227 */
+	sp.Codec = (int)codec;                                           /* 0.3.41: video.codec; H.265 solo si se elige (la sesion decide con el servidor y el plugin) */
+	sp.LogLevel = (int)MLP_GetNumber(prefs, MLPID_LogLevel);         /* 0.3.41: misc.log, apagado por omision */
 	sp.Quiet = (args[A_QUIET] || (MLP_GetNumber(prefs, MLPID_Verbose) < 1 && !MLP_GetNumber(prefs, MLPID_ShowStats))) ? 1 : 0;
 	sp.Seconds = args[A_SECONDS] ? (unsigned long)*(const LONG *)args[A_SECONDS] : 0UL;
 	sp.CancelAtEnd = MLP_GetNumber(prefs, MLPID_QuitAppAfter) ? 1 : 0;

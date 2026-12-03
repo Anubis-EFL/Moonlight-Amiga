@@ -55,7 +55,7 @@ Rules:
 | `video.height` | `MLPID_VideoHeight` | number | **1080** (up to 0.1.164, 720) | 360 to 1080, even |
 | `video.fps` | `MLPID_VideoFps` | number | **60** (up to 0.1.164, 30) | 10 to 120 |
 | `video.bitrate` | `MLPID_VideoBitrate` | number | 0 | 0 (automatic) or 500 to 150000 kbit/s |
-| `video.codec` | `MLPID_VideoCodec` | option | `auto` | `auto`, `h264`, `h265` |
+| `video.codec` | `MLPID_VideoCodec` | option | `auto` | `auto`, `h264`, `h265`. `auto` picks H.265 if the server (`serverinfo`, with `MaxLumaPixelsHEVC` above 0) and the video plugin offer it, otherwise H.264, without a warning (0.4; always H.264 up to 0.3.43); `h264` always asks for H.264; `h265` asks for H.265 and, if it cannot, uses H.264 with a warning on the console, in the log and for a few seconds over the video |
 | `video.displayid` | `MLPID_VideoDisplayID` | number | -1 | -1 (the best fit) or a ModeID |
 | `video.windowed` | `MLPID_VideoWindowed` | boolean | no | |
 | `video.keepaspect` | `MLPID_VideoKeepAspect` | boolean | yes | |

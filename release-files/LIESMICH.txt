@@ -2,20 +2,19 @@ Short:        Moonlight game streaming client (beta)
 Uploader:     god@inpu.es (Anubis)
 Author:       Anubis (Leitung und Tests), Claude (Code)
 Type:         comm/net
-Version:      0.3.38
+Version:      0.4
 Architecture: m68k-amigaos >= 3.0.0
-Requires:     PiStorm32+CM4 mit Emu68 1.1 Beta, Picasso96,
-              MUI 3.8 oder ReAction, AmiSSL 6, videocodec.library,
-              opusfile.library, TCP/IP stack
+Requires:     PiStorm32+PI4/CM4 mit Emu68 1.1 Beta, Picasso96, MUI 3.8 oder ReAction, AmiSSL 6, videocodec.library, opusfile.library, TCP/IP stack
 Distribution: Aminet
 
-Moonlight-Amiga 0.3.38 (29.11.2026)
+Moonlight-Amiga 0.4 (03.12.2026)
 
 Moonlight-Client für den Amiga, kompatibel mit Sunshine: Damit kann man den
 Desktop benutzen und die Spiele eines PCs aus der Ferne am Amiga spielen,
 mit Bild und Ton bei niedriger Latenz.
 
-WARNUNG: Es braucht einen Amiga mit PiStorm32 und CM4 mit Emu68 1.1 Beta.
+WARNUNG: Es braucht einen Amiga mit PiStorm32 und PI4/CM4 mit Emu68 1.1
+Beta.
 
 Getestet habe ich auf einem A1200 mit PiStorm32 und CM4 mit Emu68 1.1 Beta,
 per Kabel, gegen einen PC mit Sunshine. Mit GeForce Experience sollte es
@@ -31,15 +30,29 @@ Was es kann
   - Koppelt mit dem Server und zeigt seine Anwendungen.
   - Startet die Sitzung im Vollbild oder in einem Workbench-Fenster.
   - Ton über Paula oder AHI.
+  - H.264- und H.265-Video.
   - Tastatur und Maus.
   - ARexx-Port.
   - Oberfläche in MUI oder ReAction, mit Locale-Unterstützung.
+
+Neu in 0.4
+
+  - H.265-Unterstützung. video.codec=auto wählt H.265, wenn rpivid.codec
+    installiert ist und der Server HEVC anbietet, sonst H.264. h264 fordert
+    immer H.264; h265 fordert H.265 und nimmt, wenn es nicht geht, H.264 und
+    sagt es auf dem Bildschirm.
+  - Die Statistik zeigt den aktiven Codec.
+  - MLStream.log ist standardmäßig aus. Mit misc.log=events oder all wird es
+    geschrieben.
+  - Im Fenster ist die Warnung bei schlechter Verbindung nur die rote Zeile
+    über dem Video, ohne Popup-Fenster.
+  - "Abhängigkeiten suchen..." prüft jetzt auch rpivid.codec.
 
 Voraussetzungen
 
   Am Amiga:
 
-  - PiStorm32 mit CM4 mit Emu68 1.1 Beta.
+  - PiStorm32 mit PI4/CM4 mit Emu68 1.1 Beta.
   - AmigaOS 3.x, Picasso96 und Workbench mit 32 Bit.
   - Ein TCP/IP-Stack mit bsdsocket.library. Getestet mit Roadshow und Miami.
   - In der config.txt des Pi (die erste Zeile ist der Videospeicher von
@@ -49,6 +62,7 @@ Voraussetzungen
         dtoverlay=cma,size=16
   - videocodec.library 0.5 oder neuer, mit videocore.codec und vchiq.device
     (emu68-driver-stack).
+  - rpivid.codec (emu68-driver-stack): nur für H.265 (genutzt von video.codec=auto oder h265).
   - Picasso96API.library.
   - AmiSSL v6 (6.1).
   - opusfile.library 1.0.
@@ -63,7 +77,7 @@ Voraussetzungen
 
   Am PC:
 
-  - Sunshine (getestet mit 7.1.431).
+  - Sunshine (getestet mit 7.1.431). Für H.265 ein Server, der HEVC anbietet.
   - Gleiches Netz wie der Amiga. Getestet per Kabel und per WLAN.
   - Offene Ports in der Firewall: TCP 47984, 47989, 47990 und 48010; UDP
     47998, 47999 und 48000. Damit der Server von selbst gefunden wird, mDNS
@@ -79,7 +93,6 @@ Gamepads
 
 Grenzen
 
-  - Nur H.264. H.265 ist vorbereitet, lässt sich aber noch nicht benutzen.
   - Im Fenster bei 1080p kann es Tearing und mehr CPU-Last geben.
   - Die Tastatur wird nach Position gesendet, mit den Symbolen des PCs.
   - Zum Entkoppeln muss man den Client auf der Sunshine-Webseite löschen.
@@ -102,8 +115,8 @@ Tastenkürzel (bei erfasster Tastatur und Maus)
   Strg+Alt+Shift+S    zeigt oder verbirgt die Statistik
 
 Wenn etwas schiefgeht, steht in der Anleitung, welche Logs man schicken
-soll: MLStream.log und, mit "SetEnv MLPLUGDEBUG 1", MLPlug.log. client.key
-wird nie geschickt.
+soll: MLStream.log (standardmäßig aus: mit misc.log=all einschalten) und,
+mit "SetEnv MLPLUGDEBUG 1", MLPlug.log. client.key wird nie geschickt.
 
 Inhalt
 

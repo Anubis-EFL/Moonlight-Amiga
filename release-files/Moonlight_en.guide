@@ -1,20 +1,20 @@
 @database Moonlight_en.guide
-@$VER: Moonlight_en.guide 0.3.38 (29.11.2026)
+@$VER: Moonlight_en.guide 0.4 (03.12.2026)
 @author "Direction and testing: Anubis. Code: Claude"
 @help Main
 @index Indice
 
 @node Main "Moonlight-Amiga - Tester's guide"
-@next Que
+@next Novedades
 
-Moonlight-Amiga 0.3.38 (beta)
+Moonlight-Amiga 0.4 (beta)
 =============================
 
 Moonlight client for the Amiga, compatible with Sunshine: it lets you
 use the desktop and play the games of a PC remotely from the Amiga, with
 low-latency picture and sound.
 
-Warning: it needs an Amiga with a PiStorm32 and a CM4 running Emu68 1.1
+Warning: it needs an Amiga with a PiStorm32 and a PI4/CM4 running Emu68 1.1
 beta.
 
 I have tested it on an A1200 with a PiStorm32 and a CM4 running Emu68 1.1
@@ -27,6 +27,7 @@ look at @{"Limits" link Limites} and @{"How to report a bug" link Informar}.
 Contents
 --------
 
+- @{"What is new in 0.4" link Novedades}
 - @{"What it does" link Que}
 - @{"Requirements" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -46,6 +47,7 @@ Contents
 @node Indice "Index"
 @toc Main
 
+- @{"What is new in 0.4" link Novedades}
 - @{"What it does" link Que}
 - @{"Requirements" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -62,9 +64,29 @@ Contents
 - @{"Credits and thanks" link Creditos}
 @endnode
 
-@node Que "What it does"
+@node Novedades "What is new in 0.4"
 @toc Main
 @prev Main
+@next Que
+
+What is new in 0.4
+==================
+
+- H.265 support. video.codec=auto picks H.265 if rpivid.codec is
+  installed and the server offers HEVC, otherwise H.264. h264 always
+  asks for H.264; h265 asks for H.265 and, if it cannot, uses H.264 and
+  says so on screen.
+- The statistics show the active codec.
+- MLStream.log is off by default. Set misc.log to events or all to write
+  it.
+- In a window, the bad-connection warning is only the red line over the
+  video, with no pop-up window.
+- "Find dependencies..." also looks for rpivid.codec.
+@endnode
+
+@node Que "What it does"
+@toc Main
+@prev Novedades
 @next Requisitos
 
 What it does
@@ -72,6 +94,7 @@ What it does
 
 - Pairs with the server and shows its applications.
 - Starts the session full screen or in a Workbench window.
+- H.264 and H.265 video.
 - Sound through Paula or AHI.
 - Keyboard and mouse.
 - ARexx port.
@@ -91,7 +114,7 @@ Requirements
 On the Amiga
 ------------
 
-- PiStorm32 with a CM4 running Emu68 1.1 beta.
+- PiStorm32 with a PI4/CM4 running Emu68 1.1 beta.
 - AmigaOS 3.x, Picasso96 and a 32-bit Workbench.
 - A TCP/IP stack with bsdsocket.library. Tested with Roadshow and Miami.
 - In the Pi's config.txt:
@@ -105,6 +128,7 @@ On the Amiga
 - Installed:
     videocodec.library 0.5 or later, with videocore.codec and
         vchiq.device (emu68-driver-stack)
+    rpivid.codec (emu68-driver-stack): only for H.265 (used by video.codec=auto or h265)
     Picasso96API.library
     AmiSSL v6 (6.1)
     opusfile.library 1.0
@@ -119,7 +143,7 @@ I have not tested minimum versions: I used the latest of everything.
 On the PC
 ---------
 
-- Sunshine (tested with 7.1.431).
+- Sunshine (tested with 7.1.431). For H.265, a server that offers HEVC.
 - Amiga and PC on the same network. Tested over a cable and over Wi-Fi.
 - Ports open in the firewall: TCP 47984, 47989, 47990 and 48010; UDP
   47998, 47999 and 48000. Check the documentation of your Sunshine
@@ -278,7 +302,11 @@ Video
     video.fps         frames per second, 60 by default (10 to 120)
     video.depth       bits per pixel of the screen, 16 or 32 (32)
     video.bitrate     in kbit/s; 0 = automatic (0). Otherwise 500 to 150000
-    video.codec       auto, h264 or h265 (auto). H.265 cannot be used yet
+    video.codec       auto, h264 or h265 (auto). auto picks H.265 if the
+                      server and rpivid.codec offer it, otherwise H.264;
+                      h265 always asks for it and, if it cannot be used,
+                      H.264 is used and you are told; h264 always asks for
+                      H.264
     video.windowed    video in a Workbench window (no)
     video.keepaspect  keep the picture's aspect ratio (yes)
     video.displayid   screen mode; -1 = the best fit (-1)
@@ -333,6 +361,8 @@ Misc
                       ends (no)
     misc.optimizegame let Sunshine tune the game for the stream (yes)
     misc.verbose      informative messages, 0 to 2 (0)
+    misc.log          MLStream.log: off, events (events and errors) or all
+                      (everything, with one line per second) (off)
     misc.showstats    statistics on the console during the stream (no)
     misc.overlay      statistics over the video at the start; during the
                       session it is toggled with Ctrl+Alt+Shift+S (no)
@@ -510,7 +540,6 @@ the dead zone of the sticks (8 percent by default).
 Limits
 ======
 
-- H.264 only. H.265 is prepared, but it cannot be used yet.
 - In a window at 1080p there can be tearing and more CPU use.
 - The keyboard is sent by position, with the PC's symbols.
 - To unpair, delete the client in Sunshine's web page.
@@ -537,8 +566,9 @@ The more data, the easier it is to find. Send:
 4. If there is a guru: the code, the task it names and, if you can, a
    photo.
 5. The stream log, MLStream.log, in the program's drawer (or in T: if it
-   could not be written there). It is written line by line, so it
-   survives the guru. Empty it before repeating the test.
+   could not be written there). It is off by default: turn it on first with
+   misc.log=all. It is written line by line, so it survives the guru.
+   Empty it before repeating the test.
 6. For video failures, the plugin log. Before starting, type
    "SetEnv MLPLUGDEBUG 1" in the Shell and send MLPlug.log, which also
    appears in the drawer. Afterwards, "Delete ENV:MLPLUGDEBUG".

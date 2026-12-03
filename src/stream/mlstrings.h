@@ -306,6 +306,10 @@
 #define MSG_SES_SIGERR 713
 #define MSG_UI_ABOUT_MENU 720
 #define MSG_VCW_HINT 721
+#define MSG_SES_NOHEVC_SRV 715
+#define MSG_SES_NOH265_PLUGIN 716
+#define MSG_SES_CODECMISMATCH 717
+#define MSG_DEP_N_RPIVID 722
 
 #endif /* MOONLIGHT_MLSTRINGS_H */
 
@@ -615,6 +619,10 @@ static const struct MLStrEntry MLStrTable[] = {
 	{ 713, "%s: el v\355deo ha fallado y quedan %ld se\361ales libres en la tarea principal (c\363digo del fallo %ld); el error -9 de la biblioteca de v\355deo suele indicar que no queda ninguna." },  /* MSG_SES_SIGERR */
 	{ 720, "Acerca de..." },  /* MSG_UI_ABOUT_MENU */
 	{ 721, " fps (clic: capturar el rat\363n; Ctrl+Alt+May\372s+R: soltarlo)" },  /* MSG_VCW_HINT */
+	{ 715, "%s: aviso: el servidor no ofrece H.265; se pide H.264" },  /* MSG_SES_NOHEVC_SRV */
+	{ 716, "%s: aviso: el plugin '%s' no decodifica H.265 a %ldx%ld (\277est\341 instalado rpivid.codec?); se pide H.264" },  /* MSG_SES_NOH265_PLUGIN */
+	{ 717, "%s: el servidor ha elegido %s y el decodificador estaba abierto para %s; prueba con video.codec=h264" },  /* MSG_SES_CODECMISMATCH */
+	{ 722, "sin \351l no hay H.265" },  /* MSG_DEP_N_RPIVID */
 };
 #define MLSTR_COUNT (sizeof(MLStrTable) / sizeof(MLStrTable[0]))
 #endif

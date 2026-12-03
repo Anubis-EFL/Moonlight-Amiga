@@ -4,7 +4,7 @@
 
 Moonlight client for the Amiga, compatible with Sunshine: it lets you use the desktop and play the games of a PC remotely from the Amiga, with low-latency picture and sound.
 
-**Warning:** it needs an Amiga with a PiStorm32 and a CM4 running Emu68 1.1 beta.
+**Warning:** it needs an Amiga with a PiStorm32 and a PI4/CM4 running Emu68 1.1 beta.
 
 I have tested it on an A1200 with a PiStorm32 and a CM4 running Emu68 1.1 beta, over a cable, against a PC with Sunshine. It should also work with GeForce Experience, but I have not tried it.
 
@@ -13,6 +13,8 @@ I have tested it on an A1200 with a PiStorm32 and a CM4 running Emu68 1.1 beta, 
 - Pairs with the server and shows its applications.
 - Starts the session full screen or in a Workbench window.
 - Sound through Paula or AHI.
+- H.264 and H.265 video: with `video.codec=auto` (the default) H.265 is chosen if the server and `rpivid.codec` offer it, otherwise H.264; `h264` and `h265` force one.
+- Debug log off by default, with three levels (`misc.log`).
 - Keyboard and mouse.
 - ARexx port.
 - MUI or ReAction interface, with locale support.
@@ -21,7 +23,7 @@ I have tested it on an A1200 with a PiStorm32 and a CM4 running Emu68 1.1 beta, 
 
 On the Amiga:
 
-- PiStorm32 with a CM4 running Emu68 1.1 beta.
+- PiStorm32 with a PI4/CM4 running Emu68 1.1 beta.
 - AmigaOS 3.x, Picasso96 and a 32-bit Workbench.
 - A TCP/IP stack with bsdsocket.library. Tested with Roadshow and Miami.
 - In the Pi's `config.txt`:
@@ -39,12 +41,13 @@ On the Amiga:
 - AHI: only for sound through AHI.
 - lowlevel.library: game pads on the Amiga ports.
 - Neptune: for USB devices (game pad, keyboard, mouse).
+- Optional, only for H.265: `rpivid.codec` (emu68-driver-stack).
 
 I have not tested minimum versions: I used the latest of everything.
 
 On the PC:
 
-- Sunshine (tested with 7.1.431).
+- Sunshine (tested with 7.1.431). For H.265, a server that offers HEVC.
 - Same network as the Amiga. Tested over a cable and over Wi-Fi.
 - Ports open in the firewall: TCP 47984, 47989, 47990 and 48010; UDP 47998, 47999 and 48000. To find the server by itself, mDNS (UDP 5353).
 
@@ -56,7 +59,6 @@ GIP plugin, the protocol of the Xbox One pads and compatibles, with the Neptune 
 
 ## Limits
 
-- H.264 only. H.265 is prepared but cannot be used yet.
 - In a window at 1080p there can be tearing and more CPU use.
 - The keyboard is sent by position, with the PC's symbols.
 - To unpair, delete the client in Sunshine's web page.
@@ -68,6 +70,15 @@ See [docs/en/BUILDING.md](docs/en/BUILDING.md). The technical documents are in E
 ## Source code and downloads
 
 Source code, issue tracker and releases (`.lha`): <https://github.com/anubis-efl/Moonlight-Amiga>
+
+## What's new in 0.4
+
+- H.265 support. `video.codec=auto` picks it if the server and `rpivid.codec` offer it; otherwise H.264.
+- Statistics show the active codec.
+- Log off by default: `misc.log` = `off`, `events` or `all`.
+- The bad-connection warning in a window no longer opens a pop-up window.
+
+Details in [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
