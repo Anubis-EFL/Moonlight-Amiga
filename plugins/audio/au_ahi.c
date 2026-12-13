@@ -36,6 +36,12 @@
  * concreto lo decide AHI por sus preferencias. Un valor fuera de 0 a 3 se
  * toma como 0.
  *
+ * MLAA_SwapChannels (API 1.32, audio.ahiswap): intercambia izquierda y derecha
+ * al copiar cada paquete al bloque (AHI_Write). Es un arreglo para equipos donde
+ * el controlador de Paula de AHI saca los canales al reves. Con
+ * AHIpaulaSwapChannels puesta en AHI y esta opcion a la vez se intercambia dos
+ * veces.
+ *
  * SIN PROBAR en el Amiga.
  */
 #include <exec/types.h>
@@ -98,6 +104,7 @@ struct AhiOut
 	ULONG Fill; /* muestras por canal ya en Cur */
 	LONG Last;  /* ultima peticion enviada, para encadenar; -1 si no hay */
 	ULONG Volume; /* formato fijo 16.16 de AHI: 0x10000 es el maximo */
+	BOOL Swap;    /* MLAA_SwapChannels: se intercambian izquierda y derecha al copiar el PCM al bloque */
 	struct MLAudioStats *St; /* contadores de diagnostico (los de MLAudio) */
 };
 
@@ -248,6 +255,7 @@ static LONG AHI_Open(struct MLAudio *a, const struct TagItem *tags)
 	o->Cur = -1;
 	o->Last = -1;
 	o->Volume = a->Volume * 0x10000UL / 100;
+	o->Swap = au_tag_data(tags, MLAA_SwapChannels, FALSE) ? TRUE : FALSE;
 	per = (CHUNK_FRAMES_TARGET + a->SamplesPerFrame / 2) / a->SamplesPerFrame;
 	o->ChunkFrames = (per ? per : 1) * a->SamplesPerFrame;
 	if (o->ChunkFrames > AU_MAX_FRAME)
@@ -343,7 +351,20 @@ static LONG AHI_Write(struct MLAudio *a, const WORD *pcm, ULONG frames)
 		n = o->ChunkFrames - o->Fill;
 		if (n > frames)
 			n = frames;
-		CopyMem((APTR)pcm, o->Buf[o->Cur] + o->Fill * 2, n * 4);
+		if (o->Swap)
+		{
+			/* AHIST_S16S: estereo de 16 bits, 2 WORD por muestra (ahi.doc del SDK de AHI): los dos WORD de cada muestra se copian cambiados de sitio */
+			WORD *dst = o->Buf[o->Cur] + o->Fill * 2;
+			ULONG k;
+
+			for (k = 0; k < n; k++)
+			{
+				dst[k * 2] = pcm[k * 2 + 1];
+				dst[k * 2 + 1] = pcm[k * 2];
+			}
+		}
+		else
+			CopyMem((APTR)pcm, o->Buf[o->Cur] + o->Fill * 2, n * 4);
 		o->Fill += n;
 		pcm += n * 2;
 		frames -= n;

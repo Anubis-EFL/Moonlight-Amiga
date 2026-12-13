@@ -107,6 +107,7 @@ static const struct MLPrefDesc table[] = {
 	{sizeof(struct MLPrefDesc), MLPID_ModuleAudio, MLPT_String, MLPG_Audio, "module.audio", 0, 0, 0, "paula", 31, 0, 0, sug_audio, MLPF_PluginList | MLPF_AllowOff, MLMK_Audio},
 	{sizeof(struct MLPrefDesc), MLPID_AudioChannels, MLPT_Choice, MLPG_Audio, "audio.channels", 0, 0, 2, 0, 0, choices_channels, COUNT_OF(choices_channels), 0},
 	{sizeof(struct MLPrefDesc), MLPID_AudioAHIMode, MLPT_Choice, MLPG_Audio, "audio.ahiunit", 0, 0, 0, 0, 0, choices_ahiunit, COUNT_OF(choices_ahiunit), 0},
+	{sizeof(struct MLPrefDesc), MLPID_AudioAHISwap, MLPT_Bool, MLPG_Audio, "audio.ahiswap", 0, 1, 0, 0, 0, 0, 0, 0},
 	{sizeof(struct MLPrefDesc), MLPID_AudioPlayOnHost, MLPT_Bool, MLPG_Audio, "audio.playonhost", 0, 1, 0, 0, 0, 0, 0, 0},
 	{sizeof(struct MLPrefDesc), MLPID_AudioVolume, MLPT_Number, MLPG_Audio, "audio.volume", 0, 100, 100, 0, 0, 0, 0, 0},
 	{sizeof(struct MLPrefDesc), MLPID_AudioOutputRate, MLPT_Number, MLPG_Audio, "audio.outputrate", 0, 48000, 0, 0, 0, 0, 0, 0},

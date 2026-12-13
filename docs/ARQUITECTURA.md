@@ -234,6 +234,10 @@ Leído ya `Limelight.h` de moonlight-common-c, queda así:
   (`decodeAndPlaySample`). El programa llama desde ahí a `MLA_Play()`; el
   plugin de audio se abre y se usa siempre desde ese mismo hilo o está
   preparado para ello.
+  *(Nota de la 0.4.1: lo hecho es otra cosa. La retrollamada copia el
+  paquete a una cola y lo toca la tarea del programa
+  `Moonlight audio`, que abre, usa y cierra el plugin;
+  hasta la 0.4 lo tocaba la tarea principal.)*
 - **La tarea principal** de `Moonlight` espera con `Wait()` las señales de
   los plugins de entrada, el aviso de fin de conexión y Ctrl-C, y envía la
   entrada con las funciones `LiSend...()`.

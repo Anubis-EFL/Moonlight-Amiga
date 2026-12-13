@@ -139,7 +139,7 @@ struct MLVideoStats
 #define MLVA_Fps (MLVA_Base + 4)        /* fotogramas por segundo pedidos al servidor [60] */
 #define MLVA_DisplayID (MLVA_Base + 5)  /* ModeID de la pantalla a abrir [INVALID_ID: el modo que mejor encaje] */
 #define MLVA_Windowed (MLVA_Base + 6)   /* BOOL: en una ventana de una pantalla publica [FALSE: pantalla propia] */
-#define MLVA_PubScreen (MLVA_Base + 7)  /* STRPTR: nombre de la pantalla publica, con MLVA_Windowed [la de omision] */
+#define MLVA_PubScreen (MLVA_Base + 7)  /* STRPTR: nombre de la pantalla publica, con MLVA_Windowed [la de omision]. Desde 1.34 tambien con SetAttrs: pasa la ventana a esa pantalla sin parar la sesion (si el interior queda igual; si no, la ventana no se mueve y SetAttrs devuelve un error) */
 #define MLVA_KeepAspect (MLVA_Base + 8) /* BOOL: conservar la proporcion al escalar [TRUE] */
 #define MLVA_Depth (MLVA_Base + 9)      /* ULONG: bits por pixel de la pantalla, 16 o 32 [16] (desde 1.6); otro valor: MLERR_BADPARAM; un plugin 1.5 la ignora */
 #define MLVA_LowLatency (MLVA_Base + 10) /* BOOL: el flujo no lleva B-frames; el plugin reduce al minimo la cola del decodificador [FALSE] (desde 1.9); un plugin anterior la ignora */

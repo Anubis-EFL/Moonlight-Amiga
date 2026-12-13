@@ -157,7 +157,7 @@ With `Limelight.h` of moonlight-common-c already read, it comes out like this:
 
 - **The core creates its own threads** to receive video, audio and control. On the Amiga they will be DOS processes created by its platform layer.
 - **Video is collected, not received by callback.** The core has a mode designed for this (`CAPABILITY_PULL_RENDERER`): instead of calling the client from its thread with each frame, it leaves it in a queue and the client asks for it with `LiWaitForNextVideoFrame()` or `LiPollNextVideoFrame()` and returns it with `LiCompleteVideoFrame()`. That way **a single process of the program** takes the frame out of the queue and calls `MLV_Submit()`, which is just what the rules ask: `videocodec.library` wants a session to be always run by the same task, and opened by a Process.
-- **Audio does arrive by callback** from the core's audio thread (`decodeAndPlaySample`). The program calls `MLA_Play()` from there; the audio plugin is opened and used always from that same thread or is prepared for it.
+- **Audio does arrive by callback** from the core's audio thread (`decodeAndPlaySample`). The callback copies the packet into a queue, and the program's `Moonlight audio` task opens, uses and closes the audio plugin (up to 0.4 the main task did it).
 - **The main task** of `Moonlight` waits with `Wait()` for the signals of the input plugins, the end-of-connection notice and Ctrl-C, and sends the input with the `LiSend...()` functions.
 - **The video plugin** also creates a process, one priority below, that flips the page, because `ScrollVPort()` blocks for 19 ms.
 - **The interface plugin** runs in the main task, inside the call that opens it, and only outside a stream.

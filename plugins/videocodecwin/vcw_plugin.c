@@ -77,6 +77,8 @@ struct MLVideo
 	struct MLOverlay Ov;       /* 0.1.227 (API 1.23, MLVA_OverlayText): el overlay de estadisticas, pintado tras copiar cada imagen */
 	struct MLOverlay Wn;       /* 0.3.1 (API 1.29, MLVA_WarnText): el aviso de mala conexion, una linea roja abajo a la izquierda, pintada tras copiar cada imagen */
 	struct MLStatusBox Status; /* 0.1.226 (API 1.22, MLVA_StatusText): cuadro de estado en el centro de la ventana hasta la primera imagen */
+	char OvLast[OV_TEXT];      /* 0.4.8 (API 1.34): el ultimo MLVA_OverlayText, para volver a ponerlo si la ventana pasa a otra pantalla */
+	char WnLast[OV_TEXT];      /* 0.4.8: lo mismo con MLVA_WarnText */
 	ULONG DestX, DestY;     /* donde va la imagen dentro de la ventana (centrada) */
 	struct VCFrame *Ready;  /* la imagen que espera ese pulso */
 
@@ -459,6 +461,77 @@ static void window_close(struct MLVideo *v)
 		CloseWindow(v->Window);
 		v->Window = 0;
 	}
+}
+
+/* 0.4.8: copia un texto del overlay (NULL = vacio), recortado a OV_TEXT. */
+static void text_keep(char *dst, const char *src)
+{
+	ULONG i = 0;
+
+	if (src)
+		for (; i + 1 < OV_TEXT && src[i]; i++)
+			dst[i] = src[i];
+	dst[i] = 0;
+}
+
+/*
+ * 0.4.8 (API 1.34, MLVA_PubScreen en MLV_SetAttrsTagList): pasa la ventana a otra pantalla publica SIN tocar la sesion del decodificador: la sesion produce
+ * fotogramas en su memoria y present() solo los copia a v->Window. Intuition no tiene ninguna llamada para mover una ventana a otra pantalla
+ * (intuition.doc): se abre una ventana nueva en la pantalla pedida y despues se cierra la vieja. El nucleo cierra ANTES el plugin de entrada (input_plugin.h:
+ * MLIA_Window) y lo vuelve a abrir despues con MLVA_Window. La imagen que el ISP produce es la de la sesion (OutW x OutH, fijada al abrirla): si la ventana
+ * nueva da otro tamano (pantalla mas pequena: WA_AutoAdjust la encoge) NO se mueve, la ventana vieja sigue como estaba y se devuelve un error. Lo mismo si la
+ * pantalla no existe o esta en modo privado (LockPubScreen falla): window_open la sustituiria por la de omision y eso no es lo que se pidio. Las plumas
+ * del overlay se sueltan en el ColorMap de la pantalla vieja ANTES de cerrar su ventana y se vuelven a pedir en la nueva. Desde la tarea que abrio el flujo.
+ */
+static LONG window_move(struct MLVideo *v, const char *pubscreen)
+{
+	struct Window *oldw = v->Window;
+	struct Screen *scr;
+	ULONG inW = v->InnerW, inH = v->InnerH, outW = v->OutW, outH = v->OutH;
+	BOOL scaled = v->Scaled, same;
+	LONG err;
+
+	if (!oldw || !pubscreen || !pubscreen[0])
+		return MLERR_BADPARAM;
+	scr = LockPubScreen((CONST_STRPTR)pubscreen);
+	if (!scr)
+		return MLERR_NODEVICE;
+	same = (scr == oldw->WScreen) ? TRUE : FALSE;
+	UnlockPubScreen((CONST_STRPTR)pubscreen, scr);
+	if (same)
+		return ML_OK;                                /* ya esta en esa pantalla */
+	v->Window = 0;
+	err = window_open(v, pubscreen);
+	if (err == ML_OK && (v->OutW != outW || v->OutH != outH))
+		err = MLERR_BADPARAM;
+	if (err != ML_OK)
+	{
+		window_close(v);                             /* la nueva, si llego a abrirse */
+		v->Window = oldw;
+		v->InnerW = inW;
+		v->InnerH = inH;
+		v->OutW = outW;
+		v->OutH = outH;
+		v->Scaled = scaled;
+		return err;
+	}
+	vc_overlay_free(&v->Ov);                         /* plumas y tipo de letra, con la pantalla vieja todavia abierta */
+	vc_overlay_free(&v->Wn);
+	CloseWindow(oldw);
+	v->Framed = FALSE;                               /* la siguiente imagen vuelve a centrarse y a pintar los margenes (first_frame) */
+	{
+		struct RastPort *rp = v->Window->RPort;
+		struct ColorMap *cm = v->Window->WScreen->ViewPort.ColorMap;
+
+		if (v->OvLast[0])
+			vc_overlay_set(&v->Ov, rp, cm, (LONG)v->InnerW, v->OvLast);
+		if (v->WnLast[0])
+		{
+			v->Wn.Warn = TRUE;
+			vc_overlay_set(&v->Wn, rp, cm, (LONG)v->InnerW, v->WnLast);
+		}
+	}
+	return ML_OK;
 }
 
 /* ---- Presentar ----------------------------------------------------------------------------- */
@@ -897,8 +970,17 @@ static LONG VID_GetAttr(ML_REG(a0) struct MLVideo *v, ML_REG(d0) ULONG attr, ML_
 
 static LONG VID_SetAttrsTagList(ML_REG(a0) struct MLVideo *v, ML_REG(a1) struct TagItem *tags)
 {
+	LONG rc = ML_OK;
+
 	if (!v)
 		return MLERR_BADPARAM;
+	{
+		/* 0.4.8 (API 1.34): MLVA_PubScreen tambien aqui: pasa la ventana a esa pantalla publica (window_move); si no se puede, la ventana no se mueve y se devuelve el error */
+		const char *ps = (const char *)tag_data(tags, MLVA_PubScreen, 0);
+
+		if (ps && ps[0])
+			rc = window_move(v, ps);
+	}
 	/* 0.1.226 (API 1.22): MLVA_StatusText, el cuadro de estado. Hasta la primera imagen (v->Framed) el interior de la ventana no lo escribe nadie mas */
 	{
 		/* 0.1.243 (API 1.24): los textos mas largos del cuadro de estado, para fijar su tamano; antes del primer MLVA_StatusText */
@@ -919,7 +1001,10 @@ static LONG VID_SetAttrsTagList(ML_REG(a0) struct MLVideo *v, ML_REG(a1) struct 
 		ULONG ot = tag_data(tags, MLVA_OverlayText, 0xFFFFFFFFUL);
 
 		if (ot != 0xFFFFFFFFUL && v->Window)
+		{
 			vc_overlay_set(&v->Ov, v->Window->RPort, v->Window->WScreen->ViewPort.ColorMap, (LONG)v->InnerW, (const char *)ot);
+			text_keep(v->OvLast, (const char *)ot);   /* 0.4.8 */
+		}
 	}
 	{
 		/* 0.3.1 (API 1.29): MLVA_WarnText; presente y vacio (o NULL) lo quita; ausente no cambia nada */
@@ -929,6 +1014,7 @@ static LONG VID_SetAttrsTagList(ML_REG(a0) struct MLVideo *v, ML_REG(a1) struct 
 		{
 			v->Wn.Warn = TRUE;                       /* antes del primer vc_overlay_set: elige la pluma */
 			vc_overlay_set(&v->Wn, v->Window->RPort, v->Window->WScreen->ViewPort.ColorMap, (LONG)v->InnerW, (const char *)wt);
+			text_keep(v->WnLast, (const char *)wt);   /* 0.4.8 */
 		}
 	}
 	/* MLVA_Pacing = FALSE apaga la cola en marcha (si el pulso no llega): lo que esperaba se copia ya */
@@ -943,7 +1029,7 @@ static LONG VID_SetAttrsTagList(ML_REG(a0) struct MLVideo *v, ML_REG(a1) struct 
 			present(v, f);
 		}
 	}
-	return ML_OK;
+	return rc;
 }
 
 /* ---- Funciones de la clase --------------------------------------------------------------------- */

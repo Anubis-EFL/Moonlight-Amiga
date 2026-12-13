@@ -493,6 +493,26 @@ static LONG info_notice(const char *text)
 	return MLGui_MainStatusTagList(Plug.Base, Gui, NULL, tags);
 }
 
+#define SCREENNAME_API_MINOR 33 /* MLGA_ScreenName existe desde la API 1.33 */
+
+/* 0.4.7: ver gui_main.h. Pregunta a la ventana principal abierta en que pantalla esta (cada vez: puede haber cambiado de pantalla desde la ultima). */
+int GUIM_ScreenName(char *buf, unsigned long size)
+{
+	struct TagItem tags[2];
+
+	if (size == 0)
+		return 0;
+	buf[0] = 0;
+	if (!Gui || size < MLG_SCREENNAME || Plug.Info.ApiMinor < SCREENNAME_API_MINOR)
+		return 0;
+	tags[0].ti_Tag = MLGA_ScreenName;
+	tags[0].ti_Data = (ULONG)buf;
+	tags[1].ti_Tag = TAG_DONE;
+	tags[1].ti_Data = 0;
+	MLGui_MainStatusTagList(Plug.Base, Gui, NULL, tags);
+	return buf[0] != 0;
+}
+
 /* Es el gancho ML_StreamParams.Notice: la sesion lo llama desde esta misma tarea, con la ventana en modo sesion (declarado en gui_main.h).
  * En modo sesion esa llamada al plugin atiende tambien la ventana: si el usuario pulso Desconectar justo entonces, no se pierde. */
 void GUIM_SessionNotice(const char *text, void *user)
@@ -1043,6 +1063,15 @@ static int session_poll(unsigned long got, unsigned long *mask, void *user)
 	tags[3].ti_Tag = TAG_DONE;
 	tags[3].ti_Data = 0;
 	rc = MLGui_MainStatusTagList(Plug.Base, Gui, NULL, tags);
+	if (rc == MLGX_ScreenChanged)
+	{
+		/* 0.4.8 (API 1.34): la ventana principal se (re)abrio; si ahora esta en otra pantalla, la ventana de video la sigue (iconizar y volver a abrir en la misma no cambia nada) */
+		char screen[MLG_SCREENNAME];
+
+		if (GUIM_ScreenName(screen, sizeof(screen)))
+			ML_StreamFollowScreen(screen);
+		rc = ML_OK;
+	}
 	if (PendingStop != 0)
 	{
 		rc = PendingStop;                            /* 0.3.1: el Desconectar que se leyo dentro de GUIM_SessionNotice */
@@ -1081,6 +1110,29 @@ static void session_end(void)
 }
 
 /*
+ * 0.4.11: la pregunta de cerrar la aplicacion en ejecucion, la misma para Iniciar con otra en marcha (confirm_replace_running) y para el boton
+ * Cerrar aplicacion, como Moonlight-Qt (AppView.qml: doQuitGame() y el lanzamiento de otra aplicacion abren el mismo quitAppDialog). Texto
+ * MSG_GUI_CONFIRM_CLOSE con Si y No (MLGM_Ask, API 1.21). TRUE = Si; FALSE = No (deja el aviso de cancelado en Status).
+ */
+static BOOL ask_close_running(void)
+{
+	struct TagItem tags[3];
+
+	tags[0].ti_Tag = MLGA_MessageKind;
+	tags[0].ti_Data = MLGM_Ask;
+	tags[1].ti_Tag = MLGA_Title;
+	tags[1].ti_Data = (ULONG)GUI_TITLE;
+	tags[2].ti_Tag = TAG_DONE;
+	tags[2].ti_Data = 0;
+	if (MLGui_MessageTagList(Plug.Base, Gui, (CONST_STRPTR)MLLoc_Str(MSG_GUI_CONFIRM_CLOSE), tags) != 1)
+	{
+		copy_text(Status, sizeof(Status), MLLoc_Str(MSG_GUI_CANCELLED));
+		return FALSE;
+	}
+	return TRUE;
+}
+
+/*
  * Antes de Iniciar (0.1.220): si en el servidor esta en marcha OTRA aplicacion distinta de la elegida, el servidor reanudaria la
  * que corre (/resume), asi que se pregunta como Moonlight-Qt (AppView.qml, quitAppDialog): "Estas seguro de cerrar la aplicacion en ejecucion?
  * Todo dato sin salvar se perdera." (el texto del usuario) con Si y No, que muestra el plugin (MLGM_Ask). Si: se cierra la que corre (ML_ActionQuit) y
@@ -1090,8 +1142,6 @@ static void session_end(void)
 static BOOL confirm_replace_running(const struct MLPrefs *prefs, LONG *rc)
 {
 	ULONG sel = Main.ServerSel, game;
-	const char *text = MLLoc_Str(MSG_GUI_CONFIRM_CLOSE);
-	struct TagItem tags[3];
 
 	*rc = 0;
 	if (Plug.Info.ApiMinor < ASK_API_MINOR || Main.ServerCount == 0 || sel >= Main.ServerCount || Main.AppCount == 0 ||
@@ -1100,17 +1150,8 @@ static BOOL confirm_replace_running(const struct MLPrefs *prefs, LONG *rc)
 	game = Main.ServerGame[sel];
 	if (game == 0 || game == (ULONG)AppBuf[Main.AppSel].id)
 		return TRUE; /* nada en marcha, o la elegida es la que corre: se reanuda sin preguntar */
-	tags[0].ti_Tag = MLGA_MessageKind;
-	tags[0].ti_Data = MLGM_Ask;
-	tags[1].ti_Tag = MLGA_Title;
-	tags[1].ti_Data = (ULONG)GUI_TITLE;
-	tags[2].ti_Tag = TAG_DONE;
-	tags[2].ti_Data = 0;
-	if (MLGui_MessageTagList(Plug.Base, Gui, (CONST_STRPTR)text, tags) != 1)
-	{
-		copy_text(Status, sizeof(Status), MLLoc_Str(MSG_GUI_CANCELLED));
+	if (!ask_close_running())
 		return FALSE;
-	}
 	put_status((CONST_STRPTR)MLLoc_Str(MSG_GUI_CLOSING_APP), 2);
 	*rc = do_close_app(prefs);
 	if (*rc != 0)
@@ -1855,8 +1896,12 @@ static LONG gui_run(struct MLPrefs *prefs, CONST_STRPTR gui_name, const struct G
 		case MLGX_CloseApp:
 			if (apply_server(prefs))
 			{
-				r = do_close_app(prefs);
-				reprobe_selected(prefs);
+				/* 0.4.11: se pregunta antes de cerrar, como Moonlight-Qt; con un plugin sin MLGM_Ask (API < 1.21) se cierra directo, como antes */
+				if (Plug.Info.ApiMinor < ASK_API_MINOR || ask_close_running())
+				{
+					r = do_close_app(prefs);
+					reprobe_selected(prefs);
+				}
 			}
 			else
 				r = RETURN_ERROR;

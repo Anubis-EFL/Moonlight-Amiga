@@ -157,6 +157,7 @@ struct MLPrefSet
 #define MLPID_AudioVolume 23      /* [numero 100] 0 a 100 */
 #define MLPID_AudioOutputRate 24  /* [numero 0] frecuencia de salida en Hz; 0 = la mejor que de la salida elegida */
 #define MLPID_AudioHighQuality 25 /* [bool 0] audio nativo: 14 bits uniendo canales en lugar de 8 bits */
+#define MLPID_AudioAHISwap 26     /* [bool 0] solo AHI (0.4.2, audio.ahiswap): intercambia el canal izquierdo y el derecho */
 
 /* Grupo MLPG_Input */
 #define MLPID_InputViewOnly 30  /* [bool 0] no enviar teclado, raton ni mandos */

@@ -2,12 +2,12 @@ Short:        Moonlight game streaming client (beta)
 Uploader:     god@inpu.es (Anubis)
 Author:       Anubis (direccion y pruebas), Claude (codigo)
 Type:         comm/net
-Version:      0.4
+Version:      0.5
 Architecture: m68k-amigaos >= 3.0.0
 Requires:     PiStorm32+PI4/CM4 con Emu68 1.1 beta, Picasso96, MUI 3.8 o ReAction, AmiSSL 6, videocodec.library, opusfile.library, TCP/IP stack
 Distribution: Aminet
 
-Moonlight-Amiga 0.4 (03.12.2026)
+Moonlight-Amiga 0.5 (13.12.2026)
 
 Cliente de Moonlight para Amiga, compatible con Sunshine: permite usar el
 escritorio y jugar a los juegos de un PC en remoto desde el Amiga, con
@@ -33,6 +33,15 @@ Qué hace
   - Teclado y ratón.
   - Puerto ARexx.
   - Interfaz en MUI o ReAction, con soporte de locales.
+
+Novedades de la 0.5
+
+  - El audio y el vídeo van en su propia tarea en vez de la principal.
+  - Nueva opción (audio.ahiswap) para intercambiar los canales izquierdo y
+    derecho en AHI.
+  - Con la interfaz MUI, el vídeo en ventana sigue a la ventana principal si
+    esta cambia de pantalla, sin parar la decodificación.
+  - Cambios cosméticos menores.
 
 Novedades de la 0.4
 

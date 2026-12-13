@@ -1,5 +1,5 @@
 @database Moonlight_it.guide
-@$VER: Moonlight_it.guide 0.4 (03.12.2026)
+@$VER: Moonlight_it.guide 0.5 (13.12.2026)
 @author "Direzione e collaudo: Anubis. Codice: Claude"
 @help Main
 @index Indice
@@ -7,7 +7,7 @@
 @node Main "Moonlight-Amiga - Guida per i collaudatori"
 @next Novedades
 
-Moonlight-Amiga 0.4 (beta)
+Moonlight-Amiga 0.5 (beta)
 =============================
 
 Client Moonlight per Amiga, compatibile con Sunshine: permette di usare
@@ -27,7 +27,7 @@ un'occhiata a @{"Limiti" link Limites} e a
 Contenuto
 ---------
 
-- @{"Novità della 0.4" link Novedades}
+- @{"Novità" link Novedades}
 - @{"Cosa fa" link Que}
 - @{"Requisiti" link Requisitos}
 - @{"Installazione" link Instalacion}
@@ -37,6 +37,7 @@ Contenuto
 - @{"Video in finestra" link Ventana}
 - @{"Tastiera e mouse" link Entrada}
 - @{"Gamepad" link Mandos}
+- @{"Problemi noti" link Problemas}
 - @{"Limiti" link Limites}
 - @{"Come segnalare un errore" link Informar}
 - @{"Porta ARexx" link Arexx}
@@ -47,7 +48,7 @@ Contenuto
 @node Indice "Indice analitico"
 @toc Main
 
-- @{"Novità della 0.4" link Novedades}
+- @{"Novità" link Novedades}
 - @{"Cosa fa" link Que}
 - @{"Requisiti" link Requisitos}
 - @{"Installazione" link Instalacion}
@@ -64,10 +65,21 @@ Contenuto
 - @{"Crediti e ringraziamenti" link Creditos}
 @endnode
 
-@node Novedades "Novità della 0.4"
+@node Novedades "Novità"
 @toc Main
 @prev Main
 @next Que
+
+Novità della 0.5
+================
+
+- L'audio e il video girano in un task proprio invece che in quello
+  principale.
+- Nuova opzione (audio.ahiswap) per scambiare i canali sinistro e destro
+  in AHI.
+- Con l'interfaccia MUI, il video in finestra segue la finestra
+  principale se questa cambia schermo, senza fermare la decodifica.
+- Modifiche cosmetiche minori.
 
 Novità della 0.4
 ================
@@ -235,6 +247,9 @@ nessuno.
 Per annullare l'abbinamento, elimina il client nella pagina web di
 Sunshine. Sunshine 7.1.431 ignora il comando di annullamento che Moonlight
 invia.
+
+Se l'abbinamento riesce ma le applicazioni non compaiono, vedi
+@{"Problemi noti" link Problemas}.
 @endnode
 
 @node Uso "Uso quotidiano"
@@ -325,6 +340,7 @@ Audio
     audio.outputrate  frequenza di uscita in Hz; 0 = la migliore che ha
                       l'uscita (0). Altrimenti da 8000 a 48000
     audio.ahiunit     unità AHI, da 0 a 3 (0); solo AHI
+    audio.ahiswap     scambia sinistra e destra; solo AHI (no)
     audio.highquality solo audio Paula: 14 bit invece di 8 (no)
     audio.playonhost  anche il PC riproduce l'audio (no)
 
@@ -519,7 +535,7 @@ nemmeno. Per le statistiche nella console usa misc.showstats.
 @node Mandos "Gamepad"
 @toc Main
 @prev Entrada
-@next Limites
+@next Problemas
 
 Gamepad
 =======
@@ -537,9 +553,38 @@ quale si usa (con auto, tutti) e input.paddead è la zona morta delle leve
 (8 per cento di default).
 @endnode
 
-@node Limites "Limiti"
+@node Problemas "Problemi noti"
 @toc Main
 @prev Mandos
+@next Limites
+
+Problemi noti
+=============
+
+L'abbinamento riesce, ma le applicazioni non compaiono
+
+La pagina web di Sunshine dice che l'abbinamento è riuscito, ma
+Moonlight non ha accesso al server. Nel registro di Sunshine compare:
+
+    SSL Verification error :: Client certificate identity is not enabled
+
+È un errore noto di Sunshine (SunshineStream/Sunshine #5696, corretto
+nel suo codice a settembre 2026), non di Moonlight. Ogni volta che si
+abbina lo stesso client, Sunshine salva un'altra voce con lo stesso
+certificato e rifiuta il certificato se ce n'è più di una.
+
+1. Nella pagina web di Sunshine vai a Troubleshooting, Unpair Clients e
+   premi Unpair All. Elimina tutti i client abbinati, non solo quello
+   dell'Amiga.
+2. Abbina una sola volta.
+
+Se continua a non funzionare, aggiorna Sunshine. A un utente si è
+risolto tornando alla 2026.516.143833.
+@endnode
+
+@node Limites "Limiti"
+@toc Main
+@prev Problemas
 @next Informar
 
 Limiti

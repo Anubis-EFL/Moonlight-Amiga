@@ -80,6 +80,7 @@ struct MLGui; /* un sabor abierto; su contenido es cosa del plugin */
 #define MLGX_Cancel 15  /* se pulso Cancelar (o se cerro) en la ventana de MLGA_Notice: lo devuelve MLG_MainStatusTagList() (desde 1.27) */
 #define MLGX_Pending 17 /* MLG_MainStatusTagList(): llego un clic durante la pasada; se guardo y lo atiende MLG_MainRunTagList() al volver (0.3.26) */
 #define MLGX_Signal 14  /* salto una senal de MLGA_ExtraSigMask: el programa la atiende y vuelve a llamar (desde 1.25) */
+#define MLGX_ScreenChanged 18 /* MLG_MainStatusTagList() en modo sesion, una vez: la ventana principal se (re)abrio y puede estar en otra pantalla; el programa lo comprueba con MLGA_ScreenName (desde 1.34, 0.4.8) */
 #define MLGX_Art 9      /* Renovar caratulas: el programa vuelve a descargar las miniaturas del servidor (desde 1.16) */
 
 /* Estado de las claves del emparejamiento (MLGuiMain.Paired). */
@@ -262,6 +263,16 @@ struct MLGuiDeps
  */
 #define MLGA_Refresh (MLGA_Base + 15) /* struct MLGuiMain *: pone la ventana principal al dia con estos datos sin salir de MLG_MainStatusTagList (el programa lo usa al empezar la sesion para marcar la aplicacion en marcha; 0.3.27). Un plugin antiguo lo ignora. */
 #define MLGA_NoticeButton (MLGA_Base + 14)
+/*
+ * Desde 1.33 (0.4.7), para MLG_MainStatusTagList(): UBYTE *, un buffer de MLG_SCREENNAME bytes donde el plugin escribe el nombre de la
+ * pantalla publica en la que esta ahora la ventana principal, o "" si la ventana no esta abierta o su pantalla no esta en la lista de
+ * pantallas publicas. El programa lo pide cuando va a abrir otra ventana (el editor de preferencias, el video en ventana) para que salga
+ * en la misma pantalla que la principal, y la pasa como MLGA_PubScreen / MLVA_PubScreen. Un plugin anterior ignora la etiqueta: el
+ * programa comprueba ApiMinor >= 33 y pone "" en el buffer antes de la llamada. Si es la unica etiqueta (sin texto ni otras), la llamada
+ * solo escribe el nombre y vuelve con ML_OK, sin atender a la ventana (para no tragarse un clic pendiente).
+ */
+#define MLGA_ScreenName (MLGA_Base + 16)
+#define MLG_SCREENNAME 140 /* MAXPUBSCREENNAME (139, intuition/screens.h) + 1 */
 #define MLGA_ErrorPtr MLPA_ErrorPtr /* LONG *: recibe el MLERR_* si MLG_OpenTagList() falla (etiqueta comun) */
 
 #endif /* MOONLIGHT_GUI_PLUGIN_H */

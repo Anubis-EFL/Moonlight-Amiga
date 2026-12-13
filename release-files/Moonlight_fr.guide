@@ -1,5 +1,5 @@
 @database Moonlight_fr.guide
-@$VER: Moonlight_fr.guide 0.4 (03.12.2026)
+@$VER: Moonlight_fr.guide 0.5 (13.12.2026)
 @author "Direction et tests : Anubis. Code : Claude"
 @help Main
 @index Indice
@@ -7,7 +7,7 @@
 @node Main "Moonlight-Amiga - Guide du testeur"
 @next Novedades
 
-Moonlight-Amiga 0.4 (bêta)
+Moonlight-Amiga 0.5 (bêta)
 =============================
 
 Client Moonlight pour Amiga, compatible avec Sunshine : il permet
@@ -27,7 +27,7 @@ C'est une bêta : elle a des bogues et aucune garantie. Avant tout, lis
 Contenu
 -------
 
-- @{"Nouveautés de la 0.4" link Novedades}
+- @{"Nouveautés" link Novedades}
 - @{"Ce qu'il fait" link Que}
 - @{"Prérequis" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -37,6 +37,7 @@ Contenu
 - @{"Vidéo en fenêtre" link Ventana}
 - @{"Clavier et souris" link Entrada}
 - @{"Manettes" link Mandos}
+- @{"Problèmes connus" link Problemas}
 - @{"Limites" link Limites}
 - @{"Signaler un bogue" link Informar}
 - @{"Port ARexx" link Arexx}
@@ -47,7 +48,7 @@ Contenu
 @node Indice "Index"
 @toc Main
 
-- @{"Nouveautés de la 0.4" link Novedades}
+- @{"Nouveautés" link Novedades}
 - @{"Ce qu'il fait" link Que}
 - @{"Prérequis" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -64,10 +65,21 @@ Contenu
 - @{"Crédits et remerciements" link Creditos}
 @endnode
 
-@node Novedades "Nouveautés de la 0.4"
+@node Novedades "Nouveautés"
 @toc Main
 @prev Main
 @next Que
+
+Nouveautés de la 0.5
+====================
+
+- L'audio et la vidéo tournent dans leur propre tâche au lieu de la
+  tâche principale.
+- Nouvelle option (audio.ahiswap) pour échanger les canaux gauche et
+  droit dans AHI.
+- Avec l'interface MUI, la vidéo en fenêtre suit la fenêtre principale
+  si celle-ci change d'écran, sans arrêter le décodage.
+- Changements cosmétiques mineurs.
 
 Nouveautés de la 0.4
 ====================
@@ -236,6 +248,9 @@ donnez à personne.
 
 Pour désappairer, supprimez le client dans la page web de Sunshine.
 Sunshine 7.1.431 ignore la commande de désappairage que Moonlight envoie.
+
+Si l'appairage réussit mais que les applications n'apparaissent pas,
+voir @{"Problèmes connus" link Problemas}.
 @endnode
 
 @node Uso "Utilisation courante"
@@ -325,6 +340,7 @@ Audio
     audio.outputrate  fréquence de sortie en Hz ; 0 = la meilleure que la
                       sortie possède (0). Sinon 8000 à 48000
     audio.ahiunit     unité AHI, 0 à 3 (0) ; AHI seulement
+    audio.ahiswap     échange gauche et droite ; AHI seulement (non)
     audio.highquality son Paula seulement : 14 bits au lieu de 8 (non)
     audio.playonhost  le PC joue aussi le son (non)
 
@@ -524,7 +540,7 @@ dans la console, utilisez misc.showstats.
 @node Mandos "Manettes"
 @toc Main
 @prev Entrada
-@next Limites
+@next Problemas
 
 Manettes
 ========
@@ -542,9 +558,38 @@ choisit laquelle est utilisée (avec auto, toutes) et input.paddead est la
 zone morte des sticks (8 pour cent par défaut).
 @endnode
 
-@node Limites "Limites"
+@node Problemas "Problèmes connus"
 @toc Main
 @prev Mandos
+@next Limites
+
+Problèmes connus
+================
+
+L'appairage réussit, mais les applications n'apparaissent pas
+
+La page web de Sunshine indique que l'appairage s'est bien passé, mais
+Moonlight n'a pas accès au serveur. Le journal de Sunshine affiche :
+
+    SSL Verification error :: Client certificate identity is not enabled
+
+C'est un bogue connu de Sunshine (SunshineStream/Sunshine #5696, corrigé
+dans son code en septembre 2026), pas de Moonlight. Chaque fois que le
+même client est appairé, Sunshine enregistre une autre entrée avec le
+même certificat et rejette le certificat s'il y en a plusieurs.
+
+1. Dans la page web de Sunshine, allez dans Troubleshooting, Unpair
+   Clients et appuyez sur Unpair All. Cela supprime tous les clients
+   appairés, pas seulement celui de l'Amiga.
+2. Appairez une seule fois.
+
+Si cela ne change rien, mettez Sunshine à jour. Pour un utilisateur, le
+problème a disparu en revenant à la 2026.516.143833.
+@endnode
+
+@node Limites "Limites"
+@toc Main
+@prev Problemas
 @next Informar
 
 Limites

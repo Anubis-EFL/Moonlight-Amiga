@@ -350,6 +350,7 @@ static LONG run_stream(const struct MLPrefs *prefs, const LONG *args, LONG rc, i
 	LONG codec = MLP_GetNumber(prefs, MLPID_VideoCodec);
 	LONG remote = MLP_GetNumber(prefs, MLPID_NetRemote);
 	LONG result;
+	char screen[MLG_SCREENNAME]; /* 0.4.7: la pantalla de la ventana principal, para el video en ventana */
 
 	if (!host || !*host)
 	{
@@ -373,6 +374,8 @@ static LONG run_stream(const struct MLPrefs *prefs, const LONG *args, LONG rc, i
 	sp.Plugin = (const char *)MLP_GetString(prefs, MLPID_ModuleVideo);
 	sp.NoVideo = 0;
 	sp.Windowed = MLP_GetNumber(prefs, MLPID_VideoWindowed) ? 1 : 0;
+	/* 0.4.7: con la ventana principal abierta (poll), el video en ventana sale en la pantalla en que esta ahora, no en la de omision */
+	sp.PubScreen = (sp.Windowed && poll != NULL && GUIM_ScreenName(screen, sizeof(screen))) ? screen : NULL;
 	/* 0.1.179: en ventana el plugin es videocodecwin (videocodec.mlplug solo abre pantalla propia); con module.video explicito se respeta */
 	if (sp.Windowed && (sp.Plugin == NULL || sp.Plugin[0] == 0 || same_word(sp.Plugin, "auto")))
 		sp.Plugin = "videocodecwin";
@@ -392,6 +395,7 @@ static LONG run_stream(const struct MLPrefs *prefs, const LONG *args, LONG rc, i
 	}
 	sp.Volume = (int)MLP_GetNumber(prefs, MLPID_AudioVolume);
 	sp.AhiUnit = (int)MLP_GetNumber(prefs, MLPID_AudioAHIMode);
+	sp.AhiSwap = MLP_GetNumber(prefs, MLPID_AudioAHISwap) ? 1 : 0;
 	sp.OutputRate = (int)MLP_GetNumber(prefs, MLPID_AudioOutputRate);
 	sp.HighQuality = MLP_GetNumber(prefs, MLPID_AudioHighQuality) ? 1 : 0;
 	sp.PlayOnHost = MLP_GetNumber(prefs, MLPID_AudioPlayOnHost) ? 1 : 0;

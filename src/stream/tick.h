@@ -41,4 +41,26 @@ void ML_TickAck(void);
 /* Cancela lo pendiente y lo cierra todo. Se puede llamar sin haber abierto o dos veces. */
 void ML_TickClose(void);
 
+/*
+ * 0.4.2: temporizadores EXTRA, uno por tarea. El de arriba es unico (variables estaticas) y es el de la tarea principal; la
+ * tarea de video necesita el suyo, creado y usado SIEMPRE por ella (el puerto de mensajes reserva una senal de la tarea que lo crea). Misma
+ * semantica que ML_Tick*: UNIT_MICROHZ y, si no, UNIT_VBLANK. No cambia nada de lo anterior.
+ */
+struct ML_Timer;
+
+/* Abre un temporizador en la tarea que llama. NULL si no se pudo. */
+struct ML_Timer *ML_TimerOpen(void);
+
+/* La mascara de senal para Wait(); 0 si @t es NULL. */
+ULONG ML_TimerMask(struct ML_Timer *t);
+
+/* Arma el temporizador a @ms ms; si hay uno pendiente lo cancela antes (cambia el plazo). */
+void ML_TimerRestart(struct ML_Timer *t, ULONG ms);
+
+/* Recoge el aviso del temporizador que ha saltado. */
+void ML_TimerAck(struct ML_Timer *t);
+
+/* Cancela lo pendiente y lo cierra todo; tambien con NULL. Solo desde la tarea que lo abrio. */
+void ML_TimerClose(struct ML_Timer *t);
+
 #endif /* MOONLIGHT_TICK_H */

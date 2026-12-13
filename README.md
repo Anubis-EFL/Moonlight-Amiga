@@ -63,6 +63,13 @@ Plugin de `lowlevel.library` (joysticks y mandos de Amiga): no está probado.
 - El teclado se manda por posición, con los símbolos del PC.
 - Para desemparejar hay que borrar el cliente en la web de Sunshine.
 
+## Novedades de la 0.5
+
+- El audio y el vídeo van en su propia tarea en vez de la principal.
+- Nueva opción (`audio.ahiswap`) para intercambiar los canales izquierdo y derecho en AHI.
+- Con la interfaz MUI, el vídeo en ventana sigue a la ventana principal si esta cambia de pantalla, sin parar la decodificación.
+- Cambios cosméticos menores.
+
 ## Novedades de la 0.4
 
 - Soporte de H.265. `video.codec=auto` lo elige si el servidor y `rpivid.codec` lo ofrecen; si no, H.264.

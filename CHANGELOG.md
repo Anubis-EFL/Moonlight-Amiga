@@ -1,5 +1,23 @@
 # Cambios
 
+## 0.5 (13.12.2026)
+
+El audio y el vídeo van en su propia tarea, opción para intercambiar los canales de AHI y el vídeo en ventana sigue a la ventana principal. Resume lo hecho desde la 0.4 (0.4.1 a 0.4.11).
+
+### Novedades
+
+- **El audio y el vídeo van en su propia tarea** en vez de la principal: las paradas de la tarea principal (arrastrar pantallas, redimensionar la ventana de Moonlight) ya no dejan sin alimentar a Paula o AHI ni al vídeo. `SetEnv ML_AUDIOTASK 0` y `SetEnv ML_VIDEOTASK 0` los devuelven a la principal. La tarea de vídeo toma su prioridad de `stream.pri.video`.
+- **Nueva opción `audio.ahiswap`** (apagada por omisión): intercambia los canales izquierdo y derecho en AHI. No cambia el audio por Paula.
+- **Con la interfaz MUI, el vídeo en ventana sigue a la ventana principal** si esta cambia de pantalla, sin parar la decodificación (ReAction no la cambia por sí sola). Con las dos interfaces, el vídeo en ventana y el editor de preferencias se abren en la pantalla en que está la ventana principal. API de interfaz 1.34.
+
+### Cambios menores
+
+- Buscar pone el nombre del servidor a la entrada que se llamaba «Servidor».
+- Cerrar aplicación pregunta antes, como al iniciar otra aplicación con una en marcha.
+- Durante Buscar, Actualizar, las carátulas y Seleccionar, y durante la sesión, los selectores de la fila de preferencias rápidas y los botones Usar y Grabar quedan en fantasma.
+- Las guías de los cinco idiomas tienen un apartado «Problemas conocidos» con el fallo de Sunshine al volver a emparejar.
+- Los catálogos no cambian respecto a la 0.4.
+
 ## 0.4 (03.12.2026)
 
 Soporte de H.265, registro apagado por omisión y un aviso de mala conexión más coherente. Resume lo hecho desde la 0.3.38 (primera versión pública).

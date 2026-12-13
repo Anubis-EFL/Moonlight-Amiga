@@ -21,6 +21,9 @@
 #include <exec/lists.h>
 #include <exec/nodes.h>
 #include <dos/dos.h>
+#include <dos/dosextens.h>   /* 0.4.1: struct Process (la tarea de audio) */
+#include <dos/dostags.h>     /* 0.4.1: NP_* de CreateNewProc */
+#include <utility/tagitem.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 
@@ -72,6 +75,8 @@ static ML_App        Apps[MAX_APPS];
 /* ---- salida de texto: solo la tarea que llama a ML_StreamRun ------------------------------------ */
 
 static const struct ML_StreamParams *P;   /* los parametros de la sesion en marcha */
+static struct Task    *MainTask;          /* la tarea que llama a ML_StreamRun (0.4.2: movida aqui, la usa SayLog) */
+static void SayFromTask(const char *line, int log);   /* 0.4.2, mas abajo */
 
 /* ---- registro en disco (0.1.138): sobrevive a un guru ------------------------------
  * Cada linea se escribe abriendo el fichero, yendo al final, escribiendo y cerrando (como el registro del plugin de
@@ -203,6 +208,10 @@ static void SayLog(int log, const char *format, ...)
 	n = (int)strlen(line);
 	while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r'))
 		line[--n] = 0;
+	if (MainTask != NULL && FindTask(NULL) != MainTask) {
+		SayFromTask(line, log);                    /* 0.4.2: P->Say es solo de la tarea principal; las demas (la de video) lo dejan en el anillo */
+		return;
+	}
 	if (log)
 		LogLine(line);
 	P->Say(line, P->SayUser);
@@ -235,6 +244,34 @@ static void RingPut(const char *text)
 	if (RingHead - RingTail > RING_LINES)
 		RingTail = RingHead - RING_LINES;      /* se perdieron las mas viejas */
 	ReleaseSemaphore(&RingLock);
+}
+
+/*
+ * 0.4.2: una linea de Say() escrita por otra tarea (la de video). Se escribe en el registro ya (LogLine, que es una cola) y se deja en el anillo
+ * con '\001' delante para que la tarea principal la escriba en la consola tal cual (RingPrintLine), sin el "nucleo:" ni repetirla en el registro.
+ * Las lineas de mas de LINE_LEN - 2 caracteres se cortan en la consola, no en el registro.
+ */
+static void SayFromTask(const char *line, int log)
+{
+	if (log)
+		LogLine(line);
+	ObtainSemaphore(&RingLock);
+	Ring[RingHead % RING_LINES][0] = '\001';
+	strncpy(&Ring[RingHead % RING_LINES][1], line, LINE_LEN - 2);
+	Ring[RingHead % RING_LINES][LINE_LEN - 1] = 0;
+	RingHead++;
+	if (RingHead - RingTail > RING_LINES)
+		RingTail = RingHead - RING_LINES;
+	ReleaseSemaphore(&RingLock);
+}
+
+/* La tarea principal escribe una linea del anillo: las de otra tarea tal cual, las del nucleo con su prefijo. */
+static void RingPrintLine(const char *line)
+{
+	if (line[0] == '\001')
+		SayLog(0, "%s", line + 1);
+	else
+		SayLog(0, "  nucleo: %s", line);          /* ya esta en el registro (RingPut) */
 }
 
 static void RingVPut(const char *format, va_list ap)
@@ -272,7 +309,7 @@ static void RingFlush(void)
 		strcpy(line, Ring[RingTail % RING_LINES]);
 		RingTail++;
 		ReleaseSemaphore(&RingLock);
-		SayLog(0, "  nucleo: %s", line);          /* ya esta en el registro (RingPut) */
+		RingPrintLine(line);
 	}
 }
 
@@ -305,7 +342,7 @@ static void RingFlushN(ULONG max)
 		RingTail++;
 		ReleaseSemaphore(&RingLock);
 		t = (ULONG)PltGetMillis();
-		SayLog(0, "  nucleo: %s", line);          /* ya esta en el registro (RingPut) */
+		RingPrintLine(line);
 		FlushMs += (ULONG)PltGetMillis() - t;
 		FlushLines++;
 		n++;
@@ -332,7 +369,7 @@ static char           EndText[200];       /* el aviso de fin (lineas con '\n'); 
 
 /* ---- audio: plugin y cola (paso K1) ---------------------------------- */
 
-static ML_AudioQueue AQueue;              /* del hilo de audio del nucleo a la tarea principal */
+static ML_AudioQueue AQueue;              /* del hilo de audio del nucleo a la tarea que toca el audio (la de audio desde la 0.4.1, o la principal) */
 static struct SignalSemaphore AQLock;     /* protege Push y Pop de la cola */
 static OPUS_MULTISTREAM_CONFIGURATION AudioCfg; /* copia de lo que dio CbAudioInit (el nucleo reutiliza la suya) */
 static volatile int AudioCfgOk;           /* 1 cuando AudioCfg es valida */
@@ -340,8 +377,51 @@ static volatile int AudioQueueOn;         /* 1 = el callback copia a la cola (so
 static struct MLPlugin APlug;             /* el plugin de audio abierto */
 static struct MLAudio *Audio;             /* su flujo; NULL = sin audio */
 static int             APlugOpen;
-static ULONG           AudioPlays, AudioPlayErrs, AudioQDrops; /* solo la tarea principal */
+static ULONG           AudioPlays, AudioPlayErrs, AudioQDrops; /* solo quien toca el audio: la tarea principal o la de audio (0.4.1) */
 static UBYTE           AudioBuf[ML_AQ_SLOT_BYTES];
+
+/*
+ * 0.4.1: la tarea de audio. Un proceso del programa abre, usa y cierra el plugin de audio, para que las paradas de la tarea
+ * principal (arrastrar pantallas, MUI...) no dejen sin alimentar a Paula o AHI. Con SetEnv ML_AUDIOTASK 0 todo va como en la 0.4 (OpenAudio,
+ * DrainAudio en el bucle). Mientras la tarea vive, SOLO ella toca APlug, Audio, AudioBuf y los contadores de arriba; la principal los lee al final,
+ * despues de que la tarea se marque terminada. Lo que se cruzan las dos tareas son las variables ATask* (un buzon; sin senal nueva en la principal).
+ */
+#define ATS_NONE    0   /* no hay tarea */
+#define ATS_OPENING 1   /* creada, abriendo el plugin */
+#define ATS_PLAYING 2   /* plugin abierto y cola activa */
+#define ATS_FAILED  3   /* el plugin no abrio: la tarea ya lo cerro todo y termina */
+#define ATS_NOSIG   4   /* la tarea no consiguio senal: termina sin abrir nada y la principal hace lo de la 0.4 */
+
+#define AO_OK       0   /* resultado de AudioOpenPlugin */
+#define AO_NOPLUG   1   /* PLG_Open fallo (AudioOpenErr) */
+#define AO_NO2CH    2   /* el plugin no llega a 2 canales */
+#define AO_OPENFAIL 3   /* MLPlug_OpenTagList fallo (AudioOpenErr) */
+
+#define AUDIO_TASK_STACK 131072UL   /* la de la tarea principal (__stack de main.c), donde se ha decodificado el Opus hasta la 0.4 */
+#define AUDIO_STOP_NOTE  100        /* ticks de 1/50 s (2 s): si la tarea tarda mas en cerrar, se apunta (pero se sigue esperando) */
+
+#define AM_NONE     0   /* AudioMode: sin audio intentado */
+#define AM_TASK     1   /* en su tarea */
+#define AM_MAINENV  2   /* en la principal por ML_AUDIOTASK 0 */
+#define AM_MAINFB   3   /* en la principal porque la tarea no se pudo usar */
+
+static int              AudioTaskEnv;       /* 1 = usar la tarea (ML_AUDIOTASK ausente o distinto de 0); se lee al empezar la sesion */
+static int              AudioMode;          /* AM_* */
+static volatile int     AudioViaTask;       /* 1 = el callback despierta a la tarea de audio (no a la principal); solo cambia con la cola apagada */
+static volatile LONG    ATaskRunning;       /* 1 desde antes de CreateNewProc hasta lo ultimo que hace la tarea (lo pone a 0 bajo Forbid) */
+static struct Process  *ATaskProc;          /* la tarea; solo se usa bajo Forbid y con ATaskRunning */
+static struct Task * volatile ATaskWake;    /* a quien despierta el callback; NULL fuera de la fase de tocar; solo se cambia bajo Forbid */
+static volatile ULONG   ATaskWakeMask;
+static volatile LONG    ATaskState;         /* ATS_* */
+static int              ATaskReported;      /* la principal ya escribio el resultado de la apertura */
+static LONG             ATaskPri;           /* prioridad con la que se creo */
+static LONG             AudioOpenRes;       /* AO_* de la ultima apertura */
+static LONG             AudioOpenErr;       /* error del plugin para el texto */
+static ULONG            AudioOpenMs;        /* lo que tardo en abrir (ms), medido por quien abrio */
+static ULONG            ADeclSig, ADeclThr; /* contrato declarado (MLPLUGDEBUG), leido por quien abrio */
+static int              ADeclSigOk, ADeclThrOk, ADeclRead;
+static struct MLAudioStats ATaskStats;      /* las estadisticas que deja la tarea al cerrar */
+static int              ATaskHaveStats;
 
 /* ---- entrada: plugin (paso K2) ---------------------------------------- */
 
@@ -420,13 +500,146 @@ static struct MLVideo *Video;             /* su flujo; NULL = sin video (NOVIDEO
 static int             PlugOpen;
 static ML_FrameQueue   Queue;             /* del hilo del nucleo a la tarea principal */
 static struct SignalSemaphore QLock;      /* protege los indices de la cola (ver framequeue.h) */
-static struct Task    *MainTask;
 static LONG            QSigBit = -1;      /* senal con la que el callback avisa a la tarea principal */
 
 /* Solo la tarea principal escribe estos. */
 static ULONG SeenDropped, WaitKey, Submitted, NeedKeys, SkippedDelta;
-static LONG  VideoErr;                    /* error del plugin que paro la entrega, 0 = ninguno */
+static volatile LONG VideoErr;            /* error del plugin que paro la entrega, 0 = ninguno (0.4.2: la pone quien entrega, la tarea de video o la principal) */
 static volatile ULONG QueueDrops;         /* fotogramas tirados por el callback (cola llena, sin memoria) */
+
+/*
+ * 0.4.2: la tarea de video. Un proceso del programa abre, usa y cierra el plugin de video (Open, Submit, Service, Pulse, GetStats,
+ * SetAttrs, Close: todo lo que llama a su biblioteca), para que las paradas de la tarea principal (MUI, arrastrar pantallas, la entrada) no frenen la
+ * entrega de fotogramas y para devolverle a la principal las senales que gasta videocodec.library. Con SetEnv ML_VIDEOTASK 0, o si
+ * la tarea no se puede usar, todo va en la tarea principal como en la 0.4.1 (mismo codigo). Mientras la tarea vive, SOLO ella toca Plug, Video y
+ * lo que de ellos se deriva; la principal le pasa lo que quiere con las variables V* de abajo y lee lo que la tarea publica.
+ */
+#define VTS_NONE    0   /* no hay tarea */
+#define VTS_OPENING 1   /* creada, abriendo el plugin */
+#define VTS_RUNNING 2   /* plugin abierto: entrega fotogramas */
+#define VTS_FAILED  3   /* OpenVideo fallo: la tarea ya lo cerro todo y termina (el texto esta en el anillo) */
+#define VTS_NOSIG   4   /* sin senal o sin temporizador: termina sin abrir nada y la principal hace lo de la 0.4.1 */
+
+#define VM_NONE     0   /* VideoMode: sin video intentado */
+#define VM_TASK     1   /* en su tarea */
+#define VM_MAINENV  2   /* en la principal por ML_VIDEOTASK 0 */
+#define VM_MAINFB   3   /* en la principal porque la tarea no se pudo usar */
+
+#define VIDEO_TASK_STACK 131072UL   /* la de la tarea principal (__stack de main.c), donde se entregaba el video hasta la 0.4.1; su consumo dentro de Submit no esta medido */
+#define VIDEO_STOP_NOTE  100        /* ticks de 1/50 s (2 s): si la tarea tarda mas en cerrar, se apunta (pero se sigue esperando) */
+#define VIDEO_OPEN_NOTE  500        /* ticks (10 s): si abrir el video tarda mas, se apunta (pero se sigue esperando) */
+#define VIDEO_HOUSE_MS   50         /* plazo maximo de la espera de la tarea de video */
+#define VIDEO_PUB_MS     25         /* cada cuanto publica las estadisticas para la principal */
+
+static int              VideoTaskEnv;       /* 1 = usar la tarea (ML_VIDEOTASK ausente o distinto de 0); se lee al empezar la sesion */
+static int              VideoMode;          /* VM_* */
+static volatile int     VideoViaTask;       /* 1 = el callback despierta a la tarea de video (no a la principal) */
+static volatile LONG    VTaskRunning;       /* 1 desde antes de CreateNewProc hasta lo ultimo que hace la tarea (lo pone a 0 bajo Forbid) */
+static struct Process  *VTaskProc;          /* la tarea; solo se usa bajo Forbid y con VTaskRunning */
+static struct Task * volatile VTaskTask;    /* lo mismo como Task, para saber quien es quien (FindTask); la pone la propia tarea al empezar */
+static struct Task * volatile VTaskWake;    /* a quien despierta el callback; NULL fuera de la fase de entregar; solo se cambia bajo Forbid */
+static volatile ULONG   VTaskWakeMask;
+static volatile LONG    VTaskState;         /* VTS_* */
+static LONG             VTaskPri;           /* prioridad con la que se creo */
+static volatile LONG    VCmdStart;          /* la principal: ya puede arrancar la cadencia / los pulsos (tras LiStartConnection) */
+
+/* Lo que se pasa a OpenVideo (lo escribe la principal antes de crear la tarea). */
+static struct {
+	CONST_STRPTR Wanted;
+	int W, H, Fps, Windowed, Depth, LowLatency, Pacing, WantCodec;
+	long ServerCodecs;
+} VOpenArgs;
+
+/* Lo que la tarea deja para la principal al abrir y al cerrar. */
+static volatile ULONG   VWindow;            /* MLVA_Window leido tras abrir (0 = el plugin no dio ventana) */
+static ULONG            VDeclSig, VDeclThr; /* contrato declarado (MLPLUGDEBUG) */
+static int              VDeclSigOk, VDeclThrOk, VDeclRead;
+static struct MLVideoStats VTaskStats;      /* las estadisticas que deja al cerrar */
+static int              VTaskHaveStats;
+static int              VHadVsync;          /* la tarea paro la tarea de pulsos al cerrar: lo de abajo es lo que dejo */
+static int              VCadDone, VPaceDone;
+static ULONG            VPulsesTotal, VPulsesJoined;
+
+/* Estadisticas publicadas por la tarea (para ML_StreamSnapshot y la linea de cada segundo de la principal). Se copian bajo Forbid. */
+static struct MLVideoStats VPub;
+static ULONG            VPubMs;
+static int              VPubValid;
+
+/* Peticiones de la principal a la tarea: el texto de aviso (MLVA_WarnText), la actualizacion del overlay y el cuadro de estado. Con contador de version. */
+static char             VWarnText[200];
+static volatile ULONG   VWarnVer;
+static ULONG            VWarnSeen;          /* solo la tarea */
+static volatile ULONG   OvReqVer;
+static volatile long    OvCpu, OvRtt;
+static ULONG            OvReqSeen;          /* solo la tarea */
+static volatile int     OvResetReq;
+/* 0.4.8 (API 1.34): pasar la ventana de video a otra pantalla en marcha. La principal pide (ML_StreamFollowScreen), la tarea de video lo hace (el plugin es MLPT_OPENER) y deja el resultado. */
+#define SCREEN_NAME_SIZE 140                /* MAXPUBSCREENNAME + 1 (intuition/screens.h) */
+#define SCREEN_API_MINOR 34                 /* MLVA_PubScreen en MLV_SetAttrsTagList existe desde la API 1.34 */
+#define SCREEN_WAIT_TICKS 150               /* cuanto espera la principal a la tarea de video: 3 s (Delay(1) = 1/50 s) */
+static char             VScrName[SCREEN_NAME_SIZE];
+static volatile ULONG   VScrReq;            /* version pedida por la principal */
+static ULONG            VScrSeen;           /* solo la tarea */
+static volatile ULONG   VScrDone;           /* version atendida por la tarea */
+static volatile LONG    VScrResult;         /* lo que devolvio el plugin */
+static volatile ULONG   VScrWin;            /* MLVA_Window tras mover (0 = no se pudo leer) */
+static char             ScrCur[SCREEN_NAME_SIZE]; /* la pantalla en la que esta ahora la ventana de video, si se sabe ("" = la de omision) */
+static char             ScrFail[SCREEN_NAME_SIZE]; /* la ultima pantalla a la que no se pudo pasar: no se reintenta hasta que cambie */
+static char             StatusStepIn[160];  /* el paso que pide la principal */
+static volatile ULONG   StatusStepInVer;
+static ULONG            StatusStepSeen;     /* solo la tarea */
+
+/* Despierta a la tarea de video (o no hace nada si no esta en la fase de entregar). El destino se lee bajo Forbid, como el audio (9.7). */
+static void VideoNudge(void)
+{
+	struct Task *t;
+
+	Forbid();
+	t = VTaskWake;
+	if (t != NULL)
+		Signal(t, VTaskWakeMask);
+	Permit();
+}
+
+/* Lo que hace el callback del nucleo al tener un fotograma nuevo en la cola. */
+static void VideoWake(void)
+{
+	if (VideoViaTask)
+		VideoNudge();
+	else
+		Signal(MainTask, 1UL << QSigBit);
+}
+
+/* 1 = el video lo toca la tarea de video y quien llama NO es ella (no debe llamar al plugin de video). */
+static int VideoNotHere(void)
+{
+	return VideoViaTask && FindTask(NULL) != VTaskTask;
+}
+
+/* Las estadisticas del plugin: en la principal, las pide; con la tarea, las ultimas que publico (@ms = su hora). 1 si hay. */
+static int VideoStatsGet(struct MLVideoStats *s, ULONG *ms)
+{
+	int ok = 0;
+
+	memset(s, 0, sizeof(*s));
+	s->Size = sizeof(*s);
+	if (VideoViaTask) {
+		Forbid();
+		if (VPubValid) {
+			*s = VPub;
+			if (ms != NULL)
+				*ms = VPubMs;
+			ok = 1;
+		}
+		Permit();
+		return ok;
+	}
+	if (Video == NULL || MLVideo_GetStats(Plug.Base, Video, s) != ML_OK)
+		return 0;
+	if (ms != NULL)
+		*ms = (ULONG)PltGetMillis();
+	return 1;
+}
 
 /*
  * 0.1.86 (L1g): el arranque. Cada envio al plugin lo mide la tarea principal; los fotogramas
@@ -454,13 +667,13 @@ static ULONG LoopT0Ms;                    /* PltGetMillis() al empezar el bucle 
  * llama a cada cosa (el nucleo o la tarea principal); son ULONG alineados.
  */
 #define TL_STAMP(ms) ((ULONG)(ms) | 1UL)
-static ULONG TlOpenMs;                    /* OpenVideo devolvio: la pantalla esta abierta (y gris) */
+static volatile ULONG TlOpenMs;           /* OpenVideo devolvio: la pantalla esta abierta (y gris) */
 static ULONG TlLaunchStartMs, TlLaunchEndMs;
 static ULONG TlConnMs;                    /* LiStartConnection devolvio */
 static volatile ULONG TlStageStartMs[STAGE_MAX], TlStageDoneMs[STAGE_MAX];
 static volatile ULONG TlFirstIdrMs;       /* el callback del nucleo */
 static ULONG TlFirstSubMs;                /* el primer envio al plugin termino */
-static ULONG TlShownMs;                   /* la tarea principal vio FramesShown > 0 */
+static volatile ULONG TlShownMs;          /* quien entrega el video (la principal o, desde la 0.4.2, la tarea de video) vio FramesShown > 0 */
 
 /* 0.1.57: tiempos entre fotogramas. ArrHist la escribe solo el callback del nucleo; WaitHist solo la tarea principal. */
 static ML_Hist ArrHist;                   /* intervalo entre llegadas de fotogramas, en ms */
@@ -853,7 +1066,7 @@ static int CbVideoSubmit(PDECODE_UNIT du)
 			ObtainSemaphore(&QLock);
 			ML_FqCommit(&Queue);
 			ReleaseSemaphore(&QLock);
-			Signal(MainTask, 1UL << QSigBit);
+			VideoWake();                               /* 0.4.2: a la tarea de video si la hay; si no, a la principal como siempre */
 			return DR_OK;
 		}
 	}
@@ -894,7 +1107,18 @@ static void CbAudioSample(char *data, int length)
 		ObtainSemaphore(&AQLock);
 		ML_AqPush(&AQueue, data, length);
 		ReleaseSemaphore(&AQLock);
-		Signal(MainTask, 1UL << QSigBit);
+		if (AudioViaTask) {
+			/* 0.4.1: el destino se lee bajo Forbid, como PltInterruptThread: la tarea lo quita bajo Forbid antes de terminar, asi que nunca se
+			 * manda una senal a una tarea que ya no existe (exec.doc, Forbid y Signal). */
+			struct Task *t;
+
+			Forbid();
+			t = ATaskWake;
+			if (t != NULL)
+				Signal(t, ATaskWakeMask);
+			Permit();
+		} else
+			Signal(MainTask, 1UL << QSigBit);
 	}
 }
 
@@ -965,7 +1189,7 @@ static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, i
 	LONG err = ML_OK;
 	int caps;
 	ULONG codec = MLCODEC_H264;
-	struct TagItem tags[10];
+	struct TagItem tags[11];
 
 	err = PLG_Open(MLMK_Video, wanted, &Plug);
 	if (err != ML_OK) {
@@ -1023,7 +1247,10 @@ static int OpenVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, i
 	tags[6].ti_Tag = MLVA_Depth;      tags[6].ti_Data = (ULONG)depth;
 	tags[7].ti_Tag = MLVA_LowLatency; tags[7].ti_Data = lowLatency ? 1UL : 0UL;   /* 0.1.89, API 1.9: un plugin anterior la ignora */
 	tags[8].ti_Tag = MLVA_Pacing;     tags[8].ti_Data = pacing ? 1UL : 0UL;      /* 0.1.94, API 1.10: un plugin anterior la ignora (arriba ya se quito) */
-	tags[9].ti_Tag = TAG_DONE;        tags[9].ti_Data = 0;
+	/* 0.4.7: el video en ventana en la pantalla de la ventana principal (MLVA_PubScreen existe desde antes; el plugin de pantalla propia la ignora) */
+	tags[9].ti_Tag = (windowed && P->PubScreen && P->PubScreen[0]) ? MLVA_PubScreen : TAG_IGNORE;
+	tags[9].ti_Data = (ULONG)P->PubScreen;
+	tags[10].ti_Tag = TAG_DONE;       tags[10].ti_Data = 0;
 	Video = (struct MLVideo *)MLPlug_OpenTagList(Plug.Base, tags);
 	if (Video == NULL) {
 		Say(MLLoc_Str(MSG_SES_VIDEO_OPENFAIL), P->Name, Plug.Info.Name, (long)err);
@@ -1067,6 +1294,8 @@ static void NoteFirstShown(void)
 {
 	struct MLVideoStats st;
 
+	if (VideoNotHere())
+		return;                                    /* 0.4.2 */
 	memset(&st, 0, sizeof(st));
 	st.Size = sizeof(st);
 	if (MLVideo_GetStats(Plug.Base, Video, &st) == ML_OK && st.FramesShown > 0)
@@ -1094,7 +1323,7 @@ static void NoteShown(void)
 	struct MLVideoStats cs;
 	ULONG n, t;
 
-	if (!CadOn || Video == NULL)
+	if (!CadOn || Video == NULL || VideoNotHere())
 		return;
 	memset(&cs, 0, sizeof(cs));
 	cs.Size = sizeof(cs);
@@ -1179,23 +1408,43 @@ static void SigNoteFail(LONG err)
 }
 
 /* 0.3.5 (C1, C2): lo que declara un plugin tras abrirlo, solo con MLPLUGDEBUG (en MLStream.log, junto a las lineas SigProbe). Es un dato de cotejo: lo que decide es lo medido. */
-static void NoteDeclared(const char *what, struct Library *base, APTR handle, ULONG apiMinor)
+/* 0.4.1: la lectura (llama al plugin: solo desde la tarea que lo abrio) separada de la linea (la escribe la principal). Devuelve 0 si no hay que leer nada. */
+static int NoteDeclaredRead(struct Library *base, APTR handle, ULONG apiMinor, ULONG *sig, int *sigOk, ULONG *thr, int *thrOk)
 {
-	ULONG sig = 0, thr = 0;
+	*sig = 0;
+	*thr = 0;
+	*sigOk = 0;
+	*thrOk = 0;
+	if (!SigProbeOn || base == NULL || handle == NULL || apiMinor < 30UL)
+		return 0;
+	*sigOk = MLPlug_GetAttr(base, handle, MLPA_SigUsed, sig) == ML_OK;
+	*thrOk = MLPlug_GetAttr(base, handle, MLPA_Threading, thr) == ML_OK;
+	return 1;
+}
+
+static void NoteDeclaredLine(const char *what, ULONG sig, int sigOk, ULONG thr, int thrOk)
+{
 	char sb[16], tb[16], line[120];
 
-	if (!SigProbeOn || base == NULL || handle == NULL || apiMinor < 30UL)
-		return;
-	if (MLPlug_GetAttr(base, handle, MLPA_SigUsed, &sig) == ML_OK)
+	if (sigOk)
 		snprintf(sb, sizeof(sb), "%lu", (unsigned long)sig);
 	else
 		snprintf(sb, sizeof(sb), "sin dato");
-	if (MLPlug_GetAttr(base, handle, MLPA_Threading, &thr) == ML_OK)
+	if (thrOk)
 		snprintf(tb, sizeof(tb), "%lu", (unsigned long)thr);
 	else
 		snprintf(tb, sizeof(tb), "sin dato");
 	snprintf(line, sizeof(line), "  contrato %s: senales declaradas %s, hilos (0 OPENER, 1 FIXED, 2 PER_TASK, 3 ANY) %s", what, sb, tb);
 	LogLine(line);
+}
+
+static void NoteDeclared(const char *what, struct Library *base, APTR handle, ULONG apiMinor)
+{
+	ULONG sig, thr;
+	int sigOk, thrOk;
+
+	if (NoteDeclaredRead(base, handle, apiMinor, &sig, &sigOk, &thr, &thrOk))
+		NoteDeclaredLine(what, sig, sigOk, thr, thrOk);
 }
 
 /*
@@ -1213,6 +1462,8 @@ static void DrainQueue(void)
 	LONG err;
 	int i, passN = 0;
 
+	if (VideoNotHere())
+		return;                                    /* 0.4.2: con la tarea de video, solo ella entrega */
 	while (Video != NULL && VideoErr == 0) {
 		ObtainSemaphore(&QLock);
 		slot = ML_FqPeek(&Queue);
@@ -1222,7 +1473,7 @@ static void DrainQueue(void)
 		if (slot == NULL)
 			return;
 		if (StopBudgetOn && passN > 0 && (ULONG)PltGetMillis() - passMs >= DRAIN_BUDGET_MS) {
-			Signal(MainTask, 1UL << QSigBit);      /* 0.3.1: queda cola: que la vuelta siguiente la recoja, pero antes la entrada, Ctrl-C y la ventana */
+			VideoWake();                           /* 0.3.1: queda cola: que la vuelta siguiente la recoja, pero antes la entrada, Ctrl-C y la ventana */
 			return;
 		}
 		passN++;
@@ -1259,7 +1510,10 @@ static void DrainQueue(void)
 				LiRequestIdrFrame();
 			} else {
 				VideoErr = err;                    /* el plugin no puede seguir */
-				SigNoteFail(err);                  /* 0.3.5: explica el -9 si no quedan senales */
+				if (VideoViaTask)
+					Signal(MainTask, 1UL << QSigBit);   /* 0.4.2: que la principal salga ya del bucle; SigNoteFail cuenta las senales de la tarea que llama, solo vale en la principal */
+				else
+					SigNoteFail(err);              /* 0.3.5: explica el -9 si no quedan senales */
 			}
 		}
 		ObtainSemaphore(&QLock);
@@ -1284,6 +1538,18 @@ static ULONG StatusSentMs;                        /* cuando se mando el ultimo t
 static char StatusLast[256];                      /* lo ultimo que se mando (para no repetirlo) */
 static int  StatusRefSent;                        /* 0.1.243: ya se mandaron al plugin los textos de referencia (MLVA_StatusRefText) */
 static char StatusStep[160];                       /* el paso en que va, sin el tiempo */
+
+/* 0.4.2: lo que se pone a cero al abrir el video para el cuadro de estado; lo hace quien lo abrio (la principal, o la tarea de video antes de entrar en su bucle). */
+static void StatusInit(void)
+{
+	StatusT0Ms = (ULONG)PltGetMillis();
+	StatusSentMs = 0;
+	StatusStepMs = (ULONG)PltGetMillis();
+	StatusLast[0] = 0;
+	StatusRefSent = 0;                             /* 0.1.243 */
+	StatusOn = 1;
+	StatusStep[0] = 0;
+}
 
 static const char *StatusStageName(int stage)
 {
@@ -1343,8 +1609,8 @@ static void StatusPush(int force)
 	ULONG now, secs10;
 	struct TagItem tags[2];
 
-	if (!StatusOn || Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < STATUS_API_MINOR || FindTask(NULL) != StatusTask)
-		return;
+	if (!StatusOn || Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < STATUS_API_MINOR || FindTask(NULL) != StatusTask || StatusStep[0] == 0)
+		return;                                    /* 0.4.2: sin paso todavia no se dibuja nada (como hasta la 0.4.1, que no llegaba aqui antes del primero) */
 	now = (ULONG)PltGetMillis();
 	if (!force && now - StatusSentMs < 100UL)
 		return;
@@ -1395,6 +1661,19 @@ static void StatusStepSet(const char *fmt, ...)
 	va_start(ap, fmt);
 	vsnprintf(step, sizeof(step), fmt, ap);
 	va_end(ap);
+	if (VideoViaTask) {
+		/* 0.4.2: la tarea de video es quien habla con el plugin: se le deja el paso (bajo Forbid, copia corta) y se la despierta; ella lo dibuja */
+		char full[sizeof(StatusStepIn)];
+
+		snprintf(full, sizeof(full), "%s\n%s", MLLoc_Str(MSG_STATUS_TITLE), step);
+		StatusStepMs = (ULONG)PltGetMillis();
+		Forbid();
+		strcpy(StatusStepIn, full);
+		StatusStepInVer++;
+		Permit();
+		VideoNudge();
+		return;
+	}
 	snprintf(StatusStep, sizeof(StatusStep), "%s\n%s", MLLoc_Str(MSG_STATUS_TITLE), step);     /* 0.1.243: titulo y paso, del catalogo */
 	StatusStepMs = (ULONG)PltGetMillis();           /* 0.1.230 */
 	StatusPush(1);
@@ -1433,8 +1712,13 @@ static void OverlaySend(const char *text)
 static void OverlayToggle(void)
 {
 	OverlayOn = !OverlayOn;
-	OvHavePrev = 0;
-	OverlaySend(OverlayOn ? "Estadisticas: midiendo..." : "");
+	if (VideoViaTask) {
+		OvResetReq = 1;                            /* 0.4.2: la tarea de video pone a cero la lectura anterior y manda el texto */
+		VideoNudge();
+	} else {
+		OvHavePrev = 0;
+		OverlaySend(OverlayOn ? "Estadisticas: midiendo..." : "");
+	}
 	Say("Moonlight: overlay de estadisticas %s", OverlayOn ? "encendido" : "apagado");
 }
 
@@ -1458,6 +1742,17 @@ static void WarnText(char *out, ULONG size, int oneLine)
 	out[i] = 0;
 }
 
+/* 0.4.2: deja el texto de aviso para la tarea de video (bajo Forbid, copia corta) y la despierta. Gana el ultimo, como antes. */
+static void VideoPostWarn(const char *text)
+{
+	Forbid();
+	strncpy(VWarnText, text, sizeof(VWarnText) - 1);
+	VWarnText[sizeof(VWarnText) - 1] = 0;
+	VWarnVer++;
+	Permit();
+	VideoNudge();
+}
+
 static void WarnPoll(void)
 {
 	int want = (P->ConnWarn && ConnPoor && !Terminated) ? 1 : 0;
@@ -1474,7 +1769,9 @@ static void WarnPoll(void)
 	WarnShown = want;
 	WarnText(line, sizeof(line), 1);
 	RingPrintf("aviso de conexion: %s", want ? line : "quitado");
-	if (Video != NULL && VideoErr == 0 && Plug.Info.ApiMinor >= WARN_API_MINOR && FindTask(NULL) == StatusTask) {
+	if (VideoViaTask)
+		VideoPostWarn(want ? line : "");           /* 0.4.2: la tarea de video comprueba el plugin y la API y lo manda */
+	else if (Video != NULL && VideoErr == 0 && Plug.Info.ApiMinor >= WARN_API_MINOR && FindTask(NULL) == StatusTask) {
 		tags[0].ti_Tag = MLVA_WarnText;  tags[0].ti_Data = (ULONG)(want ? line : "");
 		tags[1].ti_Tag = TAG_DONE;       tags[1].ti_Data = 0;
 		MLPlug_SetAttrsTagList(Plug.Base, Video, tags);
@@ -1492,7 +1789,8 @@ static void CodecNotePoll(void)
 	ULONG now;
 	struct TagItem tags[2];
 
-	if (CodecNote[0] == 0 || TlShownMs == 0 || Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < WARN_API_MINOR || FindTask(NULL) != StatusTask)
+	if (CodecNote[0] == 0 || TlShownMs == 0 || Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < WARN_API_MINOR ||
+	    (!VideoViaTask && FindTask(NULL) != StatusTask))
 		return;
 	if (WarnShown)
 		return;
@@ -1506,6 +1804,10 @@ static void CodecNotePoll(void)
 		tags[0].ti_Tag = MLVA_WarnText;  tags[0].ti_Data = (ULONG)"";
 	} else
 		return;
+	if (VideoViaTask) {
+		VideoPostWarn((const char *)tags[0].ti_Data);   /* 0.4.2 */
+		return;
+	}
 	tags[1].ti_Tag = TAG_DONE;       tags[1].ti_Data = 0;
 	MLPlug_SetAttrsTagList(Plug.Base, Video, tags);
 }
@@ -1592,6 +1894,18 @@ save:
 	OvPrevSt = s;
 }
 
+/* 0.4.2: la principal pide la actualizacion del overlay cada segundo; con la tarea de video la hace ella (con las estadisticas del momento). */
+static void OverlayRequest(long cpu, long rtt)
+{
+	if (VideoViaTask) {
+		OvCpu = cpu;
+		OvRtt = rtt;
+		OvReqVer++;
+		VideoNudge();
+	} else
+		OverlayUpdate(cpu, rtt);
+}
+
 /* 0.1.278: las cifras de la sesion para el puerto ARexx (orden STATS). Solo se calculan cuando alguien las pide: no cuesta nada el resto del tiempo.
  * Son las medias desde la llamada anterior (o desde que abrio la pantalla, la primera vez); con menos de 200 ms se repite la ultima. SnapRtt y SnapCpu
  * los deja el latido de cada segundo (-1 = sin dato). La llama el Poll de la ventana, que corre en la misma tarea que el bucle. */
@@ -1608,11 +1922,8 @@ int ML_StreamSnapshot(struct ML_StreamSnap *out)
 
 	if (Video == NULL || VideoErr != 0 || out == NULL)
 		return 0;
-	memset(&s, 0, sizeof(s));
-	s.Size = sizeof(s);
-	if (MLVideo_GetStats(Plug.Base, Video, &s) != ML_OK)
+	if (!VideoStatsGet(&s, &now))                  /* 0.4.2: con la tarea de video, las ultimas que publico (hasta 25 ms viejas) con su hora */
 		return 0;
-	now = (ULONG)PltGetMillis();
 	hF = (ULONG)HostLat.count;
 	hS = (ULONG)HostLat.sum;
 	if (!SnHave) {
@@ -1735,50 +2046,471 @@ static void PrintHist(const char *title, const ML_Hist *h)
 /* ---- la sesion -------------------------------------------------------------------------------- */
 
 /* Pone a cero todo lo que una sesion deja en el modulo (los contadores, la cola, el anillo). */
-/* ---- audio: abrir, entregar, cerrar (solo la tarea principal) -------------------------------- */
+/* ---- tarea de video (0.4.2) -------------------------------------------------- */
+/*
+ * Todo lo de esta seccion que llama al plugin de video se ejecuta en la tarea de video (VideoTaskMain), salvo con SetEnv ML_VIDEOTASK 0 o si la tarea
+ * no se puede usar: entonces lo hace la tarea principal con el mismo codigo y en el mismo orden que la 0.4.1 (OpenVideo, DrainQueue y lo demas
+ * en el bucle principal). Regla de los plugins (MLPT_OPENER, docs/SISTEMA_PLUGINS.md): el plugin se abre, se usa y se cierra en la MISMA tarea.
+ * La tarea de video NO escribe en la consola: Say() desde otra tarea va al anillo (SayFromTask) y lo escribe la principal.
+ */
+
+/* Cierra el flujo y el plugin de video, si estan abiertos. Con @st distinto de NULL pide antes el ultimo envio (Flush) y las estadisticas. Solo la tarea que lo abrio. */
+static void VideoClosePlugin(struct MLVideoStats *st, int *haveSt)
+{
+	if (haveSt != NULL)
+		*haveSt = 0;
+	if (Video != NULL) {
+		if (st != NULL) {
+			struct MLVideoUnit fin;
+
+			fin.Size = sizeof(fin);
+			fin.FrameNumber = 0;
+			fin.FrameType = MLVFT_Flush;
+			fin.FullLength = 0;
+			fin.Buffers = NULL;
+			MLVideo_Submit(Plug.Base, Video, &fin);
+			memset(st, 0, sizeof(*st));            /* L1b: un plugin anterior a la 1.7 no rellena los tiempos */
+			st->Size = sizeof(*st);
+			if (MLVideo_GetStats(Plug.Base, Video, st) == ML_OK && haveSt != NULL)
+				*haveSt = 1;
+		}
+		MLPlug_Close(Plug.Base, Video);
+		Video = NULL;
+	}
+	if (PlugOpen) {
+		PLG_Close(&Plug);
+		PlugOpen = 0;
+	}
+}
 
 /*
- * Abre el plugin de audio con lo que dijo el nucleo (CbAudioInit). Un fallo aqui NO para la sesion: se avisa y el
- * video sigue sin sonido. Solo estereo (el plugin de AHI y el de Paula no dan mas).
+ * Lo que la principal hacia tras LiStartConnection, justo antes de su bucle: la cola de presentacion (PACING) y los pulsos de la tarea de pulsos
+ * (src/stream/vsync.c). El destino de los pulsos es la tarea que llama (la de video) con una senal suya (@pulseBit). Si no arrancan y PACING
+ * estaba activo, se APAGA la cola en el plugin: sin pulsos solo se veria una imagen de cada intervalo eterno.
  */
-static void OpenAudio(void)
+static void VideoStartPulses(ULONG *pulseSig, LONG *pulseBit)
 {
-	LONG err = ML_OK;
-	struct MLAudioCaps caps;
-	struct TagItem tags[11];
+	PaceActive = 0;
+	if (P->Pacing && Video != NULL && Plug.Info.ApiMinor >= 10) {
+		ULONG on = 0;
 
+		if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Pacing, &on) == ML_OK && on)
+			PaceActive = 1;
+		else
+			Say(MLLoc_Str(MSG_SES_NOPRESENTQ_ACT), P->Name);
+	}
+	if ((P->Cadence || PaceActive) && Video != NULL && VideoErr == 0) {
+		PresCount = 0;
+		PresSeen = 0;
+		if (PaceActive) {
+			LONG bit = AllocSignal(-1);
+
+			if (bit >= 0) {
+				*pulseBit = bit;
+				*pulseSig = 1UL << bit;
+			}
+		}
+		if ((!PaceActive || *pulseSig != 0) &&
+		    ML_VsyncStart(P->Cadence ? CadClock : NULL, PaceActive ? (void *)FindTask(NULL) : NULL, *pulseSig) == 0) {
+			VsyncOn = 1;
+			CadOn = P->Cadence ? 1 : 0;
+		} else {
+			Say(MLLoc_Str(MSG_SES_PULSE_FAIL), P->Name, PaceActive ? "PACING" : "CADENCE");
+			if (PaceActive) {
+				struct TagItem off[2];
+
+				off[0].ti_Tag = MLVA_Pacing;  off[0].ti_Data = 0;
+				off[1].ti_Tag = TAG_DONE;     off[1].ti_Data = 0;
+				MLPlug_SetAttrsTagList(Plug.Base, Video, off);
+				PaceActive = 0;
+				if (*pulseBit >= 0) {
+					FreeSignal(*pulseBit);
+					*pulseBit = -1;
+				}
+				*pulseSig = 0;
+			}
+		}
+	}
+}
+
+/* Publica las estadisticas del plugin para la principal (como mucho cada VIDEO_PUB_MS). */
+static void VideoPublish(void)
+{
+	struct MLVideoStats st;
+	ULONG now = (ULONG)PltGetMillis();
+
+	if (VPubValid && now - VPubMs < VIDEO_PUB_MS)
+		return;
+	memset(&st, 0, sizeof(st));
+	st.Size = sizeof(st);
+	if (MLVideo_GetStats(Plug.Base, Video, &st) != ML_OK)
+		return;
+	Forbid();
+	VPub = st;
+	VPubMs = now;
+	VPubValid = 1;
+	Permit();
+}
+
+/*
+ * 0.4.8: pide al plugin que pase la ventana a la pantalla @name (MLVA_PubScreen en SetAttrs, API 1.34) y lee la ventana nueva (MLVA_Window). Solo desde
+ * la tarea que abrio el video. Devuelve lo que devolvio el plugin; *@win = la ventana (0 si no se pudo leer).
+ */
+static LONG VideoScreenMove(const char *name, ULONG *win)
+{
+	struct TagItem tags[2];
+	LONG rc;
+
+	*win = 0;
+	if (Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < SCREEN_API_MINOR)
+		return MLERR_UNSUPPORTED;
+	tags[0].ti_Tag = MLVA_PubScreen;  tags[0].ti_Data = (ULONG)name;
+	tags[1].ti_Tag = TAG_DONE;        tags[1].ti_Data = 0;
+	rc = MLPlug_SetAttrsTagList(Plug.Base, Video, tags);
+	if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Window, win) != ML_OK)
+		*win = 0;
+	return rc;
+}
+
+/* Lo que la principal dejo para el plugin: el paso del cuadro de estado, el aviso rojo y el overlay. Solo la tarea de video. */
+static void VideoRequestsRun(void)
+{
+	if (StatusStepInVer != StatusStepSeen) {
+		Forbid();
+		strcpy(StatusStep, StatusStepIn);
+		StatusStepSeen = StatusStepInVer;
+		Permit();
+		StatusPush(1);
+	}
+	if (VWarnVer != VWarnSeen) {
+		char tmp[sizeof(VWarnText)];
+
+		Forbid();
+		strcpy(tmp, VWarnText);
+		VWarnSeen = VWarnVer;
+		Permit();
+		if (Video != NULL && VideoErr == 0 && Plug.Info.ApiMinor >= WARN_API_MINOR) {
+			struct TagItem tags[2];
+
+			tags[0].ti_Tag = MLVA_WarnText;  tags[0].ti_Data = (ULONG)tmp;
+			tags[1].ti_Tag = TAG_DONE;       tags[1].ti_Data = 0;
+			MLPlug_SetAttrsTagList(Plug.Base, Video, tags);
+		}
+	}
+	if (OvResetReq) {
+		OvResetReq = 0;
+		OvHavePrev = 0;
+		OverlaySend(OverlayOn ? "Estadisticas: midiendo..." : "");
+	}
+	if (OvReqVer != OvReqSeen) {
+		OvReqSeen = OvReqVer;
+		OverlayUpdate(OvCpu, OvRtt);
+	}
+	if (VScrReq != VScrSeen) {                     /* 0.4.8: la principal pidio otra pantalla para la ventana */
+		char tmp[SCREEN_NAME_SIZE];
+		ULONG ver, win = 0;
+		LONG rc;
+
+		Forbid();
+		strcpy(tmp, VScrName);
+		ver = VScrReq;
+		Permit();
+		VScrSeen = ver;
+		rc = VideoScreenMove(tmp, &win);
+		Forbid();
+		VScrResult = rc;
+		VScrWin = win;
+		VScrDone = ver;
+		Permit();
+		Signal(MainTask, 1UL << QSigBit);
+	}
+}
+
+/*
+ * El cuerpo de la tarea de video. La crea StartVideo con CreateNewProc. Abre el plugin, avisa al nucleo de a quien despertar, entrega fotogramas y
+ * atiende al plugin (Service, Pulse) hasta recibir Ctrl-C, y lo cierra todo. Deja el estado en VTaskState; la principal lo lee. Lo ultimo que
+ * hace, bajo Forbid, es VTaskRunning = 0: despues ya no toca nada de la sesion.
+ */
+static void VideoTaskMain(void)
+{
+	BYTE wbit = AllocSignal(-1);
+	struct ML_Timer *tm = NULL;
+	LONG state = VTS_RUNNING, pulseBit = -1;
+	ULONG got = 0, serviceSig = 0, pulseSig = 0, nextMs, waitMs;
+	int haveService = 0, started = 0, errSignalled = 0;
+
+	VTaskTask = FindTask(NULL);
+	if (wbit >= 0)
+		tm = ML_TimerOpen();
+	if (wbit < 0 || tm == NULL) {
+		state = VTS_NOSIG;                         /* no deberia pasar: un proceso nuevo tiene sus 16 senales libres */
+	} else if (OpenVideo(VOpenArgs.Wanted, VOpenArgs.W, VOpenArgs.H, VOpenArgs.Fps, VOpenArgs.Windowed, VOpenArgs.Depth, VOpenArgs.LowLatency,
+	                     VOpenArgs.Pacing, VOpenArgs.WantCodec, VOpenArgs.ServerCodecs) != 0) {
+		VideoClosePlugin(NULL, NULL);              /* PLG_Open pudo salir bien y fallar despues */
+		state = VTS_FAILED;
+	} else {
+		ULONG win = 0;
+
+		StatusTask = FindTask(NULL);               /* el cuadro de estado y el overlay solo se mandan desde esta tarea (guarda de StatusPush y OverlaySend) */
+		TlOpenMs = TL_STAMP(PltGetMillis());       /* L1j: desde aqui se cuenta el gris */
+		StatusInit();
+		VDeclRead = NoteDeclaredRead(Plug.Base, (APTR)Video, Plug.Info.ApiMinor, &VDeclSig, &VDeclSigOk, &VDeclThr, &VDeclThrOk);
+		if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Window, &win) != ML_OK)
+			win = 0;
+		VWindow = win;
+		if (Plug.Info.ApiMinor >= 4) {
+			haveService = 1;
+			MLPlug_GetAttr(Plug.Base, Video, MLVA_SigMask, &serviceSig);
+		}
+		Forbid();
+		VTaskWake = FindTask(NULL);
+		VTaskWakeMask = 1UL << wbit;
+		Permit();
+		VTaskState = VTS_RUNNING;                  /* desde aqui la principal sigue; el nucleo aun no ha arrancado */
+		for (;;) {
+			/* 1. lo que llego mientras no se miraba y lo que pide la principal */
+			if (VCmdStart && !started) {
+				started = 1;
+				VideoStartPulses(&pulseSig, &pulseBit);
+			}
+			if (pulseSig != 0 && (got & pulseSig)) {   /* PACING (0.1.94): un refresco; antes de recoger imagenes (PACING.md 6) */
+				MLVideo_Pulse(Plug.Base, Video);
+				NoteShown();
+			}
+			VideoRequestsRun();
+			/* 2. entregar fotogramas y atender al plugin */
+			DrainQueue();
+			NoteShown();                           /* F4: no hace nada sin CADENCE */
+			waitMs = VIDEO_HOUSE_MS;
+			if (haveService && VideoErr == 0) {
+				LONG serr;
+
+				nextMs = 0;
+				serr = MLVideo_Service(Plug.Base, Video, &nextMs);
+				if (serr != ML_OK)
+					VideoErr = serr;
+				else if (nextMs != 0 && nextMs < waitMs)
+					waitMs = nextMs;
+				NoteShown();                       /* F4 */
+			}
+			if (VideoErr != 0 && !errSignalled) {
+				errSignalled = 1;                  /* que la principal se entere ya (su bucle sale con VideoErr); el motivo lo escribe ella al final */
+				Signal(MainTask, 1UL << QSigBit);
+			}
+			if (TlShownMs == 0 && VideoErr == 0)
+				NoteFirstShown();                  /* L1j: hasta ver la primera imagen; luego ya no */
+			if (StatusOn) {                        /* 0.1.226: el cuadro de estado, hasta la primera imagen */
+				if (TlShownMs != 0)
+					StatusOn = 0;
+				else
+					StatusPush(0);
+			}
+			if (VideoErr == 0)
+				VideoPublish();
+			/* 3. esperar: la senal de un fotograma nuevo o de una peticion, la del servicio del plugin, la de pulsos, el plazo o Ctrl-C */
+			ML_TimerRestart(tm, waitMs);
+			got = Wait((1UL << wbit) | serviceSig | pulseSig | ML_TimerMask(tm) | SIGBREAKF_CTRL_C);
+			if (got & ML_TimerMask(tm))
+				ML_TimerAck(tm);
+			if (got & SIGBREAKF_CTRL_C)
+				break;                             /* la principal cierra: el nucleo ya esta parado y la entrada cerrada */
+		}
+		Forbid();
+		VTaskWake = NULL;
+		VTaskWakeMask = 0;
+		Permit();
+		if (VsyncOn) {                             /* la tarea de pulsos para antes de cerrar el video (cierre) */
+			ML_VsyncStop();
+			VsyncOn = 0;
+			VCadDone = CadOn;                      /* F4: solo hay tabla de horas con CADENCE */
+			CadOn = 0;
+			VPaceDone = PaceActive;
+			VPulsesTotal = (ULONG)ML_VsyncTotal();
+			VPulsesJoined = (ULONG)ML_VsyncCoalesced();
+			VHadVsync = 1;
+		}
+		VideoClosePlugin(&VTaskStats, &VTaskHaveStats);
+	}
+	if (pulseBit >= 0)
+		FreeSignal(pulseBit);
+	ML_TimerClose(tm);
+	if (wbit >= 0)
+		FreeSignal(wbit);
+	Forbid();
+	if (state != VTS_RUNNING)
+		VTaskState = state;
+	VTaskRunning = 0;                              /* lo ultimo: desde aqui la principal puede seguir */
+	Permit();
+}
+
+/*
+ * Pide a la tarea de video que termine (Ctrl-C) y espera a que se marque terminada. Sin plazo (decision V5): mientras vive tiene
+ * el plugin abierto, con su ventana y su pantalla. Si tarda mas de 2 s se apunta en el registro. Se puede llamar con la tarea ya terminada.
+ */
+static void VideoTaskStop(void)
+{
+	LONG ticks = 0;
+
+	Forbid();
+	if (VTaskRunning && VTaskProc != NULL)
+		Signal(&VTaskProc->pr_Task, SIGBREAKF_CTRL_C);
+	Permit();
+	while (VTaskRunning) {
+		Delay(1);
+		ticks++;
+		if (ticks == VIDEO_STOP_NOTE)
+			LogLine("  video: la tarea de video tarda mas de 2 s en cerrar el plugin; se sigue esperando");
+	}
+	if (VTaskProc != NULL)
+		Delay(1);                                  /* como run_job (gui_main.c): un tick para que el proceso acabe de salir */
+	VTaskProc = NULL;
+	VideoViaTask = 0;
+}
+
+/*
+ * Abre el video de la sesion. Con la tarea de video crea el proceso y espera a que abra (el nucleo necesita saber el codec que se abrio, ActiveCodec,
+ * antes de arrancar); sin ella, o si no se puede crear, hace OpenVideo en la tarea principal como en la 0.4.1. Devuelve 0 si hay video, -1 si no
+ * (el motivo ya esta escrito). Si el usuario pulso Ctrl-C mientras se abria, *@breakSeen = 1 (la tarea no se puede abandonar a medio abrir).
+ */
+static int StartVideo(CONST_STRPTR wanted, int w, int h, int fps, int windowed, int depth, int lowLatency, int pacing, int wantCodec, long serverCodecs, int *breakSeen)
+{
+	struct TagItem tags[6];
+	struct Task *me = FindTask(NULL);
+	LONG ticks = 0;
+	int rc;
+
+	*breakSeen = 0;
+	VideoMode = VM_NONE;
+	VideoViaTask = 0;
+	if (!VideoTaskEnv) {
+		VideoMode = VM_MAINENV;
+		return OpenVideo(wanted, w, h, fps, windowed, depth, lowLatency, pacing, wantCodec, serverCodecs);
+	}
+	VOpenArgs.Wanted = wanted;
+	VOpenArgs.W = w;
+	VOpenArgs.H = h;
+	VOpenArgs.Fps = fps;
+	VOpenArgs.Windowed = windowed;
+	VOpenArgs.Depth = depth;
+	VOpenArgs.LowLatency = lowLatency;
+	VOpenArgs.Pacing = pacing;
+	VOpenArgs.WantCodec = wantCodec;
+	VOpenArgs.ServerCodecs = serverCodecs;
+	VTaskPri = (LONG)ML_ThreadPriority("Video", (long)me->tc_Node.ln_Pri);   /* 0.4.9: stream.pri.video, como la tarea de audio (0.4.1) y los hilos Video* del nucleo; si no hay prioridades fijadas (-128) hereda la de la principal (stream.pri.main) */
+	VTaskState = VTS_OPENING;
+	VCmdStart = 0;
+	VideoViaTask = 1;
+	VTaskRunning = 1;                              /* antes de crear: la tarea puede correr y terminar antes de que vuelva CreateNewProc */
+	tags[0].ti_Tag = NP_Entry;     tags[0].ti_Data = (ULONG)VideoTaskMain;
+	tags[1].ti_Tag = NP_Name;      tags[1].ti_Data = (ULONG)"Moonlight video";
+	tags[2].ti_Tag = NP_StackSize; tags[2].ti_Data = VIDEO_TASK_STACK;
+	tags[3].ti_Tag = NP_Priority;  tags[3].ti_Data = (ULONG)VTaskPri;
+	tags[4].ti_Tag = NP_Cli;       tags[4].ti_Data = 0;
+	tags[5].ti_Tag = TAG_DONE;     tags[5].ti_Data = 0;
+	VTaskProc = CreateNewProc(tags);
+	if (VTaskProc == NULL) {
+		VTaskRunning = 0;
+		VideoViaTask = 0;
+		VTaskState = VTS_NONE;
+		VideoMode = VM_MAINFB;
+		LogLine("  video: CreateNewProc fallo; el video va en la tarea principal, como en la 0.4.1");
+		return OpenVideo(wanted, w, h, fps, windowed, depth, lowLatency, pacing, wantCodec, serverCodecs);
+	}
+	VideoMode = VM_TASK;
+	while (VTaskState == VTS_OPENING) {            /* sondeo cada tick: no gasta una senal de la principal */
+		Delay(1);
+		ticks++;
+		if (SetSignal(0, 0) & SIGBREAKF_CTRL_C) {
+			SetSignal(0, SIGBREAKF_CTRL_C);
+			*breakSeen = 1;
+		}
+		if (ticks == VIDEO_OPEN_NOTE)
+			LogLine("  video: abrir el plugin de video tarda mas de 10 s; se sigue esperando");
+	}
+	if (VTaskState == VTS_NOSIG) {
+		VideoTaskStop();                           /* ya termino o esta terminando: que acabe antes de tocar nada */
+		VideoMode = VM_MAINFB;
+		LogLine("  video: la tarea de video no consiguio senal o temporizador; el video va en la tarea principal, como en la 0.4.1");
+		return OpenVideo(wanted, w, h, fps, windowed, depth, lowLatency, pacing, wantCodec, serverCodecs);
+	}
+	RingFlushN(0);                                 /* los textos de la apertura que escribio la tarea (Say desde otra tarea va al anillo) */
+	if (VTaskState == VTS_FAILED) {
+		VideoTaskStop();                           /* ya cerro todo; que acabe de salir */
+		return -1;
+	}
+	rc = 0;
+	if (VDeclRead)
+		NoteDeclaredLine("video", VDeclSig, VDeclSigOk, VDeclThr, VDeclThrOk);
+	return rc;
+}
+
+/* ---- audio: abrir, entregar, cerrar ------------------------------------------------------------ */
+/*
+ * Hasta la 0.4 todo esto lo hacia la tarea principal. Desde la 0.4.1 lo hace la tarea de audio (AudioTaskMain), salvo con
+ * SetEnv ML_AUDIOTASK 0 o si la tarea no se puede usar: entonces la principal, con el mismo codigo y en el mismo orden que la 0.4.
+ * Regla de los plugins (MLPT_OPENER, docs/SISTEMA_PLUGINS.md): el plugin se abre, se usa y se cierra en la MISMA tarea.
+ */
+
+/*
+ * Lo que se mira antes de abrir nada: hay plugin elegido, el nucleo dio la configuracion, es estereo y hay memoria para la cola. No toca el
+ * plugin; lo hace siempre la tarea principal. Escribe el aviso (los mismos textos que la 0.4) y devuelve 0 si no habra audio, 1 si se sigue.
+ */
+static int AudioPrecheck(void)
+{
 	if (P->AudioPlugin == NULL) {
 		Say(MLLoc_Str(MSG_SES_NOAUDIOPLUG), P->Name); /* 0.1.139: el registro no decia que no habia */
-		return;
+		return 0;
 	}
 	if (!AudioCfgOk) {
 		Say(MLLoc_Str(MSG_SES_NOAUDIOCFG), P->Name);
-		return;
+		return 0;
 	}
 	if (AudioCfg.channelCount != 2) {
 		Say(MLLoc_Str(MSG_SES_AUDIOCH), P->Name,
 		    (long)AudioCfg.channelCount);
-		return;
+		return 0;
 	}
 	if (ML_AqInit(&AQueue) != 0) {
 		Say(MLLoc_Str(MSG_SES_AUDIOQMEM), P->Name);
-		return;
+		return 0;
 	}
-	DrainQueue();                                  /* 0.1.225: abrir el plugin es lento y el video ya puede estar llegando */
+	return 1;
+}
+
+/*
+ * Abre el plugin de audio y su flujo con lo que dijo el nucleo (CbAudioInit). La llama la tarea que va a usar el plugin. No escribe en la consola:
+ * deja el resultado en AudioOpenRes y AudioOpenErr, lo que tardo en AudioOpenMs y, con MLPLUGDEBUG, el contrato en ADecl* (lo escribe
+ * AudioReportOpen desde la principal).
+ *   @drain  1 = vaciar la cola de video entre los pasos lentos (0.1.225; solo la tarea principal); 0 = no (la tarea de audio no toca el video).
+ * Devuelve AO_*. Como en la 0.4, con AO_NO2CH y AO_OPENFAIL el plugin queda abierto: lo cierra quien llamo (AudioClosePlugin).
+ * Solo estereo (el plugin de AHI y el de Paula no dan mas).
+ */
+static LONG AudioOpenPlugin(int drain)
+{
+	LONG err = ML_OK;
+	ULONG t0 = (ULONG)PltGetMillis();
+	struct MLAudioCaps caps;
+	struct TagItem tags[12];
+
+	AudioOpenErr = 0;
+	ADeclRead = 0;
+	if (drain)
+		DrainQueue();                              /* 0.1.225: abrir el plugin es lento y el video ya puede estar llegando */
 	err = PLG_Open(MLMK_Audio, (CONST_STRPTR)P->AudioPlugin, &APlug);
-	DrainQueue();
+	if (drain)
+		DrainQueue();
 	if (err != ML_OK) {
-		Say(MLLoc_Str(MSG_SES_AUDIOPLUG_NONE), P->Name, (long)err);
-		ML_AqFree(&AQueue);
-		return;
+		AudioOpenErr = err;
+		AudioOpenRes = AO_NOPLUG;
+		return AudioOpenRes;
 	}
 	APlugOpen = 1;
 	caps.Size = sizeof(caps);
 	/* Solo se mira que haga estereo. MaxRate es la frecuencia de SALIDA que da el dispositivo (Paula, unos 28 kHz): el plugin
 	 * recibe el Opus a 48 kHz y lo remuestrea, asi que compararla con la del flujo era un error (0.1.64). */
 	if (MLAudio_GetCaps(APlug.Base, &caps) == ML_OK && caps.MaxChannels < 2) {
-		Say(MLLoc_Str(MSG_SES_AUDIOPLUG_2CH), P->Name, APlug.Info.Name);
-		return;
+		AudioOpenRes = AO_NO2CH;
+		return AudioOpenRes;
 	}
 	tags[0].ti_Tag = MLAA_SampleRate;      tags[0].ti_Data = (ULONG)AudioCfg.sampleRate;
 	tags[1].ti_Tag = MLAA_Channels;        tags[1].ti_Data = (ULONG)AudioCfg.channelCount;
@@ -1789,13 +2521,16 @@ static void OpenAudio(void)
 	tags[6].ti_Tag = MLAA_AHIMode;         tags[6].ti_Data = (ULONG)P->AhiUnit;
 	tags[7].ti_Tag = MLAA_OutputRate;      tags[7].ti_Data = (ULONG)P->OutputRate;
 	tags[8].ti_Tag = MLAA_HighQuality;     tags[8].ti_Data = P->HighQuality ? 1UL : 0UL;
-	tags[9].ti_Tag = MLPA_ErrorPtr;        tags[9].ti_Data = (ULONG)&err;
-	tags[10].ti_Tag = TAG_DONE;            tags[10].ti_Data = 0;
+	tags[9].ti_Tag = MLAA_SwapChannels;    tags[9].ti_Data = P->AhiSwap ? 1UL : 0UL;   /* 0.4.2: solo lo lee ahi.mlplug (API 1.32); los demas la ignoran */
+	tags[10].ti_Tag = MLPA_ErrorPtr;       tags[10].ti_Data = (ULONG)&err;
+	tags[11].ti_Tag = TAG_DONE;            tags[11].ti_Data = 0;
 	Audio = (struct MLAudio *)MLPlug_OpenTagList(APlug.Base, tags);
-	DrainQueue();
+	if (drain)
+		DrainQueue();
 	if (Audio == NULL) {
-		Say(MLLoc_Str(MSG_SES_AUDIOPLUG_OPENFAIL), P->Name, APlug.Info.Name, (long)err);
-		return;
+		AudioOpenErr = err;
+		AudioOpenRes = AO_OPENFAIL;
+		return AudioOpenRes;
 	}
 	if (P->Volume != 100) {
 		struct TagItem v[2];
@@ -1804,11 +2539,61 @@ static void OpenAudio(void)
 		v[1].ti_Tag = TAG_DONE;     v[1].ti_Data = 0;
 		MLPlug_SetAttrsTagList(APlug.Base, Audio, v);
 	}
-	Say("%s: audio por el plugin '%s' (%ld Hz, estereo)", P->Name, APlug.Info.Name, (long)AudioCfg.sampleRate);
-	AudioQueueOn = 1;                              /* desde aqui el callback copia a la cola */
+	/* 0.3.5 (C1, C2): el contrato se pregunta aqui porque es una llamada al plugin (solo desde la tarea que lo abrio); la linea la escribe la principal */
+	ADeclRead = NoteDeclaredRead(APlug.Base, (APTR)Audio, APlug.Info.ApiMinor, &ADeclSig, &ADeclSigOk, &ADeclThr, &ADeclThrOk);
+	AudioOpenMs = (ULONG)PltGetMillis() - t0;
+	AudioOpenRes = AO_OK;
+	return AudioOpenRes;
 }
 
-/* Entrega al plugin los paquetes que esperan. Cada uno se saca de la cola con el cerrojo y se toca el plugin sin el. */
+/* Escribe el resultado de la ultima apertura con los textos de la 0.4. Solo la tarea principal (Say no se usa desde otras tareas). */
+static void AudioReportOpen(void)
+{
+	if (AudioOpenRes == AO_NOPLUG)
+		Say(MLLoc_Str(MSG_SES_AUDIOPLUG_NONE), P->Name, (long)AudioOpenErr);
+	else if (AudioOpenRes == AO_NO2CH)
+		Say(MLLoc_Str(MSG_SES_AUDIOPLUG_2CH), P->Name, APlug.Info.Name);
+	else if (AudioOpenRes == AO_OPENFAIL)
+		Say(MLLoc_Str(MSG_SES_AUDIOPLUG_OPENFAIL), P->Name, APlug.Info.Name, (long)AudioOpenErr);
+	else
+		Say("%s: audio por el plugin '%s' (%ld Hz, estereo)", P->Name, APlug.Info.Name, (long)AudioCfg.sampleRate);
+	if (ADeclRead)
+		NoteDeclaredLine("audio", ADeclSig, ADeclSigOk, ADeclThr, ADeclThrOk);
+}
+
+/*
+ * Cierra el flujo y el plugin, si estan abiertos. Con @st distinto de NULL pide antes las estadisticas (*@haveSt = 1 si las dio). La llama la tarea
+ * que abrio el plugin. Se puede llamar sin nada abierto.
+ */
+static void AudioClosePlugin(struct MLAudioStats *st, int *haveSt)
+{
+	if (haveSt != NULL)
+		*haveSt = 0;
+	if (Audio != NULL) {
+		if (st != NULL) {
+			st->Size = sizeof(*st);
+			if (MLAudio_GetStats(APlug.Base, Audio, st) == ML_OK && haveSt != NULL)
+				*haveSt = 1;
+		}
+		MLPlug_Close(APlug.Base, Audio);
+		Audio = NULL;
+	}
+	if (APlugOpen) {
+		PLG_Close(&APlug);
+		APlugOpen = 0;
+	}
+}
+
+/* El audio en la tarea principal, como en la 0.4: abre y, si abrio, activa la cola. El texto lo escribe ya. */
+static void OpenAudioMain(void)
+{
+	AudioOpenPlugin(1);
+	AudioReportOpen();
+	if (AudioOpenRes == AO_OK)
+		AudioQueueOn = 1;                          /* desde aqui el callback copia a la cola */
+}
+
+/* Entrega al plugin los paquetes que esperan. Cada uno se saca de la cola con el cerrojo y se toca el plugin sin el. Solo la tarea que lo abrio. */
 static void DrainAudio(void)
 {
 	int len;
@@ -1828,22 +2613,162 @@ static void DrainAudio(void)
 	}
 }
 
+/*
+ * 0.4.1: el cuerpo de la tarea de audio. La crea StartAudio con CreateNewProc. Abre el plugin, avisa al nucleo de a quien
+ * despertar, toca lo que llega hasta recibir Ctrl-C y lo cierra todo. Nunca escribe en la consola: deja el estado en ATaskState y la principal
+ * lo cuenta (AudioTaskPoll). Lo ultimo que hace, bajo Forbid, es ATaskRunning = 0: despues ya no toca nada de la sesion.
+ */
+static void AudioTaskMain(void)
+{
+	BYTE bit = AllocSignal(-1);
+	LONG state = ATS_PLAYING;
+
+	if (bit < 0) {
+		state = ATS_NOSIG;                         /* no deberia pasar: un proceso nuevo tiene sus 16 senales libres */
+	} else if (AudioOpenPlugin(0) != AO_OK) {
+		AudioClosePlugin(NULL, NULL);              /* lo que llegara a abrirse (con AO_NO2CH el plugin queda abierto) */
+		state = ATS_FAILED;
+	} else {
+		ULONG got;
+
+		Forbid();
+		ATaskWake = FindTask(NULL);
+		ATaskWakeMask = 1UL << bit;
+		Permit();
+		AudioQueueOn = 1;                          /* desde aqui el callback copia a la cola y nos despierta */
+		ATaskState = ATS_PLAYING;
+		for (;;) {
+			got = Wait((1UL << bit) | SIGBREAKF_CTRL_C);
+			if (got & SIGBREAKF_CTRL_C)
+				break;                             /* la principal cierra: el nucleo ya esta parado (CloseAudio) */
+			DrainAudio();
+		}
+		AudioQueueOn = 0;
+		Forbid();
+		ATaskWake = NULL;
+		ATaskWakeMask = 0;
+		Permit();
+		AudioClosePlugin(&ATaskStats, &ATaskHaveStats);
+	}
+	if (bit >= 0)
+		FreeSignal(bit);
+	Forbid();
+	if (state != ATS_PLAYING)
+		ATaskState = state;
+	ATaskRunning = 0;                              /* lo ultimo: desde aqui la principal puede liberar la cola y seguir */
+	Permit();
+}
+
+/*
+ * Pide a la tarea de audio que termine (Ctrl-C) y espera a que se marque terminada. Sin plazo (decision A6): mientras vive
+ * tiene el plugin abierto y usa la cola. Si tarda mas de 2 s se apunta en el registro. Se puede llamar con la tarea ya terminada.
+ */
+static void AudioTaskStop(void)
+{
+	LONG ticks = 0;
+
+	Forbid();
+	if (ATaskRunning && ATaskProc != NULL)
+		Signal(&ATaskProc->pr_Task, SIGBREAKF_CTRL_C);
+	Permit();
+	while (ATaskRunning) {
+		Delay(1);
+		ticks++;
+		if (ticks == AUDIO_STOP_NOTE)
+			LogLine("  audio: la tarea de audio tarda mas de 2 s en cerrar el plugin; se sigue esperando");
+	}
+	if (ATaskProc != NULL)
+		Delay(1);                                  /* como run_job (gui_main.c): un tick para que el proceso acabe de salir */
+	ATaskProc = NULL;
+}
+
+/*
+ * La tarea principal mira el buzon de la tarea de audio y, la primera vez que hay resultado, lo escribe (mismos textos que la 0.4).
+ *   @closing  0 = en el bucle: si la tarea no consiguio senal, la principal abre el audio como en la 0.4; 1 = al cerrar: solo se escribe.
+ */
+static void AudioTaskPoll(int closing)
+{
+	LONG st;
+
+	if (AudioMode != AM_TASK || ATaskReported)
+		return;
+	st = ATaskState;
+	if (st == ATS_OPENING)
+		return;
+	ATaskReported = 1;
+	if (st == ATS_NOSIG) {
+		AudioTaskStop();                           /* ya termino o esta terminando: que acabe antes de tocar nada */
+		AudioViaTask = 0;
+		AudioMode = AM_MAINFB;
+		if (closing)
+			return;
+		LogLine("  audio: la tarea de audio no consiguio senal; el audio va en la tarea principal, como en la 0.4");
+		OpenAudioMain();
+		Say("%s: audio abierto en %lu ms", P->Name, (unsigned long)AudioOpenMs);
+		return;
+	}
+	AudioReportOpen();
+	if (st == ATS_PLAYING)
+		Say("%s: audio abierto en %lu ms", P->Name, (unsigned long)AudioOpenMs);
+}
+
+/*
+ * Arranca el audio de la sesion (la llama la tarea principal con el nucleo ya en marcha). Con la tarea de audio no espera a que el plugin abra:
+ * el resultado lo escribe AudioTaskPoll en el bucle. Sin ella (ML_AUDIOTASK 0, o si CreateNewProc falla) hace lo de la 0.4.
+ */
+static void StartAudio(void)
+{
+	struct TagItem tags[6];
+	struct Task *me = FindTask(NULL);
+
+	AudioMode = AM_NONE;
+	if (!AudioPrecheck())
+		return;
+	if (!AudioTaskEnv) {
+		AudioMode = AM_MAINENV;
+		OpenAudioMain();
+		return;
+	}
+	ATaskPri = (LONG)ML_ThreadPriority("Audio", (long)me->tc_Node.ln_Pri);   /* stream.pri.audio, como los hilos Audio* del nucleo */
+	ATaskState = ATS_OPENING;
+	ATaskReported = 0;
+	ATaskHaveStats = 0;
+	AudioViaTask = 1;
+	ATaskRunning = 1;                              /* antes de crear: la tarea puede correr y terminar antes de que vuelva CreateNewProc */
+	tags[0].ti_Tag = NP_Entry;     tags[0].ti_Data = (ULONG)AudioTaskMain;
+	tags[1].ti_Tag = NP_Name;      tags[1].ti_Data = (ULONG)"Moonlight audio";
+	tags[2].ti_Tag = NP_StackSize; tags[2].ti_Data = AUDIO_TASK_STACK;
+	tags[3].ti_Tag = NP_Priority;  tags[3].ti_Data = (ULONG)ATaskPri;
+	tags[4].ti_Tag = NP_Cli;       tags[4].ti_Data = 0;
+	tags[5].ti_Tag = TAG_DONE;     tags[5].ti_Data = 0;
+	ATaskProc = CreateNewProc(tags);
+	if (ATaskProc == NULL) {
+		ATaskRunning = 0;
+		AudioViaTask = 0;
+		ATaskState = ATS_NONE;
+		AudioMode = AM_MAINFB;
+		LogLine("  audio: CreateNewProc fallo; el audio va en la tarea principal, como en la 0.4");
+		OpenAudioMain();
+		return;
+	}
+	AudioMode = AM_TASK;
+}
+
 /* Cierra el audio y, si se pide, saca sus numeros. Se llama con el nucleo ya parado (nadie mas toca la cola). */
 static void CloseAudio(struct MLAudioStats *st, int *haveSt)
 {
 	*haveSt = 0;
 	AudioQueueOn = 0;
-	if (Audio != NULL) {
-		st->Size = sizeof(*st);
-		if (MLAudio_GetStats(APlug.Base, Audio, st) == ML_OK)
+	if (AudioMode == AM_TASK) {
+		AudioTaskStop();                           /* 0.4.1: la tarea cierra el plugin y deja sus estadisticas */
+		AudioTaskPoll(1);                          /* si termino antes de que la principal dijera como fue la apertura */
+		AudioViaTask = 0;
+		if (ATaskHaveStats) {
+			*st = ATaskStats;
 			*haveSt = 1;
-		MLPlug_Close(APlug.Base, Audio);
-		Audio = NULL;
-	}
-	if (APlugOpen) {
-		PLG_Close(&APlug);
-		APlugOpen = 0;
-	}
+		}
+	} else
+		AudioClosePlugin(st, haveSt);
 	AudioQDrops = AQueue.dropped;                  /* Free pone la cola a cero */
 	ML_AqFree(&AQueue);
 }
@@ -1884,7 +2809,11 @@ static void OpenInput(void)
 		Say(MLLoc_Str(MSG_SES_INPUT_NOVIDEO), P->Name);
 		return;
 	}
-	if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Window, &win) != ML_OK || win == 0) {
+	if (VideoViaTask)
+		win = VWindow;                             /* 0.4.2: la leyo la tarea de video al abrir (llama al plugin: solo ella) */
+	else if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Window, &win) != ML_OK)
+		win = 0;
+	if (win == 0) {
 		Say(MLLoc_Str(MSG_SES_INPUT_NOWINDOW), P->Name);
 		return;
 	}
@@ -2012,6 +2941,64 @@ static void CloseInput(void)
 		IPlugOpen = 0;
 	}
 	SigRelease(&InSigBit);                         /* 0.2.0: no libera el bit de la cola */
+}
+
+/*
+ * 0.4.8 (API 1.34): la ventana principal esta ahora en la pantalla publica @name (el Poll de la ventana lo averigua con GUIM_ScreenName tras MLGX_ScreenChanged):
+ * si el video en ventana esta en otra, se pasa a esa SIN parar la sesion del decodificador (el plugin abre la ventana nueva y cierra la vieja; ver window_move
+ * en videocodecwin). No hace nada sin video en ventana, con un plugin anterior a la 1.34, con un nombre vacio (principal iconificada: no hay pantalla) o si es la
+ * pantalla en que ya esta. El plugin de entrada engancha su puerto a la ventana (MLIA_Window): se cierra ANTES de mover y se vuelve a abrir despues con la ventana
+ * que haya (la nueva, o la vieja si no se pudo mover). La captura del raton se pierde (se vuelve a pedir con un clic); una tecla pulsada en ese instante puede
+ * quedar pulsada en el servidor hasta que se vuelva a pulsar. Solo desde la tarea principal, que es la que abrio la entrada.
+ */
+void ML_StreamFollowScreen(const char *name)
+{
+	int hadInput, tries, safe = 1;
+	ULONG win = 0;
+	LONG rc;
+
+	if (P == NULL || !P->Windowed || Video == NULL || VideoErr != 0 || Plug.Info.ApiMinor < SCREEN_API_MINOR || name == NULL || name[0] == 0 ||
+	    FindTask(NULL) != MainTask || strlen(name) >= SCREEN_NAME_SIZE)
+		return;
+	if (strcmp(name, ScrCur) == 0 || strcmp(name, ScrFail) == 0)
+		return;
+	hadInput = IPlugOpen;
+	if (hadInput)
+		CloseInput();
+	if (VideoViaTask) {
+		Forbid();
+		strcpy(VScrName, name);
+		VScrReq++;
+		Permit();
+		VideoNudge();
+		for (tries = 0; tries < SCREEN_WAIT_TICKS && VScrDone != VScrReq; tries++)
+			Delay(1);
+		if (VScrDone != VScrReq) {
+			rc = MLERR_BADSTATE;                  /* la tarea no contesto: la peticion sigue en pie y la ventana puede cambiar despues; la entrada NO se vuelve a abrir (se engancharia a una ventana que puede cerrarse) */
+			safe = 0;
+			RingPrintf("video: la tarea de video no contesto al cambio de pantalla");
+		} else {
+			rc = VScrResult;
+			win = VScrWin;
+		}
+	} else
+		rc = VideoScreenMove(name, &win);
+	if (rc == ML_OK) {
+		if (win != 0)
+			VWindow = win;                         /* OpenInput usa esta con la tarea de video */
+		strcpy(ScrCur, name);
+		ScrFail[0] = 0;
+		RingPrintf("video: la ventana pasa a la pantalla '%s'", name);
+		Say("Moonlight: ventana de video en la pantalla '%s'", name);
+	} else {
+		strcpy(ScrFail, name);
+		RingPrintf("video: la ventana no pasa a la pantalla '%s' (%ld)", name, (long)rc);
+		Say("Moonlight: la ventana de video no pasa a la pantalla '%s' (se queda donde esta)", name);
+	}
+	if (hadInput && safe)
+		OpenInput();
+	else if (hadInput)
+		Say("Moonlight: sin teclado ni raton en la ventana de video (la tarea de video no contesto al cambio de pantalla)");
 }
 
 /* TRUE si a y b son la misma palabra sin mirar mayusculas (solo ASCII). */
@@ -2393,6 +3380,20 @@ static void ResetState(void)
 	Audio = NULL;
 	APlugOpen = 0;
 	AudioPlays = AudioPlayErrs = AudioQDrops = 0;
+	AudioMode = AM_NONE;                             /* 0.4.1: la tarea de audio */
+	AudioViaTask = 0;
+	ATaskRunning = 0;
+	ATaskProc = NULL;
+	ATaskWake = NULL;
+	ATaskWakeMask = 0;
+	ATaskState = ATS_NONE;
+	ATaskReported = 0;
+	ATaskPri = 0;
+	ATaskHaveStats = 0;
+	AudioOpenRes = AO_OK;
+	AudioOpenErr = 0;
+	AudioOpenMs = 0;
+	ADeclRead = 0;
 	RingHead = RingTail = 0;
 	Frames = IdrFrames = VideoBytes = AudioSamples = AudioBytes = 0;
 	FirstFrameMs = 0;
@@ -2415,9 +3416,41 @@ static void ResetState(void)
 		StopBudgetOn = 1;                                /* SetEnv ML_STOPBUDGET 0 devuelve la parada y DrainQueue a como eran en la 0.2.4 */
 		if (GetVar((CONST_STRPTR)"ML_STOPBUDGET", (STRPTR)sb, (LONG)sizeof(sb), 0) >= 0 && sb[0] == '0')
 			StopBudgetOn = 0;
+		AudioTaskEnv = 1;                                /* 0.4.1: SetEnv ML_AUDIOTASK 0 devuelve el audio a la tarea principal, como en la 0.4 */
+		if (GetVar((CONST_STRPTR)"ML_AUDIOTASK", (STRPTR)sb, (LONG)sizeof(sb), 0) >= 0 && sb[0] == '0')
+			AudioTaskEnv = 0;
 	}
 	Video = NULL;
 	PlugOpen = 0;
+	VideoTaskEnv = 1;                                /* 0.4.2: SetEnv ML_VIDEOTASK 0 devuelve el video a la tarea principal, como en la 0.4.1 */
+	{
+		char vb[8];
+
+		if (GetVar((CONST_STRPTR)"ML_VIDEOTASK", (STRPTR)vb, (LONG)sizeof(vb), 0) >= 0 && vb[0] == '0')
+			VideoTaskEnv = 0;
+	}
+	VideoMode = VM_NONE;
+	VideoViaTask = 0;
+	VTaskRunning = 0;
+	VTaskProc = NULL;
+	VTaskTask = NULL;
+	VTaskWake = NULL;
+	VTaskWakeMask = 0;
+	VTaskState = VTS_NONE;
+	VCmdStart = 0;
+	VWindow = 0;
+	VDeclRead = 0;
+	VTaskHaveStats = 0;
+	VHadVsync = 0;
+	VPubValid = 0;
+	VWarnVer = VWarnSeen = 0;
+	VScrReq = VScrSeen = VScrDone = 0;             /* 0.4.8 */
+	VScrResult = 0;
+	VScrWin = 0;
+	ScrFail[0] = 0;
+	OvReqVer = OvReqSeen = 0;
+	OvResetReq = 0;
+	StatusStepInVer = StatusStepSeen = 0;
 	SeenDropped = WaitKey = Submitted = NeedKeys = SkippedDelta = 0;
 	VideoErr = 0;
 	QueueDrops = 0;
@@ -2691,6 +3724,9 @@ static long StreamRun(const struct ML_StreamParams *params)
 		LogStart();
 	ML_ThreadSetTrace(LogThread);   /* 0.1.141: cada hilo del nucleo al registro, con la direccion de su tarea */
 	ResetState();
+	ScrCur[0] = 0;                                 /* 0.4.8: donde esta la ventana de video: la pantalla con que se abre (MLVA_PubScreen) o la de omision */
+	if (P->PubScreen != NULL && strlen(P->PubScreen) < sizeof(ScrCur))
+		strcpy(ScrCur, P->PubScreen);
 	InitSemaphore(&RingLock);
 	InitSemaphore(&QLock);
 	InitSemaphore(&AQLock);
@@ -2823,30 +3859,36 @@ static long StreamRun(const struct ML_StreamParams *params)
 	if (si.maxLumaPixelsHevc == 0 && si.codecModeSupport != 0)
 		hevcMask &= ~(long)SCM_HEVC;
 	/* 3b. el plugin de video, ANTES de lanzar nada: sin decodificador no se arranca la aplicacion (V3) */
-	if (!P->NoVideo && OpenVideo((CONST_STRPTR)P->Plugin, sc.width, sc.height, sc.fps, P->Windowed ? 1 : 0, P->Depth == 32 ? 32 : 16, P->LowLatency ? 1 : 0, P->Pacing ? 1 : 0,
-	                             P->Codec, hevcMask) != 0) {
-		ret = ML_STREAM_WARN;
-		goto out;
+	OverlayOn = P->Overlay ? 1 : 0;                /* 0.1.227: el overlay de estadisticas (MLVA_OverlayText); 0.4.2: antes de abrir, la tarea de video lo lee */
+	OvHavePrev = 0;
+	OverlayFps = (ULONG)sc.fps;
+	if (!P->NoVideo) {
+		int brk = 0;
+
+		/* 0.4.2: con la tarea de video, ella abre el plugin y esta tarea espera a que termine; sin ella (ML_VIDEOTASK 0) se abre aqui como en la 0.4.1 */
+		if (StartVideo((CONST_STRPTR)P->Plugin, sc.width, sc.height, sc.fps, P->Windowed ? 1 : 0, P->Depth == 32 ? 32 : 16, P->LowLatency ? 1 : 0, P->Pacing ? 1 : 0,
+		               P->Codec, hevcMask, &brk) != 0) {
+			ret = ML_STREAM_WARN;
+			goto out;
+		}
+		if (brk) {                                 /* Ctrl-C mientras se abria el video: ya se puede cerrar en orden */
+			Say(MLLoc_Str(MSG_SES_CTRLC), P->Name);
+			goto out;
+		}
 	}
 	if (P->NoVideo)                                /* 0.3.41: sin plugin solo se cuentan fotogramas; el codec lo dice el servidor */
 		ActiveCodec = (P->Codec != MLPV_CodecH264 && (hevcMask & SCM_HEVC) != 0) ? MLCODEC_H265 : MLCODEC_H264;   /* 0.4: auto tambien */
 	sc.supportedVideoFormats = ActiveCodec == MLCODEC_H265 ? VIDEO_FORMAT_H265 : VIDEO_FORMAT_H264;   /* 0.3.41: solo el que se abrio; el nucleo no elige otro */
-	TlOpenMs = TL_STAMP(PltGetMillis());           /* L1j: desde aqui se cuenta el gris */
+	if (VideoMode != VM_TASK) {                    /* con la tarea de video estas tres las hizo ella al abrir */
+		TlOpenMs = TL_STAMP(PltGetMillis());       /* L1j: desde aqui se cuenta el gris */
+		StatusTask = FindTask(NULL);               /* 0.1.226: el cuadro de estado del video (MLVA_StatusText) */
+		StatusInit();
+	}
 	SigProbe("tras abrir el plugin de video");     /* 0.1.332 (TEMPORAL) */
-	NoteDeclared("video", Plug.Base, Video, Plug.Info.ApiMinor);
-	StatusTask = FindTask(NULL);                   /* 0.1.226: el cuadro de estado del video (MLVA_StatusText) */
-	OverlayOn = P->Overlay ? 1 : 0;                /* 0.1.227: el overlay de estadisticas (MLVA_OverlayText) */
-	OvHavePrev = 0;
-	OverlayFps = (ULONG)sc.fps;
+	if (VideoMode != VM_TASK)
+		NoteDeclared("video", Plug.Base, Video, Plug.Info.ApiMinor);   /* con la tarea, StartVideo escribio ya la linea */
 	SnHave = 0;                                    /* 0.1.278: STATS de ARexx empieza de cero en cada sesion */
 	SnapRtt = SnapCpu = -1;
-	StatusT0Ms = (ULONG)PltGetMillis();
-	StatusSentMs = 0;
-	StatusStepMs = (ULONG)PltGetMillis();
-	StatusLast[0] = 0;
-	StatusRefSent = 0;                             /* 0.1.243 */
-	StatusOn = 1;
-	StatusStep[0] = 0;
 
 	/* 4. /launch (o /resume si ya hay una aplicacion en marcha) */
 	lp.appId = appId;
@@ -2930,12 +3972,14 @@ static long StreamRun(const struct ML_StreamParams *params)
 	{
 		ULONG openT = (ULONG)PltGetMillis();
 
-		OpenAudio();                               /* con el nucleo ya en marcha: lleva la config de audio (CbAudioInit) */
+		StartAudio();                              /* con el nucleo ya en marcha: lleva la config de audio (CbAudioInit). 0.4.1: en su tarea */
 		ML_SockEvent(42, 0);                       /* 0.1.324: tras OpenAudio */
 		SigProbe("tras abrir el audio");           /* 0.1.332 (TEMPORAL) */
-		NoteDeclared("audio", APlug.Base, Audio, APlug.Info.ApiMinor);
 		DrainQueue();
-		Say("%s: audio abierto en %lu ms", P->Name, (unsigned long)((ULONG)PltGetMillis() - openT));
+		if (AudioMode != AM_TASK)                  /* 0.4.1: con la tarea, el resultado y el tiempo los escribe AudioTaskPoll cuando abra */
+			Say("%s: audio abierto en %lu ms", P->Name, (unsigned long)((ULONG)PltGetMillis() - openT));
+		else
+			AudioTaskPoll(0);
 		PadGuard("tras OpenAudio");
 		openT = (ULONG)PltGetMillis();
 		ML_SockEvent(43, 0);                       /* 0.1.324: antes de OpenInput */
@@ -2961,18 +4005,20 @@ static long StreamRun(const struct ML_StreamParams *params)
 	 * contadores. El temporizador se re-arma cada vuelta con el plazo mas corto de esos.
 	 * Con un plugin anterior a la 1.4 no hay servicio y el temporizador es el de 100 ms de siempre.
 	 */
-	if (Video != NULL && Plug.Info.ApiMinor >= 4) {
-		haveService = 1;
-		MLPlug_GetAttr(Plug.Base, Video, MLVA_SigMask, &serviceSig);
-	}
-	PaceActive = 0;
-	if (P->Pacing && Video != NULL && Plug.Info.ApiMinor >= 10) {
-		ULONG on = 0;
+	if (VideoMode != VM_TASK) {                    /* 0.4.2: con la tarea de video, su SigMask y su PACING los lee ella (VideoTaskMain, VideoStartPulses) */
+		if (Video != NULL && Plug.Info.ApiMinor >= 4) {
+			haveService = 1;
+			MLPlug_GetAttr(Plug.Base, Video, MLVA_SigMask, &serviceSig);
+		}
+		PaceActive = 0;
+		if (P->Pacing && Video != NULL && Plug.Info.ApiMinor >= 10) {
+			ULONG on = 0;
 
-		if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Pacing, &on) == ML_OK && on)
-			PaceActive = 1;
-		else
-			Say(MLLoc_Str(MSG_SES_NOPRESENTQ_ACT), P->Name);
+			if (MLPlug_GetAttr(Plug.Base, Video, MLVA_Pacing, &on) == ML_OK && on)
+				PaceActive = 1;
+			else
+				Say(MLLoc_Str(MSG_SES_NOPRESENTQ_ACT), P->Name);
+		}
 	}
 	ML_SockEvent(46, 0);                           /* 0.1.324: tras "conexion abierta" y los atributos del plugin */
 	t0 = (ULONG)PltGetMillis();
@@ -2986,7 +4032,10 @@ static long StreamRun(const struct ML_StreamParams *params)
 	 * refresco). Si PACING esta activo y la tarea no arranca, se APAGA la cola en el plugin: sin pulsos solo se veria una imagen de cada intervalo
 	 * eterno.
 	 */
-	if ((P->Cadence || PaceActive) && Video != NULL && VideoErr == 0) {
+	if (VideoMode == VM_TASK) {
+		VCmdStart = 1;                             /* 0.4.2: la tarea de video arranca la cadencia y los pulsos (VideoStartPulses), con ella como destino */
+		VideoNudge();
+	} else if ((P->Cadence || PaceActive) && Video != NULL && VideoErr == 0) {
 		PresCount = 0;
 		PresSeen = 0;
 		if (PaceActive) {
@@ -3081,7 +4130,10 @@ static long StreamRun(const struct ML_StreamParams *params)
 		PadGuard("bucle: tras DrainQueue");
 		ML_SockEvent(34, 0);                      /* 0.1.323: tras la cola de video */
 		NoteShown();                              /* F4: no hace nada sin CADENCE */
-		DrainAudio();
+		if (!AudioViaTask)
+			DrainAudio();                          /* como en la 0.4 (ML_AUDIOTASK 0 o sin tarea) */
+		else
+			AudioTaskPoll(0);                      /* 0.4.1: el audio lo toca su tarea; aqui solo se escribe el resultado de abrirlo */
 		PadGuard("bucle: tras DrainAudio");
 		ML_SockEvent(35, 0);                      /* 0.1.323: tras el audio */
 		if (haveService && Video != NULL && VideoErr == 0) {
@@ -3145,7 +4197,7 @@ static long StreamRun(const struct ML_StreamParams *params)
 			}
 			if (OverlayOn && ticks / 10 > ovSecs) {    /* 0.1.227: una vez por segundo, solo con el overlay encendido */
 				ovSecs = ticks / 10;
-				OverlayUpdate(cpuLast, rttLast);
+				OverlayRequest(cpuLast, rttLast);       /* 0.4.2: con la tarea de video la hace ella */
 			}
 			/* 0.1.138: latido al registro cada segundo, con QUIET o sin el (solo a disco: no frena la consola) */
 			if (ticks / 10 > logSecs) {
@@ -3170,8 +4222,7 @@ static long StreamRun(const struct ML_StreamParams *params)
 				             (long)shownSecs, (unsigned long)Frames, (unsigned long)IdrFrames, (unsigned long)VideoBytes,
 				             (unsigned long)AudioSamples);
 				if (Video != NULL && n > 0 && n < (int)sizeof(state)) {
-					vst.Size = sizeof(vst);
-					MLVideo_GetStats(Plug.Base, Video, &vst);
+					VideoStatsGet(&vst, NULL);        /* 0.4.2: con la tarea de video, las ultimas que publico */
 					n += snprintf(state + n, sizeof(state) - (size_t)n, "; mostrados %lu, tirados %lu",
 					              (unsigned long)vst.FramesShown, (unsigned long)QueueDrops);
 				}
@@ -3217,7 +4268,7 @@ out:
 		ML_ThreadSetTrace(NULL);       /* LiStopConnection() ya espero a los hilos del nucleo */
 		RingFlush();
 	}
-	if (VsyncOn) {
+	if (VideoMode != VM_TASK && VsyncOn) {           /* 0.4.2: con la tarea de video, ella para los pulsos al cerrar */
 		ML_VsyncStop();                              /* la tarea de pulsos para antes de cerrar el video */
 		VsyncOn = 0;
 		CadDone = CadOn;                             /* F4: solo hay tabla de horas con CADENCE */
@@ -3234,7 +4285,20 @@ out:
 	CloseInput();
 	ClosePad();
 	/* El nucleo ya no llama mas: se cierra el video (esto cierra tambien su pantalla) antes de seguir escribiendo. */
-	if (Video != NULL) {
+	if (VideoMode == VM_TASK) {
+		/* 0.4.2: la tarea de video para los pulsos, hace el ultimo envio, pide las estadisticas y cierra el plugin; aqui se espera sin plazo */
+		VideoTaskStop();
+		if (VTaskHaveStats) {
+			vst = VTaskStats;
+			haveStats = 1;
+		}
+		if (VHadVsync) {
+			CadDone = VCadDone;
+			paceDone = VPaceDone;
+			pulsesTotal = VPulsesTotal;
+			pulsesJoined = VPulsesJoined;
+		}
+	} else if (Video != NULL) {
 		struct MLVideoUnit fin;
 
 		fin.Size = sizeof(fin);
@@ -3297,6 +4361,18 @@ out:
 		Say("Total: %lu fotogramas (%ld.%ld por segundo), %lu IDR, %lu bytes de video", (unsigned long)Frames,
 		    (long)(fpsx10 / 10), (long)(fpsx10 % 10), (unsigned long)IdrFrames, (unsigned long)VideoBytes);
 		Say("       %lu paquetes de audio, %lu bytes", (unsigned long)AudioSamples, (unsigned long)AudioBytes);
+		if (AudioMode == AM_TASK)                  /* 0.4.1: donde fue el audio, para comparar medidas con el mismo binario */
+			Say("       audio: en su tarea (prioridad %ld)", (long)ATaskPri);
+		else if (AudioMode == AM_MAINENV)
+			Say("       audio: en la tarea principal (ML_AUDIOTASK 0)");
+		else if (AudioMode == AM_MAINFB)
+			Say("       audio: en la tarea principal (no se pudo usar la tarea de audio)");
+		if (VideoMode == VM_TASK)                  /* 0.4.2: donde fue el video, para comparar medidas con el mismo binario */
+			Say("       video: en su tarea (prioridad %ld)", (long)VTaskPri);
+		else if (VideoMode == VM_MAINENV)
+			Say("       video: en la tarea principal (ML_VIDEOTASK 0)");
+		else if (VideoMode == VM_MAINFB)
+			Say("       video: en la tarea principal (no se pudo usar la tarea de video)");
 		if (haveAst) {
 			Say("       audio: %lu entregados al plugin, %lu tocados, %lu tirados por el plugin, %lu por la cola, %lu errores de decodificar",
 			    (unsigned long)AudioPlays, (unsigned long)ast.PacketsPlayed, (unsigned long)ast.PacketsDropped,

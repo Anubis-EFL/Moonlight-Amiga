@@ -89,6 +89,7 @@ struct MLAudioStats
 #define MLAA_ErrorPtr MLPA_ErrorPtr          /* LONG *: recibe el MLERR_* si la apertura falla (etiqueta comun) */
 #define MLAA_OutputRate (MLAA_Base + 9)      /* frecuencia de salida deseada en Hz [0: la mejor que de la salida] */
 #define MLAA_HighQuality (MLAA_Base + 10)    /* BOOL, solo audio nativo: 14 bits uniendo canales en lugar de 8 bits [FALSE] */
+#define MLAA_SwapChannels (MLAA_Base + 12)   /* BOOL, solo plugins de AHI (API 1.32): intercambia el canal izquierdo y el derecho antes de escribir en AHI [FALSE]. Un plugin que no la conoce la ignora */
 
 /* Para MLA_SetAttrsTagList(), con el flujo en marcha. */
 #define MLAA_TestTone (MLAA_Base + 11)       /* BOOL, solo diagnostico (API 1.3): sustituye el sonido por un tono de 440 Hz fuerte; se puede dar con MLA_SetAttrsTagList [FALSE] */

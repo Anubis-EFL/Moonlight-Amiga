@@ -178,6 +178,8 @@ struct MainWin
 	Object *AppsContent;
 	Object *Quick;        /* la zona de preferencias rapidas; 0 si el programa no la da */
 	Object *QChoose[MLG_QUICK_FIELDS];
+	Object *QUse, *QSave; /* 0.4.11: los botones Usar y Grabar de la fila rapida */
+	BOOL QuickOff;        /* 0.4.11: la fila rapida esta deshabilitada porque corre una accion que no deshabilita el cuerpo (Buscar, Actualizar, caratulas, Seleccionar) */
 	ULONG QCount[MLG_QUICK_FIELDS];
 	UBYTE QText[MLG_QUICK_FIELDS][MLG_QUICK_MAX][MLG_QUICK_LABEL]; /* las etiquetas de los selectores (el selector guarda punteros) */
 	STRPTR QPtr[MLG_QUICK_FIELDS][MLG_QUICK_MAX + 1];
@@ -819,6 +821,38 @@ static void ctl_add(struct MainWin *mw, Object *obj)
 }
 
 /*
+ * 0.4.11: deshabilita (@dis) o habilita los selectores y los botones de la fila rapida (no su marco ni el resto del cuerpo). Con la ventana a NULL
+ * si no se ven, como el resto de controles.
+ */
+static void quick_dis(struct MainWin *mw, struct Window *win, BOOL dis)
+{
+	ULONG f;
+
+	if (!mw->Quick)
+		return;
+	for (f = 0; f < MLG_QUICK_FIELDS; f++)
+		if (mw->QChoose[f])
+			RA_SetG(mw->QChoose[f], win, GA_Disabled, dis);
+	if (mw->QUse)
+		RA_SetG(mw->QUse, win, GA_Disabled, dis);
+	if (mw->QSave)
+		RA_SetG(mw->QSave, win, GA_Disabled, dis);
+}
+
+/*
+ * 0.4.11: mientras corre una accion que no deshabilita el cuerpo (Buscar, Actualizar, caratulas y Seleccionar, gui_main.c 0.3.23) la fila rapida se
+ * queda deshabilitada, como en la sesion pero solo sus selectores y botones. Sin esto, un selector cambiado durante la accion se perdia al volver:
+ * el programa rellena la fila desde sus preferencias y la ventana se refresca si cambio algo. Al volver (@off FALSE) queda como mande Busy/Session.
+ */
+static void quick_set(struct MainWin *mw, BOOL off)
+{
+	if (off && mw->Session)
+		return; /* con sesion ya estan deshabilitados por apply_enabled() */
+	mw->QuickOff = off;
+	quick_dis(mw, main_window(mw), off || mw->Busy || mw->Session);
+}
+
+/*
  * Habilita o deshabilita todos los controles segun mw->Busy y mw->Session, uno a uno (el GA_Disabled del grupo no se nota en los
  * hijos): botones, selectores, fichas, Preferencias y Salir. Desconectar va aparte (solo vale con sesion). Anadir tambien se queda
  * deshabilitado con la lista llena.
@@ -841,6 +875,8 @@ static void apply_enabled(struct MainWin *mw, BOOL fresh)
 	RA_SetG(mw->AddBtn, win, GA_Disabled, dis || mw->AddFull);
 	RA_SetG(mw->BarPrefs, win, GA_Disabled, dis);
 	RA_SetG(mw->BarExit, win, GA_Disabled, dis);
+	if (mw->QuickOff)
+		quick_dis(mw, win, TRUE); /* 0.4.11: la fila rapida sigue deshabilitada mientras dura la accion */
 }
 
 /*
@@ -986,6 +1022,8 @@ static Object *make_quick(struct MainWin *mw, const struct MLGuiMain *main)
 		return 0;
 	ctl_add(mw, b_use);
 	ctl_add(mw, b_save);
+	mw->QUse = b_use;
+	mw->QSave = b_save;
 	n = tl_add(tl, n, LAYOUT_AddChild, (ULONG)b_use);
 	n = tl_add(tl, n, CHILD_WeightedWidth, 0);
 	n = tl_add(tl, n, CHILD_WeightedHeight, 0);
@@ -1258,6 +1296,8 @@ static void dispose_window(struct MainWin *mw)
 	mw->Port = 0;
 	mw->Root = mw->Body = mw->BarPrefs = mw->BarExit = mw->StopBtn = mw->AddBtn = mw->Connect = mw->Head = mw->StatusText = mw->Pages = 0;
 	mw->PairBtn = 0;
+	mw->QUse = mw->QSave = 0;
+	mw->QuickOff = FALSE;
 	mw->SrvHolder = mw->SrvContent = mw->AppsHolder = mw->AppsContent = mw->Quick = mw->Name = mw->Address = mw->PortField = 0;
 	mw->CardCount = 0;
 	mw->SrvCount = 0;
@@ -1394,6 +1434,9 @@ static LONG finish(struct MainWin *mw, struct MLGuiMain *main, LONG action)
 			if (mw->QChoose[f])
 				main->QuickSel[f] = RA_Get(mw->QChoose[f], CHOOSER_Active);
 	}
+	/* 0.4.11: ya leida la fila rapida, se deja deshabilitada mientras corre una accion que no deshabilita el cuerpo */
+	if (action == MLGX_Find || action == MLGX_Refresh || action == MLGX_Art || action == MLGX_Select)
+		quick_set(mw, TRUE);
 	denormalize(main);
 	return action;
 }
@@ -1453,6 +1496,8 @@ LONG ra_main_run(struct MLGui *gui, struct MLGuiMain *main, const struct TagItem
 		make_status(mw, (const char *)status);
 	wasBusy = mw->Busy;
 	mw->Busy = FALSE; /* se vuelve a esperar al usuario: los controles se habilitan */
+	if (mw->QuickOff && mw->Win)
+		quick_set(mw, FALSE); /* 0.4.11: acabo la accion (Buscar...): la fila rapida vuelve a poder tocarse */
 	mw->PubName = gui->PubScreen;
 	normalize(main);
 	if (!mw->Win)
@@ -1909,6 +1954,43 @@ static void notice_show(struct MainWin *mw, struct MLGui *gui, const char *text,
 	}
 }
 
+/*
+ * 0.4.7 (API 1.33, MLGA_ScreenName): el nombre de la pantalla publica @scr, o "" si no se encuentra. Solo con llamadas documentadas para aplicaciones
+ * (NDK3.2 intuition.doc): NextPubScreen() da el nombre de la siguiente pantalla publica en el ciclo ("para que las ventanas visitantes puedan saltar
+ * entre pantallas publicas") y LockPubScreen()/UnlockPubScreen() dan su puntero. Se da la vuelta al ciclo desde @scr hasta que el nombre devuelto
+ * corresponde a @scr. El orden del ciclo no esta definido (autodoc), por eso solo se compara el puntero y la vuelta tiene un tope. Si una pantalla del
+ * ciclo desaparece o esta en modo privado, LockPubScreen() falla y se devuelve "" (el programa abre entonces en la pantalla por omision).
+ * LockPubScreenList() NO se usa: el autodoc dice que esta pensada solo para el Public Screen Manager. @buf lleva MLG_SCREENNAME bytes.
+ */
+static void screen_name(const struct Screen *scr, UBYTE *buf)
+{
+	UBYTE name[MLG_SCREENNAME]; /* MAXPUBSCREENNAME + 1: el autodoc de NextPubScreen exige ese tamano */
+	const struct Screen *from = scr;
+	struct Screen *s;
+	ULONG n, i;
+
+	buf[0] = 0;
+	if (!scr)
+		return;
+	for (n = 0; n < 32; n++)
+	{
+		if (!NextPubScreen(from, (STRPTR)name))
+			return;
+		s = LockPubScreen((CONST_STRPTR)name);
+		if (!s)
+			return;
+		UnlockPubScreen(0, s);
+		if (s == scr)
+		{
+			for (i = 0; i + 1 < MLG_SCREENNAME && name[i]; i++)
+				buf[i] = name[i];
+			buf[i] = 0;
+			return;
+		}
+		from = s;
+	}
+}
+
 LONG ra_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem *tags)
 {
 	struct MainWin *mw = gui->Main;
@@ -1920,10 +2002,19 @@ LONG ra_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem *
 	const char *nbutton = (const char *)ml_tag_data(tags, MLGA_NoticeButton, 0); /* 1.29: aviso informativo (solo este boton) */
 	const struct MLGuiDeps *deps = (const struct MLGuiDeps *)ml_tag_data(tags, MLGA_Deps, 0); /* 1.28: el informe de dependencias */
 	struct MLGuiMain *rmain = (struct MLGuiMain *)ml_tag_data(tags, MLGA_Refresh, 0); /* 0.3.27: ponerse al dia con estos datos */
+	UBYTE *sname = (UBYTE *)ml_tag_data(tags, MLGA_ScreenName, 0); /* 1.33: pantalla de la ventana principal */
 	LONG rc = ML_OK;
 
 	if (!mw || !mw->Win)
 		return MLERR_BADPARAM;
+	if (sname) /* la pantalla de la ventana principal (struct Window.WScreen); NULL si esta cerrada */
+	{
+		struct Window *w = main_window(mw);
+
+		screen_name(w ? w->WScreen : 0, sname);
+	}
+	if (sname && !text && busy == 2 && session == 2 && !notice && !nline && !nbutton && !deps && !rmain)
+		return ML_OK; /* 1.33: solo se pedia la pantalla: no se atiende a la ventana, para no tragarse un clic que el programa tiene que recibir */
 	if (text)
 		show_status(mw, text);
 	if (notice)

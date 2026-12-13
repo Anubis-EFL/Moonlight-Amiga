@@ -67,6 +67,7 @@ struct ML_StreamParams
 	const char *Plugin;    /* nombre corto del plugin de video; NULL o "" = el de mayor prioridad */
 	int NoVideo;           /* 1 = solo cuenta los fotogramas y los tira, sin plugin ni pantalla */
 	int Windowed;          /* 1 = ventana en la pantalla publica en vez de pantalla propia */
+	const char *PubScreen; /* NUEVO 0.4.7: con Windowed, el nombre de la pantalla publica donde abrir la ventana (MLVA_PubScreen); NULL o "" = la de omision. Tiene que seguir valido hasta que ML_StreamRun vuelva */
 	int Depth;             /* NUEVO 0.1.73: bits por pixel de la pantalla, 16 o 32; 0 = 16 */
 	int LowLatency;        /* NUEVO 0.1.89: 1 = pide al plugin la baja latencia del decodificador (MLVA_LowLatency, API 1.9); 0 = como antes */
 	int Pacing;            /* NUEVO 0.1.94: 1 = pide al plugin la cola de presentacion de una imagen por refresco (MLVA_Pacing, API 1.10) y le da un pulso por refresco; 0 = como antes (por omision) */
@@ -81,6 +82,7 @@ struct ML_StreamParams
 	const char *AudioPlugin;
 	int Volume;            /* 0 a 100 */
 	int AhiUnit;           /* unidad de AHI (solo plugin ahi) */
+	int AhiSwap;           /* 1 = intercambiar izquierda y derecha (solo plugin ahi; audio.ahiswap, 0.4.2) */
 	int OutputRate;        /* Hz de salida; 0 = la mejor que de el plugin */
 	int HighQuality;       /* 1 = 14 bits (solo Paula) */
 	int PlayOnHost;        /* 1 = el PC tambien reproduce el sonido (lp.localAudio) */
@@ -133,6 +135,11 @@ struct ML_StreamSnap
 	long RttMs, CpuFree;             /* -1 = sin dato */
 };
 int ML_StreamSnapshot(struct ML_StreamSnap *out);
+
+/* 0.4.8 (API 1.34): la ventana principal esta ahora en la pantalla publica @name: si el video en ventana esta en otra, lo pasa a esa sin parar la sesion (el
+ * plugin abre la ventana nueva y cierra la vieja; la entrada se cierra y se vuelve a abrir). No hace nada sin video en ventana, con un plugin anterior a la
+ * 1.34, con un nombre vacio o si ya esta ahi. Hay que llamarla desde la tarea de la sesion (el Poll de la ventana lo es). */
+void ML_StreamFollowScreen(const char *name);
 
 /* Hace la sesion entera y escribe el resumen por Say. Devuelve ML_STREAM_*. */
 long ML_StreamRun(const struct ML_StreamParams *params);

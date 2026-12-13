@@ -39,7 +39,7 @@
  * Un plugin de MINOR bajo funciona con un programa de MINOR alto, y al reves.
  */
 #define ML_API_MAJOR 1
-#define ML_API_MINOR 31
+#define ML_API_MINOR 34
 
 /* ---- Errores: 0 es correcto, los errores son negativos --------------------- */
 

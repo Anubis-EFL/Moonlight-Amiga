@@ -203,7 +203,8 @@ Abre el decodificador y la salida para un flujo.
   `MLAA_CoupledStreams`, `MLAA_Mapping`, `MLAA_SamplesPerFrame`. Son los
   valores que el protocolo da al empezar el flujo.
 - Opcionales: `MLAA_AHIMode` (solo plugins de AHI), `MLAA_OutputRate`,
-  `MLAA_HighQuality` (solo audio nativo), `MLAA_ErrorPtr`. Un plugin ignora
+  `MLAA_HighQuality` (solo audio nativo), `MLAA_SwapChannels` (solo plugins de
+  AHI, API 1.32), `MLAA_ErrorPtr`. Un plugin ignora
   las etiquetas que no son para él.
 - Devuelve: el flujo abierto, o `NULL`. `MLERR_NODEVICE` si la salida no
   está disponible: no hay AHI, o los canales de Paula los tiene otro programa.
@@ -365,6 +366,10 @@ La ventana principal. Abre la ventana, o la rehace con los datos de `main` si ya
 ### `LONG MLG_MainStatusTagList(struct MLGui *gui, CONST_STRPTR text, struct TagItem *tags)` — posición 20 (desde la 1.5)
 
 Pone el texto de la línea de estado (`text` NULL = no lo cambia) y deja que MUI atienda lo pendiente **una vez**, sin esperar. Etiqueta `MLGA_Busy` (`TRUE` deshabilita los controles mientras el programa trabaja, `FALSE` los habilita). Devuelve `ML_OK`, o `MLERR_BADPARAM` si no hay ventana.
+
+Desde la 1.33, `MLGA_ScreenName` (`UBYTE *`, un buffer de `MLG_SCREENNAME` = 140 bytes): el plugin escribe en él el nombre de la pantalla publica en la que esta la ventana principal ahora, o una cadena vacia si no esta abierta o su pantalla no es publica. El programa lo pide cada vez que va a abrir otra ventana (editor de preferencias, video en ventana) para que salga en la misma pantalla; un plugin anterior la ignora y el programa pone una cadena vacia en el buffer antes de la llamada.
+
+Desde la 1.34, `MLG_MainStatusTagList` en modo sesion puede devolver `MLGX_ScreenChanged` (una vez): la ventana principal se ha (re)abierto y puede estar en otra pantalla (MUI cierra y reabre las ventanas al iconizar y al cambiar las preferencias: `MUI_Application.doc`, `MUIA_Application_Window`). El plugin MUI la detecta con `MUIM_Notify` sobre `MUIA_Window_Open` (`MUI_Window.doc`, `MUI_Notify.doc`) y `MUIM_Application_ReturnID`. No dice que cambiara: el programa vuelve a pedir `MLGA_ScreenName`, lo compara con la pantalla en que esta el video en ventana y solo si es distinta la mueve (`MLVA_PubScreen` en `MLV_SetAttrsTagList`, API de video 1.34). Desconectar tiene prioridad sobre este codigo. Iconizar y volver a abrir en la misma pantalla no mueve nada, y con la principal iconificada el nombre sale vacio y se ignora. ReAction no lo devuelve: Intuition no avisa de cambios de pantalla ni mueve ventanas por su cuenta.
 
 ### `VOID MLG_MainClose(struct MLGui *gui)` — posición 21 (desde la 1.5)
 

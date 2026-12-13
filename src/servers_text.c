@@ -197,35 +197,37 @@ static ULONG text_length(const char *s)
 	return n;
 }
 
-ULONG SRV_Merge(struct MLGuiMain *m, const char *name, const char *address, ULONG port)
+/* 0.4.10: el nombre que el programa pone solo a un servidor que ya estaba en la lista sin que nadie lo nombrara: "Servidor" (o "Server" y "Serveur", segun el
+ * idioma de cuando se guardo; gui_main.c, init_servers, 0.3.35) o ninguno. */
+static BOOL is_default_name(const UBYTE *n)
 {
-	struct MLGuiServer *s;
-	ULONG i, len, nlen;
+	static const char *const names[] = {"Servidor", "Server", "Serveur"};
+	ULONG i;
+
+	if (n[0] == 0)
+		return TRUE;
+	for (i = 0; i < 3; i++)
+		if (same_text(n, (const UBYTE *)names[i]))
+			return TRUE;
+	return FALSE;
+}
+
+/* Pone en el servidor @index el nombre @name. Si otro servidor de la lista (no el @index) ya lo lleva, "nombre (direccion)", recortando el nombre para que
+ * quepa la direccion; lo que sobre de la direccion se pierde. Es lo que hacia SRV_Merge al anadir (0.1.121), sacado a una funcion en la 0.4.10. */
+static void put_server_name(struct MLGuiMain *m, ULONG index, const char *name, const char *address)
+{
+	struct MLGuiServer *s = &m->Servers[index];
+	ULONG i, len, nlen = text_length(name);
 	BOOL clash = FALSE;
-	ULONG want = port ? port : SRV_DEFAULT_PORT;
 
-	if (m->ServerCount > MLG_MAX_SERVERS)
-		m->ServerCount = MLG_MAX_SERVERS;
 	for (i = 0; i < m->ServerCount; i++)
-		if (same_text(m->Servers[i].Address, (const UBYTE *)address) &&
-		    (m->Servers[i].Port ? m->Servers[i].Port : SRV_DEFAULT_PORT) == want)
-			return SRV_MERGE_KNOWN;
-	if (m->ServerCount >= MLG_MAX_SERVERS)
-		return SRV_MERGE_FULL;
-
-	if (name == 0 || name[0] == 0)
-		name = address;
-	for (i = 0; i < m->ServerCount; i++)
-		if (same_text(m->Servers[i].Name, (const UBYTE *)name))
+		if (i != index && same_text(m->Servers[i].Name, (const UBYTE *)name))
 			clash = TRUE;
 
-	s = &m->Servers[m->ServerCount];
-	nlen = text_length(name);
 	if (!clash)
 		put_text(s->Name, sizeof(s->Name), name, nlen);
 	else
 	{
-		/* "nombre (direccion)", recortando el nombre para que quepa la direccion; lo que sobre de la direccion se pierde */
 		ULONG alen = text_length(address), room = sizeof(s->Name) - 1, keep;
 
 		if (alen + 3 > room)
@@ -243,6 +245,35 @@ ULONG SRV_Merge(struct MLGuiMain *m, const char *name, const char *address, ULON
 		s->Name[len++] = ')';
 		s->Name[len] = 0;
 	}
+}
+
+ULONG SRV_Merge(struct MLGuiMain *m, const char *name, const char *address, ULONG port)
+{
+	struct MLGuiServer *s;
+	ULONG i;
+	ULONG want = port ? port : SRV_DEFAULT_PORT;
+
+	if (m->ServerCount > MLG_MAX_SERVERS)
+		m->ServerCount = MLG_MAX_SERVERS;
+	for (i = 0; i < m->ServerCount; i++)
+		if (same_text(m->Servers[i].Address, (const UBYTE *)address) &&
+		    (m->Servers[i].Port ? m->Servers[i].Port : SRV_DEFAULT_PORT) == want)
+		{
+			/* 0.4.10: solo una entrada con el nombre de omision (o sin nombre) toma el nombre de la busqueda; un nombre puesto por el usuario no se toca */
+			if (name != 0 && name[0] != 0 && is_default_name(m->Servers[i].Name) && !same_text(m->Servers[i].Name, (const UBYTE *)name))
+			{
+				put_server_name(m, i, name, address);
+				return SRV_MERGE_RENAMED;
+			}
+			return SRV_MERGE_KNOWN;
+		}
+	if (m->ServerCount >= MLG_MAX_SERVERS)
+		return SRV_MERGE_FULL;
+
+	if (name == 0 || name[0] == 0)
+		name = address;
+	s = &m->Servers[m->ServerCount];
+	put_server_name(m, m->ServerCount, name, address);
 	put_text(s->Address, sizeof(s->Address), address, text_length(address));
 	s->Port = port;
 	m->ServerState[m->ServerCount] = MLGS_Unknown;

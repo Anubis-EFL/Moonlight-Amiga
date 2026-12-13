@@ -64,6 +64,7 @@ Rules:
 | `video.lowlatency` | `MLPID_VideoLowLatency` | boolean | **yes** | decoder low latency: the stream carries no B-frames and the plugin does not let the decoder hold back frames. Set to no only if the server uses B-frames or to compare. With a video plugin older than API 1.9 it has no effect. Number 19 |
 | `misc.quickprefs` | `MLPID_QuickPrefs` | boolean | **yes** | shows the quick preferences area of the main window; **Misc** page. Number 71 |
 | `audio.channels` | `MLPID_AudioChannels` | option | `2` | `2`, `6`, `8` |
+| `audio.ahiswap` | `MLPID_AudioAHISwap` | boolean | no | (0.5) AHI only: swaps the left and right channel before writing to AHI. For setups where AHI sounds the wrong way round. It does not apply to the `paula` plugin. If AHI's `AHIpaulaSwapChannels` variable is also set, the channels are swapped twice and sound reversed again: use only one of the two |
 | `audio.ahiunit` | `MLPID_AudioAHIMode` | option | `0` | AHI only: the AHI **unit** (`0` to `3`, the one in the AHI preferences). Up to 0.1.109 it was called `audio.ahimode` (a misleading name: the plugin always used it as the unit) and accepted up to 2147483647; `audio.ahimode` is still understood on the command line |
 | `audio.playonhost` | `MLPID_AudioPlayOnHost` | boolean | no | |
 | `audio.volume` | `MLPID_AudioVolume` | number | 100 | 0 to 100 |
@@ -88,9 +89,9 @@ Rules:
 | `misc.showstats` | `MLPID_ShowStats` | boolean | no | |
 | `misc.overlay` | `MLPID_StatsOverlay` | boolean | no | (0.1.227) statistics overlay over the video at the start; during the session it is changed with Ctrl+Alt+Shift+S. |
 | `stream.pri.audio` | `MLPID_PriAudio` | number | **4** (up to 0.1.293, 3) | (0.1.296) -5 to 10. exec priority of the session's audio tasks. |
-| `stream.pri.video` | `MLPID_PriVideo` | number | **3** (up to 0.1.293, 2) | (0.1.296) -5 to 10. Priority of the video and network tasks (the ones that receive and send the frames to the decoder) |
+| `stream.pri.video` | `MLPID_PriVideo` | number | **3** (up to 0.1.293, 2) | (0.1.296) -5 to 10. Priority of the video and network tasks (the ones that receive and send the frames to the decoder) and, since 0.5, of the `Moonlight video` task |
 | `stream.connwarn` | `MLPID_ConnWarn` | boolean | **yes** (1) | (0.3.1) "bad connection" warning during the stream: a red line over the video and, with the video in a window, a warning window. Same scope as moonlight-qt's connection warnings option: it only switches off the reversible warning; the cut-off warning (code ≠ 0 or startup failure) cannot be switched off. The threshold is decided by the core (30 % in 3 s, 15 % twice in a row; it goes back to good with ≤ 5 %). |
-| `stream.pri.main` | `MLPID_PriMain` | number | **3** (up to 0.1.293, 2) | (0.1.296; in 0.1.291 it was called `stream.pri.gui`, default 0) -5 to 10. Priority of the main task while there is a session: it hands the frames to `videocodec`, carries the heartbeats and serves the window. When it ends it goes back to the one it had |
+| `stream.pri.main` | `MLPID_PriMain` | number | **3** (up to 0.1.293, 2) | (0.1.296; in 0.1.291 it was called `stream.pri.gui`, default 0) -5 to 10. Priority of the main task while there is a session: it serves the window, the input and the game pads (since 0.5 the `Moonlight video` task hands the frames to `videocodec` and carries the heartbeats; with `ML_VIDEOTASK 0`, the main task does it as before). When it ends it goes back to the one it had |
 | `misc.artdir` | `MLPID_ArtDir` | text | `ENVARC:Moonlight/Art` | (0.1.122) drawer of the applications' thumbnails, one subdrawer per server. Up to 255 characters |
 
 Where the default values come from:

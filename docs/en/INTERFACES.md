@@ -121,7 +121,7 @@ Says how many channels the plugin admits on this machine, and the frequency and 
 Opens the decoder and the output for a stream.
 
 - Mandatory tags: `MLAA_SampleRate`, `MLAA_Channels`, `MLAA_Streams`, `MLAA_CoupledStreams`, `MLAA_Mapping`, `MLAA_SamplesPerFrame`. They are the values the protocol gives when the stream starts.
-- Optional: `MLAA_AHIMode` (AHI plugins only), `MLAA_OutputRate`, `MLAA_HighQuality` (native audio only), `MLAA_ErrorPtr`. A plugin ignores the tags that are not for it.
+- Optional: `MLAA_AHIMode` (AHI plugins only), `MLAA_OutputRate`, `MLAA_HighQuality` (native audio only), `MLAA_SwapChannels` (AHI plugins only, API 1.32), `MLAA_ErrorPtr`. A plugin ignores the tags that are not for it.
 - Returns: the open stream, or `NULL`. `MLERR_NODEVICE` if the output is not available: there is no AHI, or Paula's channels are held by another program.
 
 The stream is always described at 48000 Hz. If the output does not reach that frequency, lowering the frequency is the plugin's job.
@@ -247,6 +247,10 @@ The main window. It opens the window, or rebuilds it with the data of `main` if 
 ### `LONG MLG_MainStatusTagList(struct MLGui *gui, CONST_STRPTR text, struct TagItem *tags)` — position 20 (since 1.5)
 
 Sets the status line text (`text` NULL = does not change it) and lets MUI serve what is pending **once**, without waiting. Tag `MLGA_Busy` (`TRUE` disables the controls while the program works, `FALSE` enables them). Returns `ML_OK`, or `MLERR_BADPARAM` if there is no window.
+
+Since 1.33, `MLGA_ScreenName` (`UBYTE *`, a buffer of `MLG_SCREENNAME` = 140 bytes): the plugin writes into it the name of the public screen the main window is on now, or an empty string if it is not open or its screen is not public. The program asks for it each time it is about to open another window (preferences editor, windowed video) so that it appears on the same screen; an earlier plugin ignores it and the program clears the buffer before the call.
+
+Since 1.34, in session mode `MLG_MainStatusTagList` may return `MLGX_ScreenChanged` (once): the main window was (re)opened and may be on another screen (MUI closes and reopens its windows when iconifying and when the preferences change). It does not say that it changed: the program asks `MLGA_ScreenName` again and moves the video window only if the screen is different.
 
 ### `VOID MLG_MainClose(struct MLGui *gui)` — position 21 (since 1.5)
 

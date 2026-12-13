@@ -1,5 +1,5 @@
 @database Moonlight.guide
-@$VER: Moonlight.guide 0.4 (03.12.2026)
+@$VER: Moonlight.guide 0.5 (13.12.2026)
 @author "Dirección y pruebas: Anubis. Código: Claude"
 @help Main
 @index Indice
@@ -7,7 +7,7 @@
 @node Main "Moonlight-Amiga - Guía del probador"
 @next Novedades
 
-Moonlight-Amiga 0.4 (beta)
+Moonlight-Amiga 0.5 (beta)
 =============================
 
 Cliente de Moonlight para Amiga, compatible con Sunshine: permite usar
@@ -27,7 +27,7 @@ un vistazo a @{"Límites" link Limites} y a
 Contenido
 ---------
 
-- @{"Novedades de la 0.4" link Novedades}
+- @{"Novedades" link Novedades}
 - @{"Qué hace" link Que}
 - @{"Requisitos" link Requisitos}
 - @{"Instalación" link Instalacion}
@@ -37,6 +37,7 @@ Contenido
 - @{"Vídeo en ventana" link Ventana}
 - @{"Teclado y ratón" link Entrada}
 - @{"Mandos" link Mandos}
+- @{"Problemas conocidos" link Problemas}
 - @{"Límites" link Limites}
 - @{"Cómo informar de un fallo" link Informar}
 - @{"Puerto ARexx" link Arexx}
@@ -47,7 +48,7 @@ Contenido
 @node Indice "Índice"
 @toc Main
 
-- @{"Novedades de la 0.4" link Novedades}
+- @{"Novedades" link Novedades}
 - @{"Qué hace" link Que}
 - @{"Requisitos" link Requisitos}
 - @{"Instalación" link Instalacion}
@@ -64,10 +65,20 @@ Contenido
 - @{"Créditos y agradecimientos" link Creditos}
 @endnode
 
-@node Novedades "Novedades de la 0.4"
+@node Novedades "Novedades"
 @toc Main
 @prev Main
 @next Que
+
+Novedades de la 0.5
+===================
+
+- El audio y el vídeo van en su propia tarea en vez de la principal.
+- Nueva opción (audio.ahiswap) para intercambiar los canales izquierdo y
+  derecho en AHI.
+- Con la interfaz MUI, el vídeo en ventana sigue a la ventana principal
+  si esta cambia de pantalla, sin parar la decodificación.
+- Cambios cosméticos menores.
 
 Novedades de la 0.4
 ===================
@@ -236,6 +247,9 @@ a nadie.
 
 Para desemparejar, borra el cliente en la web de Sunshine. La orden de
 desemparejar que manda Moonlight la ignora la 7.1.431.
+
+Si el emparejado va bien pero no salen las aplicaciones, mira
+@{"Problemas conocidos" link Problemas}.
 @endnode
 
 @node Uso "Uso diario"
@@ -322,6 +336,7 @@ Audio
     audio.outputrate  frecuencia de salida en Hz; 0 = la mejor de la salida
                       (0). Si no, de 8000 a 48000
     audio.ahiunit     unidad de AHI, de 0 a 3 (0); solo con AHI
+    audio.ahiswap     intercambia izquierda y derecha; solo con AHI (no)
     audio.highquality solo con el sonido de Paula: 14 bits en lugar de 8 (no)
     audio.playonhost  que el PC también reproduzca el sonido (no)
 
@@ -514,7 +529,7 @@ siquiera cuenta. Para ver estadísticas por la consola, misc.showstats.
 @node Mandos "Mandos"
 @toc Main
 @prev Entrada
-@next Limites
+@next Problemas
 
 Mandos
 ======
@@ -532,9 +547,38 @@ cuál se usa (con auto, todos) e input.paddead es la zona muerta de las
 palancas (8 por ciento por omisión).
 @endnode
 
-@node Limites "Límites"
+@node Problemas "Problemas conocidos"
 @toc Main
 @prev Mandos
+@next Limites
+
+Problemas conocidos
+===================
+
+Emparejas bien, pero no salen las aplicaciones
+
+La web de Sunshine dice que el emparejado fue bien, pero Moonlight no
+tiene acceso al servidor. En el registro de Sunshine sale:
+
+    SSL Verification error :: Client certificate identity is not enabled
+
+Es un fallo conocido de Sunshine (SunshineStream/Sunshine #5696,
+corregido en su código en septiembre de 2026), no de Moonlight. Cada
+vez que se empareja el mismo cliente, Sunshine guarda otra entrada con
+el mismo certificado y rechaza el certificado si hay más de una.
+
+1. En la web de Sunshine ve a Troubleshooting, Unpair Clients y pulsa
+   Unpair All. Borra todos los clientes emparejados, no solo el del
+   Amiga.
+2. Empareja una sola vez.
+
+Si sigue igual, actualiza Sunshine. A un usuario se le arregló
+volviendo a la 2026.516.143833.
+@endnode
+
+@node Limites "Límites"
+@toc Main
+@prev Problemas
 @next Informar
 
 Límites

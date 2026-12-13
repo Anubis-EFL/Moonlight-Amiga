@@ -264,6 +264,12 @@ static LONG PriorityFor(const char *name, LONG inherited)
     return p;
 }
 
+/* 0.4.1: la misma regla para un proceso que crea el programa por su cuenta (la tarea de audio de session.c). */
+long ML_ThreadPriority(const char *name, long inherited)
+{
+    return (long)PriorityFor(name, (LONG)inherited);
+}
+
 static struct SignalSemaphore StartLock;
 static struct PltRec *PendingRec;
 static struct Task *PendingCreator;

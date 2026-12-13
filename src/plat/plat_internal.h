@@ -41,6 +41,9 @@ long ML_ThreadsActive(void);     /* hilos, mutex, eventos y condiciones vivos (p
 /* Prioridad de los hilos que se creen despues (0.1.296): los de nombre "Audio..." con @audio, los "Video..." con @video; el resto hereda la del
  * creador. Valores de exec: BYTE, -128 a 127. -128 en los dos = volver a heredar (lo que hay si nadie llama). */
 void ML_ThreadSetPriorities(long audio, long video);
+/* 0.4.1: la prioridad que tendria un hilo llamado @name creado ahora por una tarea de prioridad @inherited (la misma regla que PltCreateThread).
+ * Para los procesos que crea el programa con CreateNewProc y deben seguir stream.pri.* (la tarea de audio). */
+long ML_ThreadPriority(const char *name, long inherited);
 
 /*
  * Ganchos por hilo. Si no son NULL, cada hilo creado con PltCreateThread()

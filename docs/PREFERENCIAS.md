@@ -71,6 +71,7 @@ Reglas:
 | `misc.quickprefs` | `MLPID_QuickPrefs` | lógico | **sí** | muestra la zona de preferencias rápidas de la ventana principal; página **Varios**. Número 71 |
 | `audio.channels` | `MLPID_AudioChannels` | opción | `2` | `2`, `6`, `8` |
 | `audio.ahiunit` | `MLPID_AudioAHIMode` | opción | `0` | solo AHI: la **unidad** de AHI (`0` a `3`, la de las preferencias de AHI). Hasta la 0.1.109 se llamaba `audio.ahimode` (nombre engañoso: el plugin siempre la usó como unidad) y aceptaba hasta 2147483647; `audio.ahimode` se sigue entendiendo en la línea de órdenes |
+| `audio.ahiswap` | `MLPID_AudioAHISwap` | lógico | no | (0.4.2) solo AHI: intercambia el canal izquierdo y el derecho antes de escribir en AHI. Para equipos donde con AHI se oye al revés (`NOTAS.md`, «canales de audio invertidos con AHI Paula»). No vale para el plugin `paula`. Si además está puesta la variable `AHIpaulaSwapChannels` de AHI, se intercambia dos veces y vuelve a oírse al revés: usar una sola de las dos |
 | `audio.playonhost` | `MLPID_AudioPlayOnHost` | lógico | no | |
 | `audio.volume` | `MLPID_AudioVolume` | número | 100 | 0 a 100 |
 | `audio.outputrate` | `MLPID_AudioOutputRate` | número | 0 | 0 (la mejor de la salida) o 8000 a 48000 Hz |
@@ -95,9 +96,9 @@ Reglas:
 | `misc.showstats` | `MLPID_ShowStats` | lógico | no | |
 | `misc.overlay` | `MLPID_StatsOverlay` | lógico | no | (0.1.227) overlay de estadísticas sobre el vídeo al empezar; en la sesión se cambia con Ctrl+Alt+Mayús+S. |
 | `stream.pri.audio` | `MLPID_PriAudio` | número | **4** (hasta la 0.1.293, 3) | (0.1.296) -5 a 10. Prioridad de exec de las tareas de audio de la sesión. |
-| `stream.pri.video` | `MLPID_PriVideo` | número | **3** (hasta la 0.1.293, 2) | (0.1.296) -5 a 10. Prioridad de las tareas de vídeo y de red (las que reciben y envían los fotogramas al decodificador) |
+| `stream.pri.video` | `MLPID_PriVideo` | número | **3** (hasta la 0.1.293, 2) | (0.1.296) -5 a 10. Prioridad de las tareas de vídeo y de red (las que reciben y envían los fotogramas al decodificador) y, desde la 0.4.9, de la tarea `Moonlight video` (hasta la 0.4.8 esa tarea heredaba `stream.pri.main`) |
 | `stream.connwarn` | `MLPID_ConnWarn` | lógico | **sí** (1) | (0.3.1) aviso de «mala conexión» durante el stream: línea roja sobre el vídeo, igual en pantalla completa y en ventana (hasta la 0.3.41, con el vídeo en ventana se abría además una ventana de aviso; se quitó en la 0.3.42 porque robaba el foco). Mismo alcance que la opción de avisos de conexión de moonlight-qt: solo apaga el aviso reversible; el aviso de corte (código ≠ 0 o fallo de arranque) no se puede apagar. El umbral lo decide el núcleo (30 % en 3 s, 15 % dos veces seguidas; vuelve a bueno con ≤ 5 %). |
-| `stream.pri.main` | `MLPID_PriMain` | número | **3** (hasta la 0.1.293, 2) | (0.1.296; en la 0.1.291 se llamaba `stream.pri.gui`, por omisión 0) -5 a 10. Prioridad de la tarea principal mientras hay sesión: entrega los fotogramas a `videocodec`, lleva los pulsos y atiende la ventana. Al terminar vuelve a la que tenía |
+| `stream.pri.main` | `MLPID_PriMain` | número | **3** (hasta la 0.1.293, 2) | (0.1.296; en la 0.1.291 se llamaba `stream.pri.gui`, por omisión 0) -5 a 10. Prioridad de la tarea principal mientras hay sesión: atiende la ventana, la entrada y los mandos (hasta la 0.4.1 también entregaba los fotogramas a `videocodec` y llevaba los pulsos; desde la 0.4.2 lo hace la tarea `Moonlight video`, con `stream.pri.video` desde la 0.4.9; con `ML_VIDEOTASK 0`, la principal como antes). Al terminar vuelve a la que tenía |
 | `misc.artdir` | `MLPID_ArtDir` | texto | `ENVARC:Moonlight/Art` | (0.1.122) cajón de las miniaturas de las aplicaciones, un subcajón por servidor. Hasta 255 caracteres |
 
 De dónde salen los valores por omisión:

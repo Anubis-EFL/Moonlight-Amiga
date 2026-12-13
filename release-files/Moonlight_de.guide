@@ -1,5 +1,5 @@
 @database Moonlight_de.guide
-@$VER: Moonlight_de.guide 0.4 (03.12.2026)
+@$VER: Moonlight_de.guide 0.5 (13.12.2026)
 @author "Leitung und Tests: Anubis. Code: Claude"
 @help Main
 @index Indice
@@ -7,7 +7,7 @@
 @node Main "Moonlight-Amiga - Anleitung für Tester"
 @next Novedades
 
-Moonlight-Amiga 0.4 (Beta)
+Moonlight-Amiga 0.5 (Beta)
 =============================
 
 Moonlight-Client für den Amiga, kompatibel mit Sunshine: Damit kann man
@@ -27,7 +27,7 @@ anderen einen Blick auf @{"Grenzen" link Limites} und
 Inhalt
 ------
 
-- @{"Neu in 0.4" link Novedades}
+- @{"Neu" link Novedades}
 - @{"Was es kann" link Que}
 - @{"Voraussetzungen" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -37,6 +37,7 @@ Inhalt
 - @{"Video im Fenster" link Ventana}
 - @{"Tastatur und Maus" link Entrada}
 - @{"Gamepads" link Mandos}
+- @{"Bekannte Probleme" link Problemas}
 - @{"Grenzen" link Limites}
 - @{"Fehler melden" link Informar}
 - @{"ARexx-Port" link Arexx}
@@ -47,7 +48,7 @@ Inhalt
 @node Indice "Index"
 @toc Main
 
-- @{"Neu in 0.4" link Novedades}
+- @{"Neu" link Novedades}
 - @{"Was es kann" link Que}
 - @{"Voraussetzungen" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -64,10 +65,21 @@ Inhalt
 - @{"Credits und Danksagung" link Creditos}
 @endnode
 
-@node Novedades "Neu in 0.4"
+@node Novedades "Neu"
 @toc Main
 @prev Main
 @next Que
+
+Neu in 0.5
+==========
+
+- Audio und Video laufen in einer eigenen Task statt in der Haupttask.
+- Neue Option (audio.ahiswap), um den linken und den rechten Kanal bei
+  AHI zu vertauschen.
+- Mit der MUI-Oberfläche folgt das Video im Fenster dem Hauptfenster,
+  wenn dieses auf einen anderen Bildschirm wechselt, ohne die
+  Dekodierung anzuhalten.
+- Kleine kosmetische Änderungen.
 
 Neu in 0.4
 ==========
@@ -239,6 +251,9 @@ niemandem.
 
 Zum Entkoppeln lösche den Client in der Weboberfläche von Sunshine.
 Sunshine 7.1.431 ignoriert den Entkoppeln-Befehl, den Moonlight schickt.
+
+Wenn das Koppeln klappt, aber die Anwendungen nicht erscheinen, siehe
+@{"Bekannte Probleme" link Problemas}.
 @endnode
 
 @node Uso "Alltägliche Benutzung"
@@ -329,6 +344,7 @@ Audio
     audio.outputrate  Ausgaberate in Hz; 0 = das Beste, was der Ausgang hat
                       (0). Sonst 8000 bis 48000
     audio.ahiunit     AHI-Einheit, 0 bis 3 (0); nur AHI
+    audio.ahiswap     tauscht links und rechts; nur AHI (nein)
     audio.highquality nur Paula-Ton: 14 Bit statt 8 (nein)
     audio.playonhost  der PC gibt den Ton ebenfalls wieder (nein)
 
@@ -526,7 +542,7 @@ einmal. Für die Statistik auf der Konsole benutze misc.showstats.
 @node Mandos "Gamepads"
 @toc Main
 @prev Entrada
-@next Limites
+@next Problemas
 
 Gamepads
 ========
@@ -544,9 +560,40 @@ module.pad wählt, welches benutzt wird (mit auto, alle), und
 input.paddead ist die Totzone der Sticks (standardmäßig 8 Prozent).
 @endnode
 
-@node Limites "Grenzen"
+@node Problemas "Bekannte Probleme"
 @toc Main
 @prev Mandos
+@next Limites
+
+Bekannte Probleme
+=================
+
+Koppeln klappt, aber die Anwendungen erscheinen nicht
+
+Die Weboberfläche von Sunshine meldet, das Koppeln sei gelungen, aber
+Moonlight hat keinen Zugriff auf den Server. Im Protokoll von Sunshine
+steht:
+
+    SSL Verification error :: Client certificate identity is not enabled
+
+Das ist ein bekannter Fehler von Sunshine (SunshineStream/Sunshine
+#5696, im September 2026 in dessen Code behoben), nicht von Moonlight.
+Jedes Mal, wenn derselbe Client gekoppelt wird, legt Sunshine einen
+weiteren Eintrag mit demselben Zertifikat an und weist das Zertifikat
+ab, wenn es mehr als einen gibt.
+
+1. Gehe in der Weboberfläche von Sunshine zu Troubleshooting, Unpair
+   Clients und drücke Unpair All. Das löscht alle gekoppelten Clients,
+   nicht nur den des Amiga.
+2. Koppele nur ein einziges Mal.
+
+Hilft das nicht, aktualisiere Sunshine. Bei einem Nutzer half es, auf
+2026.516.143833 zurückzugehen.
+@endnode
+
+@node Limites "Grenzen"
+@toc Main
+@prev Problemas
 @next Informar
 
 Grenzen

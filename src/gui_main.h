@@ -39,6 +39,13 @@ struct GUIM_Ops
 void GUIM_SessionNotice(const char *text, void *user);
 
 /*
+ * 0.4.7 (API 1.33): escribe en @buf (de @size >= MLG_SCREENNAME bytes) el nombre de la pantalla publica en la que esta ahora la ventana principal y
+ * devuelve 1; 0 (y @buf vacio) si no hay ventana principal abierta, el plugin de interfaz es anterior a la API 1.33 o su pantalla no es publica. Es lo
+ * que se usa para abrir el editor de preferencias y el video en ventana en la misma pantalla que la principal.
+ */
+int GUIM_ScreenName(char *buf, unsigned long size);
+
+/*
  * Abre el plugin de interfaz (@gui_name o el de mayor prioridad), muestra la ventana y atiende los botones hasta Salir.
  * Devuelve un codigo de dos.library: 0 bien, 5 la ultima accion no salio bien, 10 sin plugin de interfaz o de una API
  * demasiado antigua, 20 el plugin fallo.

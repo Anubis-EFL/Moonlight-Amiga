@@ -110,3 +110,94 @@ void ML_TickClose(void)
 		Port = NULL;
 	}
 }
+
+/* ---- 0.4.2: temporizadores extra, uno por tarea (ver tick.h) --------------------------------------- */
+
+struct ML_Timer
+{
+	struct MsgPort *Port;
+	struct timerequest *Req;
+	int DevOpen, Pending;
+};
+
+void ML_TimerClose(struct ML_Timer *t)
+{
+	if (t == NULL)
+		return;
+	if (t->Pending)
+	{
+		AbortIO((struct IORequest *)t->Req);
+		WaitIO((struct IORequest *)t->Req);
+		t->Pending = 0;
+	}
+	if (t->DevOpen)
+	{
+		CloseDevice((struct IORequest *)t->Req);
+		t->DevOpen = 0;
+	}
+	if (t->Req != NULL)
+		DeleteIORequest((struct IORequest *)t->Req);
+	if (t->Port != NULL)
+		DeleteMsgPort(t->Port);
+	FreeMem(t, sizeof(*t));
+}
+
+struct ML_Timer *ML_TimerOpen(void)
+{
+	struct ML_Timer *t = (struct ML_Timer *)AllocMem(sizeof(*t), MEMF_PUBLIC | MEMF_CLEAR);
+
+	if (t == NULL)
+		return NULL;
+	t->Port = CreateMsgPort();
+	if (t->Port == NULL)
+	{
+		ML_TimerClose(t);
+		return NULL;
+	}
+	t->Req = (struct timerequest *)CreateIORequest(t->Port, sizeof(struct timerequest));
+	if (t->Req == NULL)
+	{
+		ML_TimerClose(t);
+		return NULL;
+	}
+	if (OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_MICROHZ, (struct IORequest *)t->Req, 0) != 0 &&
+	    OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_VBLANK, (struct IORequest *)t->Req, 0) != 0)
+	{
+		ML_TimerClose(t);
+		return NULL;
+	}
+	t->DevOpen = 1;
+	return t;
+}
+
+ULONG ML_TimerMask(struct ML_Timer *t)
+{
+	return (t != NULL && t->Port != NULL) ? 1UL << t->Port->mp_SigBit : 0;
+}
+
+void ML_TimerRestart(struct ML_Timer *t, ULONG ms)
+{
+	if (t == NULL || !t->DevOpen)
+		return;
+	if (t->Pending)
+	{
+		AbortIO((struct IORequest *)t->Req);
+		WaitIO((struct IORequest *)t->Req);
+		t->Pending = 0;
+		SetSignal(0, 1UL << t->Port->mp_SigBit);   /* por si el aviso llego a la vez: se borra la senal */
+	}
+	t->Req->tr_node.io_Command = TR_ADDREQUEST;
+	t->Req->tr_time.tv_secs = ms / 1000;
+	t->Req->tr_time.tv_micro = (ms % 1000) * 1000;
+	SendIO((struct IORequest *)t->Req);
+	t->Pending = 1;
+}
+
+void ML_TimerAck(struct ML_Timer *t)
+{
+	if (t != NULL && t->Port != NULL && t->Pending)
+	{
+		GetMsg(t->Port);
+		t->Pending = 0;
+	}
+}

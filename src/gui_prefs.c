@@ -29,6 +29,7 @@
 #include "mlprefs.h"
 #include "plugin.h"
 #include "gui_prefs.h"
+#include "gui_main.h" /* 0.4.7: GUIM_ScreenName */
 #include "stream/mlloc.h"
 
 /*
@@ -68,8 +69,9 @@ static LONG edit_prefs(struct MLPrefs *prefs, CONST_STRPTR gui_name, LONG *actio
 	struct MLPrefs *work;
 	APTR gui;
 	LONG err = ML_OK, rc, result = ML_OK;
-	struct TagItem open_tags[2];
+	struct TagItem open_tags[3];
 	struct TagItem edit_tags[2];
+	char screen[MLG_SCREENNAME]; /* 0.4.7: la pantalla de la ventana principal, si hay una abierta */
 
 	*action = MLGR_Cancel;
 	rc = PLG_Open(MLMK_Gui, gui_name, &plugin);
@@ -78,8 +80,11 @@ static LONG edit_prefs(struct MLPrefs *prefs, CONST_STRPTR gui_name, LONG *actio
 
 	open_tags[0].ti_Tag = MLPA_ErrorPtr;
 	open_tags[0].ti_Data = (ULONG)&err;
-	open_tags[1].ti_Tag = TAG_DONE;
-	open_tags[1].ti_Data = 0;
+	/* 0.4.7: el editor se abre en la pantalla en la que esta ahora la ventana principal (en MUI es otra aplicacion y no hereda su pantalla) */
+	open_tags[1].ti_Tag = GUIM_ScreenName(screen, sizeof(screen)) ? MLGA_PubScreen : TAG_IGNORE;
+	open_tags[1].ti_Data = (ULONG)screen;
+	open_tags[2].ti_Tag = TAG_DONE;
+	open_tags[2].ti_Data = 0;
 	gui = MLPlug_OpenTagList(plugin.Base, open_tags);
 	if (!gui)
 	{

@@ -71,6 +71,13 @@ See [docs/en/BUILDING.md](docs/en/BUILDING.md). The technical documents are in E
 
 Source code, issue tracker and releases (`.lha`): <https://github.com/anubis-efl/Moonlight-Amiga>
 
+## What's new in 0.5
+
+- Audio and video run in their own task instead of the main one.
+- New option (`audio.ahiswap`) to swap the left and right channels in AHI.
+- With the MUI interface, the windowed video follows the main window if it moves to another screen, without stopping the decoding.
+- Minor cosmetic changes.
+
 ## What's new in 0.4
 
 - H.265 support. `video.codec=auto` picks it if the server and `rpivid.codec` offer it; otherwise H.264.

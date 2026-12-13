@@ -77,6 +77,7 @@ enum
 	ID_DEPS,        /* menu Proyecto: Buscar dependencias (1.28, 0.1.300) */
 	ID_DEPS_OK,     /* Cerrar en la ventana de dependencias */
 	ID_NOTICE_CANCEL, /* Cancelar (o cerrar) la ventana del PIN (1.27, 0.1.298) */
+	ID_SCREEN,      /* la ventana principal se ha (re)abierto: puede estar en otra pantalla (1.34, 0.4.8) */
 	ID_CARD = 100,                      /* ficha i elegida: ID_CARD + i */
 	ID_CARDOFF = ID_CARD + MLG_MAX_APPS, /* ficha i soltada con otro clic: ID_CARDOFF + i */
 	ID_SRV = 200,                        /* bloque de servidor i elegido: ID_SRV + i (0.1.160) */
@@ -148,6 +149,13 @@ struct MainWin
 	ULONG CardCount;
 	ULONG SelApp; /* la aplicacion elegida (ficha) */
 	BOOL Busy;
+	Object *Small[24]; /* 0.4.4: los controles pequenos que se deshabilitan durante la sesion (botones, selectores de las preferencias rapidas) */
+	ULONG SmallN;
+	BOOL SmallOff;     /* estan deshabilitados por la sesion */
+	ULONG QuickN;      /* 0.4.11: cuantos de los primeros de Small son los de la fila rapida (selectores, Usar y Grabar) */
+	BOOL QuickOff;     /* 0.4.11: esos estan deshabilitados porque corre una accion que no deshabilita el cuerpo (Buscar, Actualizar, caratulas, Seleccionar) */
+	BOOL ListsOff;     /* 0.4.5: el contenido de las listas (servidores y aplicaciones) esta deshabilitado por la sesion */
+	BOOL AddFull;      /* la lista de servidores esta llena: Anadir queda deshabilitado */
 	ULONG Hash;    /* main_hash() de lo que se ensena ahora (0.3.23) */
 	BOOL HashOk;
 	LONG Pending;  /* 0.3.24: el clic que llego durante una pasada (accion o sondeo en marcha); MainRun lo atiende al volver */
@@ -470,6 +478,11 @@ static void dispose_window(struct MainWin *mw)
 	    mw->Connect = mw->StatusText = mw->Head = mw->Pages = mw->AddBtn = mw->StopBtn = mw->Quick = mw->SrvPage = mw->SrvContent = mw->AppsPage =
 	        mw->AppsContent = 0;
 	mw->CardCount = 0;
+	mw->SmallN = 0;
+	mw->SmallOff = FALSE;
+	mw->QuickN = 0;
+	mw->QuickOff = FALSE;
+	mw->ListsOff = FALSE;
 	mw->SrvCount = 0;
 	clear_bytes(mw->QCycle, sizeof(mw->QCycle));
 }
@@ -778,6 +791,78 @@ static void show_server_selection(struct MainWin *mw, const struct MLGuiMain *ma
 	}
 }
 
+/*
+ * 0.4.6: que se deshabilita mientras dura la sesion. MUI le pone el patron fantasma a cada objeto deshabilitado (MUI_Area.doc,
+ * MUIA_Disabled), y con el cuerpo entero deshabilitado (0.4.2) redimensionar la ventana cortaba el stream; sin deshabilitar el cuerpo (0.4.3) no
+ * cortaba. Se deshabilitan solo: los botones (menos Desconectar), los selectores y botones de las preferencias rapidas (no su marco) y el contenido
+ * de la lista de servidores y el de la lista de aplicaciones (solo esos objetos, no lo que los rodea: marcos, titulos, Balance). Lo que se pulse en
+ * ellos se ignora: el bucle de sesion solo atiende Desconectar, Salir y las ventanas. Probado por Anubis en la 0.4.5 (modo "lists"): no corta al
+ * redimensionar, y si hay algun corte es muy puntual.
+ */
+
+/* Apunta un control pequeno (se ignora un NULL o si no cabe). */
+static void small_add(struct MainWin *mw, Object *obj)
+{
+	if (obj && mw->SmallN < sizeof(mw->Small) / sizeof(mw->Small[0]))
+		mw->Small[mw->SmallN++] = obj;
+}
+
+/* Deshabilita (@off) o habilita los controles pequenos; Anadir vuelve a su estado (lista llena o no). */
+static void small_set(struct MainWin *mw, BOOL off)
+{
+	ULONG i;
+
+	for (i = 0; i < mw->SmallN; i++)
+		ML_Set(mw->Small[i], MUIA_Disabled, off);
+	if (!off && mw->AddBtn)
+		ML_Set(mw->AddBtn, MUIA_Disabled, mw->AddFull);
+	mw->SmallOff = off;
+}
+
+/*
+ * 0.4.11: mientras corre una accion que no deshabilita el cuerpo (Buscar, Actualizar, caratulas y Seleccionar, gui_main.c 0.3.23) la fila rapida se
+ * queda con el patron fantasma, igual que en la sesion pero solo sus selectores y botones (no el marco ni el resto del cuerpo). Sin esto, un selector
+ * cambiado durante la accion se perdia al volver: el programa rellena la fila desde sus preferencias y la ventana se refresca si cambio algo.
+ * Con la sesion ya los tiene deshabilitados small_set(); la sesion no empieza con una de estas acciones en curso (MainRun la cierra antes).
+ */
+static void quick_set(struct MainWin *mw, BOOL off)
+{
+	ULONG i;
+
+	if (off && mw->SmallOff)
+		return;
+	for (i = 0; i < mw->QuickN && i < mw->SmallN; i++)
+		ML_Set(mw->Small[i], MUIA_Disabled, off);
+	mw->QuickOff = off;
+}
+
+/* Deshabilita (@off) o habilita el contenido de las listas: el Scrollgroup de servidores y el de aplicaciones. */
+static void lists_set(struct MainWin *mw, BOOL off)
+{
+	if (mw->SrvContent)
+		ML_Set(mw->SrvContent, MUIA_Disabled, off);
+	if (mw->AppsContent)
+		ML_Set(mw->AppsContent, MUIA_Disabled, off);
+	mw->ListsOff = off;
+}
+
+/* La ventana para la sesion que empieza o sigue. */
+static void body_for_session(struct MainWin *mw)
+{
+	ML_Set(mw->Controls, MUIA_Disabled, FALSE);
+	small_set(mw, TRUE);
+	lists_set(mw, TRUE);
+}
+
+/* Al acabar la sesion (o al refrescar la ventana): los controles pequenos vuelven a su estado. El cuerpo lo deja el resto del codigo (Busy). */
+static void body_after_session(struct MainWin *mw)
+{
+	if (mw->SmallOff)
+		small_set(mw, FALSE);
+	if (mw->ListsOff)
+		lists_set(mw, FALSE);
+}
+
 /* Preferencias y Salir se habilitan o deshabilitan juntos (estan en grupos distintos desde la 0.1.163). */
 static void set_bar_disabled(const struct MainWin *mw, ULONG v)
 {
@@ -797,9 +882,11 @@ static BOOL refresh_window(struct MainWin *mw, const struct MLGuiMain *main)
 	ok = replace_apps(mw, main) && ok;
 	ML_Set(mw->Pages, MUIA_Group_ActivePage, (ULONG)server_page(main));
 	ML_Set(mw->Connect, MUIA_Text_Contents, (ULONG)connect_label(mw, main));
-	ML_Set(mw->AddBtn, MUIA_Disabled, main->ServerCount >= MLG_MAX_SERVERS);
+	mw->AddFull = main->ServerCount >= MLG_MAX_SERVERS;
+	ML_Set(mw->AddBtn, MUIA_Disabled, mw->AddFull);
 	ML_Set(mw->StatusText, MUIA_Text_Contents, (ULONG)mw->Status);
 	ML_Set(mw->Controls, MUIA_Disabled, mw->Busy);
+	body_after_session(mw);
 	if (mw->Quick && has_quick(main))
 	{
 		ULONG f;
@@ -916,7 +1003,8 @@ static BOOL build_window(struct MainWin *mw, struct MLGui *gui, const struct MLG
 	}
 	/* "Anadir" no tiene sitio si la lista esta llena */
 	mw->AddBtn = b_add;
-	if (main->ServerCount >= MLG_MAX_SERVERS)
+	mw->AddFull = main->ServerCount >= MLG_MAX_SERVERS;
+	if (mw->AddFull)
 		ML_Set(b_add, MUIA_Disabled, TRUE);
 
 	/* izquierda: los servidores */
@@ -976,6 +1064,27 @@ static BOOL build_window(struct MainWin *mw, struct MLGui *gui, const struct MLG
 	if (body && middle)
 		ML_DoMethod(body, OM_ADDMEMBER, (ULONG)middle);
 	mw->Controls = body;
+	/* 0.4.4: los controles que se deshabilitan solos durante la sesion */
+	mw->SmallN = 0;
+	if (quick)
+	{
+		ULONG qf;
+
+		for (qf = 0; qf < quick_n(main); qf++)
+			small_add(mw, mw->QCycle[qf]);
+		small_add(mw, b_quse);
+		small_add(mw, b_qsave);
+	}
+	mw->QuickN = mw->SmallN; /* 0.4.11: los de arriba son los de la fila rapida */
+	small_add(mw, b_find);
+	small_add(mw, b_add);
+	small_add(mw, b_remove);
+	small_add(mw, b_edit);
+	small_add(mw, b_refresh);
+	small_add(mw, b_closeapp);
+	small_add(mw, b_pair);
+	small_add(mw, b_art);
+	small_add(mw, mw->Connect);
 	/* abajo (0.1.163): una fila de botones (Preferencias a la izquierda; Desconectar y Salir a la derecha) y, sola, la linea de estado */
 	bar_btns = MUI_NewObject(MUIC_Group, MUIA_Group_Horiz, TRUE, MUIA_Group_Child, (ULONG)b_prefs, MUIA_Disabled, mw->Busy, TAG_DONE);
 	mw->BarButtons = bar_btns;
@@ -1079,6 +1188,10 @@ static BOOL build_window(struct MainWin *mw, struct MLGui *gui, const struct MLG
 
 	/* Botones y cierre de ventana -> numero que devuelve MUIM_Application_NewInput */
 	ML_DoMethod(mw->Win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE, (ULONG)mw->App, 2, MUIM_Application_ReturnID, ID_CLOSE);
+	/* 0.4.8 (API 1.34): MUI cierra y reabre las ventanas al iconizar y al cambiar las preferencias (MUI_Application.doc, MUIA_Application_Window); MUIA_Window_Open es
+	 * [.SG] y se puede vigilar con MUIM_Notify (MUI_Window.doc, MUI_Notify.doc). Al pasar a TRUE se devuelve ID_SCREEN: el programa vuelve a mirar la pantalla
+	 * (MLGA_ScreenName) y solo si cambio mueve el video en ventana. */
+	ML_DoMethod(mw->Win, MUIM_Notify, MUIA_Window_Open, TRUE, (ULONG)mw->App, 2, MUIM_Application_ReturnID, ID_SCREEN);
 	ML_DoMethod(mw->EditWin, MUIM_Notify, MUIA_Window_CloseRequest, TRUE, (ULONG)mw->App, 2, MUIM_Application_ReturnID,
 	            ID_EDIT_CANCEL);
 	ML_DoMethod(mw->AboutWin, MUIM_Notify, MUIA_Window_CloseRequest, TRUE, (ULONG)mw->App, 2, MUIM_Application_ReturnID, ID_ABOUT_OK);
@@ -1166,6 +1279,9 @@ static LONG finish(struct MainWin *mw, struct MLGuiMain *main, LONG action)
 			if (mw->QCycle[f])
 				main->QuickSel[f] = ML_Get(mw->QCycle[f], MUIA_Cycle_Active);
 	}
+	/* 0.4.11: ya leida la fila rapida, se deja en fantasma mientras corre una accion que no deshabilita el cuerpo */
+	if (action == MLGX_Find || action == MLGX_Refresh || action == MLGX_Art || action == MLGX_Select)
+		quick_set(mw, TRUE);
 	denormalize(main);
 	return action;
 }
@@ -1219,6 +1335,8 @@ LONG mui_main_run(struct MLGui *gui, struct MLGuiMain *main, const struct TagIte
 		set_status_text(mw, status);
 	wasBusy = mw->Busy;
 	mw->Busy = FALSE; /* se vuelve a esperar al usuario: los controles se habilitan */
+	if (mw->QuickOff && mw->App)
+		quick_set(mw, FALSE); /* 0.4.11: acabo la accion (Buscar...): la fila rapida vuelve a poder tocarse */
 	normalize(main);
 	if (!mw->App)
 	{
@@ -1314,6 +1432,8 @@ LONG mui_main_run(struct MLGui *gui, struct MLGuiMain *main, const struct TagIte
 		case ID_EXIT:
 		case MUIV_Application_ReturnID_Quit:
 			return finish(mw, main, MLGX_Exit);
+		case ID_SCREEN:                              /* 1.34: fuera de la sesion no hay nada que seguir */
+			continue;
 		case ID_ABOUT:
 			about_open(mw, TRUE);
 			continue;
@@ -1551,6 +1671,43 @@ static void notice_show(struct MainWin *mw, const char *text, const char *button
 	ML_Set(mw->NoticeWin, MUIA_Window_Open, TRUE);
 }
 
+/*
+ * 0.4.7 (API 1.33, MLGA_ScreenName): el nombre de la pantalla publica @scr, o "" si no se encuentra. Solo con llamadas documentadas para aplicaciones
+ * (NDK3.2 intuition.doc): NextPubScreen() da el nombre de la siguiente pantalla publica en el ciclo ("para que las ventanas visitantes puedan saltar
+ * entre pantallas publicas") y LockPubScreen()/UnlockPubScreen() dan su puntero. Se da la vuelta al ciclo desde @scr hasta que el nombre devuelto
+ * corresponde a @scr. El orden del ciclo no esta definido (autodoc), por eso solo se compara el puntero y la vuelta tiene un tope. Si una pantalla del
+ * ciclo desaparece o esta en modo privado, LockPubScreen() falla y se devuelve "" (el programa abre entonces en la pantalla por omision).
+ * LockPubScreenList() NO se usa: el autodoc dice que esta pensada solo para el Public Screen Manager. @buf lleva MLG_SCREENNAME bytes.
+ */
+static void screen_name(const struct Screen *scr, UBYTE *buf)
+{
+	UBYTE name[MLG_SCREENNAME]; /* MAXPUBSCREENNAME + 1: el autodoc de NextPubScreen exige ese tamano */
+	const struct Screen *from = scr;
+	struct Screen *s;
+	ULONG n, i;
+
+	buf[0] = 0;
+	if (!scr)
+		return;
+	for (n = 0; n < 32; n++)
+	{
+		if (!NextPubScreen(from, (STRPTR)name))
+			return;
+		s = LockPubScreen((CONST_STRPTR)name);
+		if (!s)
+			return;
+		UnlockPubScreen(0, s);
+		if (s == scr)
+		{
+			for (i = 0; i + 1 < MLG_SCREENNAME && name[i]; i++)
+				buf[i] = name[i];
+			buf[i] = 0;
+			return;
+		}
+		from = s;
+	}
+}
+
 LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem *tags)
 {
 	struct MainWin *mw = gui->Main;
@@ -1563,10 +1720,15 @@ LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem 
 	const struct MLGuiDeps *deps = (const struct MLGuiDeps *)ml_tag_data(tags, MLGA_Deps, 0); /* 1.28: el informe de dependencias */
 	struct MLGuiMain *rmain = (struct MLGuiMain *)ml_tag_data(tags, MLGA_Refresh, 0); /* 0.3.27: ponerse al dia con estos datos */
 	ULONG signals = 0;
+	UBYTE *sname = (UBYTE *)ml_tag_data(tags, MLGA_ScreenName, 0); /* 1.33: pantalla de la ventana principal, para abrir otras ventanas en ella */
 	LONG rc = ML_OK;
 
 	if (!mw || !mw->App)
 		return MLERR_BADPARAM;
+	if (sname) /* MUIA_Window_Screen (MUI_Window.doc, [ISG]): la pantalla de la ventana; NULL si esta cerrada */
+		screen_name(mw->Win ? (struct Screen *)ML_Get(mw->Win, MUIA_Window_Screen) : 0, sname);
+	if (sname && !text && busy == 2 && session == 2 && !notice && !nline && !nbutton && !deps && !rmain)
+		return ML_OK; /* 1.33: solo se pedia la pantalla: no se atiende a MUI, para no tragarse un clic que el programa tiene que recibir */
 	if (text)
 		set_status_text(mw, text);
 	if (notice && mw->NoticeWin)
@@ -1588,7 +1750,7 @@ LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem 
 		{
 			mw->Session = TRUE; /* seguia la sesion: se vuelve a dejar como en modo sesion */
 			ML_Set(mw->StopBtn, MUIA_Disabled, FALSE);
-			ML_Set(mw->Controls, MUIA_Disabled, TRUE);
+			body_for_session(mw);
 			set_bar_disabled(mw, TRUE);
 		}
 	}
@@ -1604,14 +1766,17 @@ LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem 
 		ML_Set(mw->StopBtn, MUIA_Disabled, !mw->Session);
 		if (mw->Session)
 		{
-			ML_Set(mw->Controls, MUIA_Disabled, TRUE);
+			body_for_session(mw);
 			set_bar_disabled(mw, TRUE);
 		}
+		else
+			body_after_session(mw);
 	}
 	if (mw->Session)
 	{
 		/* modo sesion (1.18): se atiende todo lo pendiente y se devuelve MLGX_Stop si se pulso Desconectar */
 		LONG id;
+		int moved = 0; /* 1.34: la ventana se reabrio (ID_SCREEN); Desconectar tiene prioridad */
 
 		while ((id = (LONG)ML_DoMethod(mw->App, MUIM_Application_NewInput, (ULONG)&signals)) != 0)
 		{
@@ -1621,6 +1786,8 @@ LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem 
 				about_open(mw, FALSE);
 			else if (id == ID_DEPS_OK)
 				ML_Set(mw->DepsWin, MUIA_Window_Open, FALSE);
+			else if (id == ID_SCREEN)
+				moved = 1;
 			else if (id == ID_NOTICE_CANCEL && mw->NoticeInfo)
 				ML_Set(mw->NoticeWin, MUIA_Window_Open, FALSE);   /* 1.29: el aviso se cierra solo, sin tocar la sesion */
 			else if ((id == ID_STOP || id == ID_EXIT) && rc == ML_OK)
@@ -1631,6 +1798,8 @@ LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem 
 				set_status_text(mw, (CONST_STRPTR) MLLoc_Str(MSG_UI_DISCONNECTING));
 			}
 		}
+		if (moved && rc == ML_OK)
+			rc = MLGX_ScreenChanged; /* 1.34: el programa mira MLGA_ScreenName y mueve el video si hace falta */
 	}
 	else
 	{
@@ -1647,6 +1816,10 @@ LONG mui_main_status(struct MLGui *gui, CONST_STRPTR text, const struct TagItem 
 			}
 			else if (id == ID_DEPS_OK)
 				ML_Set(mw->DepsWin, MUIA_Window_Open, FALSE);
+			else if (id == ID_SCREEN)
+			{
+				/* 1.34: sin sesion no hay nada que seguir; no es un clic y no se guarda */
+			}
 			else if (!mw->Busy && !mw->Pending)
 			{
 				mw->Pending = id; /* 0.3.25: ya no se descarta: lo atiende MainRun al volver (con los controles deshabilitados no llegan clics) */

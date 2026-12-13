@@ -1,5 +1,5 @@
 @database Moonlight_en.guide
-@$VER: Moonlight_en.guide 0.4 (03.12.2026)
+@$VER: Moonlight_en.guide 0.5 (13.12.2026)
 @author "Direction and testing: Anubis. Code: Claude"
 @help Main
 @index Indice
@@ -7,7 +7,7 @@
 @node Main "Moonlight-Amiga - Tester's guide"
 @next Novedades
 
-Moonlight-Amiga 0.4 (beta)
+Moonlight-Amiga 0.5 (beta)
 =============================
 
 Moonlight client for the Amiga, compatible with Sunshine: it lets you
@@ -27,7 +27,7 @@ look at @{"Limits" link Limites} and @{"How to report a bug" link Informar}.
 Contents
 --------
 
-- @{"What is new in 0.4" link Novedades}
+- @{"What is new" link Novedades}
 - @{"What it does" link Que}
 - @{"Requirements" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -37,6 +37,7 @@ Contents
 - @{"Windowed video" link Ventana}
 - @{"Keyboard and mouse" link Entrada}
 - @{"Game pads" link Mandos}
+- @{"Known problems" link Problemas}
 - @{"Limits" link Limites}
 - @{"How to report a bug" link Informar}
 - @{"ARexx port" link Arexx}
@@ -47,7 +48,7 @@ Contents
 @node Indice "Index"
 @toc Main
 
-- @{"What is new in 0.4" link Novedades}
+- @{"What is new" link Novedades}
 - @{"What it does" link Que}
 - @{"Requirements" link Requisitos}
 - @{"Installation" link Instalacion}
@@ -64,10 +65,19 @@ Contents
 - @{"Credits and thanks" link Creditos}
 @endnode
 
-@node Novedades "What is new in 0.4"
+@node Novedades "What is new"
 @toc Main
 @prev Main
 @next Que
+
+What is new in 0.5
+==================
+
+- Audio and video run in their own task instead of the main one.
+- New option (audio.ahiswap) to swap the left and right channels in AHI.
+- With the MUI interface, the windowed video follows the main window if
+  it moves to another screen, without stopping the decoding.
+- Minor cosmetic changes.
 
 What is new in 0.4
 ==================
@@ -234,6 +244,9 @@ it to anyone.
 
 To unpair, delete the client in Sunshine's web page. Sunshine 7.1.431
 ignores the unpair command Moonlight sends.
+
+If pairing goes well but the applications do not show up, see
+@{"Known problems" link Problemas}.
 @endnode
 
 @node Uso "Everyday use"
@@ -323,6 +336,7 @@ Audio
     audio.outputrate  output rate in Hz; 0 = the best the output has (0).
                       Otherwise 8000 to 48000
     audio.ahiunit     AHI unit, 0 to 3 (0); AHI only
+    audio.ahiswap     swaps left and right; AHI only (no)
     audio.highquality Paula sound only: 14 bits instead of 8 (no)
     audio.playonhost  the PC also plays the sound (no)
 
@@ -514,7 +528,7 @@ statistics on the console, use misc.showstats.
 @node Mandos "Game pads"
 @toc Main
 @prev Entrada
-@next Limites
+@next Problemas
 
 Game pads
 =========
@@ -532,9 +546,37 @@ chooses which one is used (with auto, all of them) and input.paddead is
 the dead zone of the sticks (8 percent by default).
 @endnode
 
-@node Limites "Limits"
+@node Problemas "Known problems"
 @toc Main
 @prev Mandos
+@next Limites
+
+Known problems
+==============
+
+Pairing worked, but the applications do not show up
+
+Sunshine's web page says pairing went well, but Moonlight has no access
+to the server. Sunshine's log shows:
+
+    SSL Verification error :: Client certificate identity is not enabled
+
+This is a known Sunshine bug (SunshineStream/Sunshine #5696, fixed in
+its code in September 2026), not a Moonlight one. Every time the same
+client is paired, Sunshine stores another entry with the same
+certificate, and it rejects the certificate if there is more than one.
+
+1. In Sunshine's web page go to Troubleshooting, Unpair Clients and
+   press Unpair All. It deletes all paired clients, not only the Amiga.
+2. Pair only once.
+
+If it still fails, update Sunshine. For one user it was fixed by going
+back to 2026.516.143833.
+@endnode
+
+@node Limites "Limits"
+@toc Main
+@prev Problemas
 @next Informar
 
 Limits
