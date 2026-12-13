@@ -85,7 +85,7 @@ Source code, issue tracker and releases (`.lha`): <https://github.com/anubis-efl
 - Log off by default: `misc.log` = `off`, `events` or `all`.
 - The bad-connection warning in a window no longer opens a pop-up window.
 
-Details in [CHANGELOG.md](CHANGELOG.md).
+Details in [CHANGELOG-en.md](CHANGELOG-en.md).
 
 ## Credits
 

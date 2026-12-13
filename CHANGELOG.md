@@ -1,5 +1,7 @@
 # Cambios
 
+[English](CHANGELOG-en.md)
+
 ## 0.5 (13.12.2026)
 
 El audio y el vídeo van en su propia tarea, opción para intercambiar los canales de AHI y el vídeo en ventana sigue a la ventana principal. Resume lo hecho desde la 0.4 (0.4.1 a 0.4.11).
